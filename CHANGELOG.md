@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/shortcuts/locationjoystick/compare/v1.9.0...v1.10.0) (2026-12-28)
+
+
+### Features
+
+* **settings:** open a chosen app on Start ([501ac52](https://github.com/shortcuts/locationjoystick/commit/501ac52a3252e41afaee86cae75008700f92099d))
+
 ## [1.9.0](https://github.com/shortcuts/locationjoystick/compare/v1.8.0...v1.9.0) (2026-12-26)
 
 
