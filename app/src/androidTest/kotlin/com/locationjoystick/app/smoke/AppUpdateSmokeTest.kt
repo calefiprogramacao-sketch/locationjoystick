@@ -1,6 +1,5 @@
 package com.locationjoystick.app.smoke
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.onNodeWithText
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
