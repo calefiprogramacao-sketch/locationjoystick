@@ -61,4 +61,71 @@ class JoystickViewRawCoordinatesTest {
         assertEquals(50f, x, 0f)
         assertEquals(60f, y, 0f)
     }
+
+    @Test
+    @Config(sdk = [29])
+    fun `corner touch steers instead of dragging when showMoveHandle is false`() {
+        val view = newLaidOutView()
+        view.showMoveHandle = false
+        var dragged = false
+        var steered = false
+        view.onDragHandleDown = { _, _ -> dragged = true }
+        view.onDragHandleMoved = { _, _ -> dragged = true }
+        view.onInputChanged = { steered = true }
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 40f, 40f, 0)
+        view.dispatchTouchEvent(down)
+        down.recycle()
+
+        assertEquals(false, dragged)
+        assertEquals(true, steered)
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun `quick tap on center knob toggles lock without emitting joystick input when showCenterLockIcon is true`() {
+        val view = newLaidOutView()
+        view.showCenterLockIcon = true
+        var centerTaps = 0
+        var steered = false
+        view.onCenterTap = { centerTaps++ }
+        view.onInputChanged = { steered = true }
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 150f, 150f, 0)
+        val up = MotionEvent.obtain(downTime, downTime + 40, MotionEvent.ACTION_UP, 151f, 151f, 0)
+        view.dispatchTouchEvent(down)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        up.recycle()
+
+        assertEquals(1, centerTaps)
+        assertEquals(false, steered)
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun `dragging from center knob past touchSlop steers joystick without toggling lock`() {
+        val view = newLaidOutView()
+        view.showCenterLockIcon = true
+        var centerTaps = 0
+        var steered = false
+        view.onCenterTap = { centerTaps++ }
+        view.onInputChanged = { if (it.force > 0f) steered = true }
+
+        val downTime = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 150f, 150f, 0)
+        val move = MotionEvent.obtain(downTime, downTime + 20, MotionEvent.ACTION_MOVE, 260f, 150f, 0)
+        val up = MotionEvent.obtain(downTime, downTime + 40, MotionEvent.ACTION_UP, 260f, 150f, 0)
+        view.dispatchTouchEvent(down)
+        view.dispatchTouchEvent(move)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        move.recycle()
+        up.recycle()
+
+        assertEquals(0, centerTaps)
+        assertEquals(true, steered)
+    }
 }

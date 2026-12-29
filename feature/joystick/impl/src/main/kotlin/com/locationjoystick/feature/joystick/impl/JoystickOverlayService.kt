@@ -16,6 +16,7 @@ import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.MockLocationService
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.SpeedProfile
@@ -108,6 +109,9 @@ class JoystickOverlayService : OverlayService() {
     private val _cachedProfile = MutableStateFlow<SpeedProfile?>(null)
     val cachedProfile: StateFlow<SpeedProfile?> = _cachedProfile.asStateFlow()
 
+    @Volatile
+    private var joystickStyle: JoystickStyle = JoystickStyle.FLOATING
+
     inner class LocalBinder : Binder() {
         fun getService(): JoystickOverlayService = this@JoystickOverlayService
     }
@@ -138,6 +142,16 @@ class JoystickOverlayService : OverlayService() {
         serviceScope.launch {
             settingsRepository.getActiveSpeedProfile().collect { profile ->
                 _cachedProfile.value = profile
+            }
+        }
+        serviceScope.launch {
+            settingsRepository.getJoystickStyle().collect { style ->
+                joystickStyle = style
+                if (style == JoystickStyle.CLASSIC_COMPACT) {
+                    withContext(Dispatchers.Main) {
+                        hideJoystick()
+                    }
+                }
             }
         }
         serviceScope.launch {
@@ -214,7 +228,30 @@ class JoystickOverlayService : OverlayService() {
     }
 
     fun showJoystick() {
+        if (joystickStyle == JoystickStyle.CLASSIC_COMPACT) return
         showOverlay()
+    }
+
+    /** Processes live joystick input from either the standalone view or an embedded overlay pad. */
+    fun handleJoystickInput(input: JoystickInput) {
+        // Positive force comes from live touches; centered input stops steps without
+        // changing the lock state or taking over an automatic movement.
+        // Synchronous and idempotent: a later map action cannot be cancelled by an old touch.
+        if (input.force > 0f) mapController.pauseAutomatedMovement()
+        transition { it.withInput(input, ::startMovement) }
+    }
+
+    /** Handles pointer release from either the standalone view or an embedded overlay pad. */
+    fun handleJoystickReleased() {
+        if (state.value.isLocked) {
+            // Locked mode: job keeps running with lastInput direction (no zero-force emitted
+            // by JoystickView when shouldResetOnRelease returns false).
+            Log.d(TAG, "Joystick released (locked) — continuing movement")
+        } else {
+            transition { it.released() }
+            resetEngineAfterStick()
+            Log.d(TAG, "Joystick released — movement stopped")
+        }
     }
 
     fun hideJoystick() {
@@ -248,27 +285,11 @@ class JoystickOverlayService : OverlayService() {
         view.isLocked = state.value.isLocked
         view.inputIgnored = shouldIgnoreJoystickInput(locationRepository.currentMovement())
 
-        view.onInputChanged = { input ->
-            // Positive force comes from live touches; centered input stops steps without
-            // changing the lock state or taking over an automatic movement.
-            // Synchronous and idempotent: a later map action cannot be cancelled by an old touch.
-            if (input.force > 0f) mapController.pauseAutomatedMovement()
-            transition { it.withInput(input, ::startMovement) }
-        }
+        view.onInputChanged = { input -> handleJoystickInput(input) }
 
         view.shouldResetOnRelease = { !state.value.isLocked }
 
-        view.onReleased = {
-            if (state.value.isLocked) {
-                // Locked mode: job keeps running with lastInput direction (no zero-force emitted
-                // by JoystickView when shouldResetOnRelease returns false).
-                Log.d(TAG, "Joystick released (locked) — continuing movement")
-            } else {
-                transition { it.released() }
-                resetEngineAfterStick()
-                Log.d(TAG, "Joystick released — movement stopped")
-            }
-        }
+        view.onReleased = { handleJoystickReleased() }
 
         var dragInitialX = 0
         var dragInitialY = 0

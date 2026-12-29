@@ -32,6 +32,7 @@ import com.locationjoystick.core.data.WalkCoordinator
 import com.locationjoystick.core.data.WalkToEngine
 import com.locationjoystick.core.model.GroupRole
 import com.locationjoystick.core.model.GroupState
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
@@ -308,6 +309,7 @@ class MockLocationService : Service() {
                 onSpeedChange = { currentSpeedMs = it },
                 pushLocationUpdate = ::pushLocationUpdate,
                 startUpdateLoop = ::startUpdateLoop,
+                stopUpdateLoop = ::stopIdleUpdateLoop,
                 onTeleport = { from, to ->
                     teleportSeq.incrementAndGet()
                     serviceScope.launch { settingsRepository.recordTeleport(from, to) }
@@ -517,9 +519,16 @@ class MockLocationService : Service() {
         // still override it live from the widget at any point, same as an unpinned route.
         serviceScope.launch {
             settingsRepository.getActiveSpeedProfile().collect { profile ->
-                when (locationRepository.currentMode.value) {
-                    MockMode.ROUTE_REPLAY -> replayOrchestrator.updateSpeed(profile.speedMetersPerSecond)
-                    MockMode.ROAMING -> roamingRepository.updateSpeed(profile.speedMetersPerSecond)
+                when {
+                    locationRepository.currentMode.value == MockMode.ROUTE_REPLAY ||
+                        locationRepository.isRoadRouteFetchInFlight.value -> {
+                        replayOrchestrator.updateSpeed(profile.speedMetersPerSecond)
+                    }
+
+                    locationRepository.currentMode.value == MockMode.ROAMING -> {
+                        roamingRepository.updateSpeed(profile.speedMetersPerSecond)
+                    }
+
                     else -> Unit
                 }
             }
@@ -613,7 +622,10 @@ class MockLocationService : Service() {
                     if (settingsRepository.getKeepWidgetOnIdle().first()) {
                         Log.i(TAG, "OS restart: parked — keeping widget, not resuming spoofing")
                         val hideWidget = settingsRepository.getHideWidgetOverlay().first()
-                        if (Settings.canDrawOverlays(this@MockLocationService) && !hideWidget) {
+                        val style = settingsRepository.getJoystickStyle().first()
+                        if (Settings.canDrawOverlays(this@MockLocationService) &&
+                            (!hideWidget || style == JoystickStyle.CLASSIC_COMPACT)
+                        ) {
                             startService(Intent().setClassName(packageName, WIDGET_SERVICE_CLASS))
                         }
                         return@launch
@@ -1120,6 +1132,16 @@ class MockLocationService : Service() {
                     delay(AppConstants.LocationConstants.UPDATE_INTERVAL_MS)
                 }
             }
+    }
+
+    private fun stopIdleUpdateLoop() {
+        updateJob?.cancel()
+        serviceScope.launch {
+            updateJobMutex.withLock {
+                updateJob?.cancel()
+                updateJob = null
+            }
+        }
     }
 
     /**

@@ -382,4 +382,50 @@ class WalkToEngineTest {
             val moved = haversineDistance(steered, ticks[1])
             assertTrue("second tick moved $moved m from steered position", moved <= 1.4 * 1.5)
         }
+
+    @Test
+    fun `walkToOnce with live speed provider picks up speed changes on the next tick`() =
+        runTest {
+            val from = LatLng(48.8566, 2.3522)
+            val target = LatLng(48.9000, 2.3522)
+            var currentSpeed = 1.0
+            val ticks = mutableListOf<LatLng>()
+
+            val job =
+                backgroundScope.launch {
+                    engine.walkToOnce(from, target, { currentSpeed }) { pos ->
+                        ticks.add(pos)
+                        locationRepository.setPositionInternal(pos)
+                    }
+                }
+            runCurrent()
+            currentSpeed = 15.0
+            advanceTimeBy(AppConstants.LocationConstants.UPDATE_INTERVAL_MS)
+            runCurrent()
+            job.cancel()
+
+            assertEquals(2, ticks.size)
+            val firstStep = haversineDistance(from, ticks[0])
+            val secondStep = haversineDistance(ticks[0], ticks[1])
+            assertEquals(1.0, firstStep, 0.2)
+            assertEquals(15.0, secondStep, 0.5)
+        }
+
+    @Test
+    fun `walkAlongOnce consumes full distance budget across dense road vertices`() =
+        runTest {
+            val p0 = LatLng(48.85660, 2.3522)
+            val p1 = LatLng(48.85663, 2.3522) // ~3.3 m north
+            val p2 = LatLng(48.85666, 2.3522) // ~6.7 m north
+            val p3 = LatLng(48.85669, 2.3522) // ~10.0 m north
+            val ticks = mutableListOf<LatLng>()
+
+            engine.walkAlongOnce(listOf(p0, p1, p2, p3), { 15.0 }) { pos ->
+                ticks.add(pos)
+                locationRepository.setPositionInternal(pos)
+            }
+
+            assertEquals("15 m/s tick should cover 10 m across 3 short road legs in one tick", 1, ticks.size)
+            assertEquals(p3, ticks.single())
+        }
 }

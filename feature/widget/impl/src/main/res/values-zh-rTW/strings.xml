@@ -66,4 +66,14 @@
     <string name="reconnect_gate_closed_text">"遊戲長時間不在前景，或已開啟點擊行走，因此未執行重新連線。點按此處開啟遊戲即可恢復。"</string>
     <string name="tap_to_walk_past_horizon">"那個位置太遠了。請點擊離角色更近的地方。"</string>
     <string name="tap_to_walk_overlay_unavailable_hint">"點擊行走需要 Android 11 或更新版本。"</string>
+    <string name="classic_compact_menu_open_cd">"開啟快速選單"</string>
+    <string name="classic_compact_menu_close_cd">"關閉快速選單"</string>
+    <string name="classic_compact_unlock_joystick_cd">"解鎖搖桿"</string>
+    <string name="classic_compact_speed_selected">"已選擇"</string>
+    <string name="classic_compact_minimize_cd">"最小化懸浮視窗"</string>
+    <string name="classic_compact_expand_cd">"還原懸浮視窗"</string>
+    <string name="classic_compact_speed_kmh_cd">"速度 %1$s km/h"</string>
+    <string name="classic_compact_speed_mph_cd">"速度 %1$s mph"</string>
+    <string name="classic_compact_unit_kmh">"km/h"</string>
+    <string name="classic_compact_unit_mph">"mph"</string>
 </resources>

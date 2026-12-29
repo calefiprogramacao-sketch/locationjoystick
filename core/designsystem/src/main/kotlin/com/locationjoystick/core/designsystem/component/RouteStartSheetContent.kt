@@ -14,6 +14,7 @@ import com.locationjoystick.core.designsystem.R
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.RouteStartConfig
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -57,6 +58,7 @@ fun RouteStartSheetContent(
         )
     }
     var isAwaitingRoadStart by remember(key) { mutableStateOf(false) }
+    var hasObservedRoadFetch by remember(key) { mutableStateOf(false) }
     var optionsExpanded by remember(key) { mutableStateOf(false) }
     val showsPlanting = LocalGuidedPath.current.showsPlanting
     val summary =
@@ -71,9 +73,18 @@ fun RouteStartSheetContent(
                 .takeIf { teleportBetweenWaypoints && !hideTeleport && !isTeleportRoute },
         ).joinToString(", ").ifEmpty { stringResource(R.string.route_start_options_summary_none) }
 
-    LaunchedEffect(isRoadRouteFetchInFlight) {
-        if (isAwaitingRoadStart && !isRoadRouteFetchInFlight) {
+    LaunchedEffect(isAwaitingRoadStart, isRoadRouteFetchInFlight) {
+        if (!isAwaitingRoadStart) return@LaunchedEffect
+        if (isRoadRouteFetchInFlight) {
+            hasObservedRoadFetch = true
+        } else if (hasObservedRoadFetch) {
             onCancel()
+        } else {
+            // A cached/instant road lookup can finish between frames before Compose observes true.
+            delay(500L)
+            if (isAwaitingRoadStart && !isRoadRouteFetchInFlight) {
+                onCancel()
+            }
         }
     }
 

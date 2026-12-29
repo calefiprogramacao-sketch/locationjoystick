@@ -10,6 +10,7 @@ import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.TapToWalkMove
 import com.locationjoystick.core.testing.FakeFavoriteDao
@@ -165,6 +166,33 @@ class SettingsViewModelSetterTest {
             val features = setOf(AppFeature.JOYSTICK_TOGGLE, AppFeature.SPEED_CYCLE)
             viewModel.setWidgetFeatures(features)
             assertEquals(features, viewModel.loaded.settings.enabledWidgetFeatures)
+        }
+
+    @Test
+    fun `setJoystickStyle`() =
+        runTest(testDispatcher) {
+            backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
+            viewModel.setJoystickStyle(JoystickStyle.CLASSIC_COMPACT)
+            assertEquals(JoystickStyle.CLASSIC_COMPACT, viewModel.loaded.settings.joystickStyle)
+        }
+
+    @Test
+    fun `setClassicCompactScalePct`() =
+        runTest(testDispatcher) {
+            backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
+            viewModel.setClassicCompactScalePct(85)
+            assertEquals(85, viewModel.loaded.settings.classicCompactScalePct)
+        }
+
+    @Test
+    fun `setClassicCompactLockPosition`() =
+        runTest(testDispatcher) {
+            backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
+            viewModel.setClassicCompactLockPosition(com.locationjoystick.core.model.ClassicCompactLockPosition.JOYSTICK_CORNER)
+            assertEquals(
+                com.locationjoystick.core.model.ClassicCompactLockPosition.JOYSTICK_CORNER,
+                viewModel.loaded.settings.classicCompactLockPosition,
+            )
         }
 
     @Test

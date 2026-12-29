@@ -50,8 +50,10 @@ class LjApplicationConventionPlugin : Plugin<Project> {
                     targetSdk = 37
                     val versionName = "1.9.0" // x-release-please-version
                     val (maj, min, pat) = versionName.substringBefore("-").split(".").map { it.toInt() }
-                    this.versionName = versionName
-                    versionCode = maj * 10000 + min * 100 + pat
+                    val envVersionName = System.getenv("MOD_VERSION_NAME")?.takeIf { it.isNotBlank() }
+                    val envVersionCode = System.getenv("MOD_VERSION_CODE")?.toIntOrNull()
+                    this.versionName = envVersionName ?: versionName
+                    versionCode = envVersionCode ?: (maj * 10000 + min * 100 + pat)
                     buildConfigField("String", "VERSION_NAME", "\"$versionName\"")
                 }
 

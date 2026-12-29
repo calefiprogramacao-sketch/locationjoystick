@@ -66,4 +66,14 @@
     <string name="reconnect_gate_closed_text">"Votre jeu n\'était pas au premier plan depuis un moment, ou Toucher pour marcher est activé, donc la reconnexion ne s\'est pas lancée. Touchez ici pour ouvrir le jeu et reprendre."</string>
     <string name="tap_to_walk_past_horizon">"Ce point est trop éloigné. Touchez plus près de votre joueur."</string>
     <string name="tap_to_walk_overlay_unavailable_hint">"Toucher pour marcher nécessite Android 11 ou plus récent."</string>
+    <string name="classic_compact_menu_open_cd">"Ouvrir le menu rapide"</string>
+    <string name="classic_compact_menu_close_cd">"Fermer le menu rapide"</string>
+    <string name="classic_compact_unlock_joystick_cd">"Déverrouiller le joystick"</string>
+    <string name="classic_compact_speed_selected">"Sélectionné"</string>
+    <string name="classic_compact_minimize_cd">"Réduire la superposition"</string>
+    <string name="classic_compact_expand_cd">"Restaurer la superposition"</string>
+    <string name="classic_compact_speed_kmh_cd">"Vitesse %1$s km/h"</string>
+    <string name="classic_compact_speed_mph_cd">"Vitesse %1$s mph"</string>
+    <string name="classic_compact_unit_kmh">"km/h"</string>
+    <string name="classic_compact_unit_mph">"mph"</string>
 </resources>

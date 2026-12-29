@@ -2,6 +2,7 @@ package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.model.ActiveMode
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
@@ -206,14 +207,20 @@ internal fun computeOverlayStopAction(
 
 /**
  * Pure decision for whether the widget overlay service should be started or stopped when the
- * "Hide floating widget" setting changes mid-session (not just at the RUNNING transition).
+ * "Hide floating widget" setting or overlay style changes mid-session (not just at the RUNNING
+ * transition).
+ *
+ * [JoystickStyle.CLASSIC_COMPACT] hosts the only joystick inside the floating widget service, so
+ * hiding it would leave the user with no joystick on screen.
  */
 internal fun computeWidgetOverlayAction(
     state: MockLocationState,
     hideWidgetOverlay: Boolean,
+    joystickStyle: JoystickStyle = JoystickStyle.FLOATING,
 ): WidgetOverlayAction =
     when {
         state == MockLocationState.IDLE || state == MockLocationState.ERROR -> WidgetOverlayAction.NO_OP
+        joystickStyle == JoystickStyle.CLASSIC_COMPACT -> WidgetOverlayAction.START
         hideWidgetOverlay -> WidgetOverlayAction.STOP
         else -> WidgetOverlayAction.START
     }

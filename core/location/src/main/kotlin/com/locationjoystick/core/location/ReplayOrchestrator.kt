@@ -33,10 +33,18 @@ import com.locationjoystick.core.routing.TeleportRouteEngine
 import com.locationjoystick.core.routing.osrmFailureMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 private const val TAG = "ReplayOrchestrator"
 
@@ -78,8 +86,10 @@ internal class ReplayOrchestrator(
     private val onSpeedChange: (speedMs: Float) -> Unit,
     private val pushLocationUpdate: () -> Unit,
     private val startUpdateLoop: () -> Unit,
+    private val stopUpdateLoop: () -> Unit = {},
     private val onTeleport: (prev: LatLng, pos: LatLng) -> Unit = { _, _ -> },
     private val plantingRadiusMeters: () -> Double = { AppConstants.RouteConstants.PLANTING_DEFAULT_RADIUS_METERS },
+    private val planningTimeBudgetMs: Long = AppConstants.OsrmConstants.ROUTE_PLANNING_TIME_BUDGET_MS,
 ) {
     /** Tracks the active scope.launch job so new starts can cancel it before launching. */
     private var activeReplayJob: Job? = null
@@ -97,6 +107,13 @@ internal class ReplayOrchestrator(
     private val bearingTracker = BearingTracker()
 
     @Volatile private var lastSpeedMs = 0f
+
+    /**
+     * Live target speed in m/s for the current replay lifecycle (planning, walk-to-start, engine
+     * playback, and return-to-location). Updated by [updateSpeed] and [handleResume] so overlay
+     * speed changes take effect immediately even before [routeReplayEngine] starts.
+     */
+    @Volatile private var activeReplaySpeedMs: Double = AppConstants.LocationConstants.DEFAULT_REPLAY_SPEED_MS
 
     /**
      * Cancels an in-flight [handleStart] / [handleEphemeralStart] immediately.
@@ -119,6 +136,7 @@ internal class ReplayOrchestrator(
         val previous = activeReplayJob
         val state = lifecycle.begin()
         val generation = state.generation
+        activeReplaySpeedMs = speedMs
         activeReplayJob =
             scope.launch {
                 previous?.cancelAndJoin()
@@ -143,7 +161,7 @@ internal class ReplayOrchestrator(
                         isLooping = isLooping,
                         randomizeOrder = route.randomizeTeleportOrder,
                         persistMetadata = buildPersistMetadata(routeId, config.isReverse, isLooping, orderedWaypoints.map { it.position }),
-                        onComplete = buildStartOnComplete(state, returnPosition, speedMs),
+                        onComplete = buildStartOnComplete(state, returnPosition),
                     )
                     return@launch
                 }
@@ -174,13 +192,12 @@ internal class ReplayOrchestrator(
                         teleportBetweenWaypoints = config.teleportBetweenWaypoints,
                         teleportBetweenDelaySeconds = config.teleportBetweenDelaySeconds,
                         waypoints = replayWaypoints,
-                        speedMs = speedMs,
                         isLooping = isLooping,
                         bounceAtEnds = !isPlanting && config.loopMode == LoopMode.WALK_BACK,
                         followRoadsToStart = config.followRoadsToStart,
                         boundaryIndices = boundaryIndices,
                         persistMetadata = buildPersistMetadata(routeId, config.isReverse, isLooping, replayWaypoints),
-                        onComplete = buildStartOnComplete(state, returnPosition, speedMs),
+                        onComplete = buildStartOnComplete(state, returnPosition),
                     )
                 } finally {
                     if (config.followRoadsToStart) locationRepository.endRoadRouteFetch()
@@ -206,14 +223,13 @@ internal class ReplayOrchestrator(
     private fun buildStartOnComplete(
         state: ReplayStartLifecycle.Session,
         returnPosition: LatLng?,
-        speedMs: Double,
     ): suspend () -> Unit =
         {
             locationRepository.setRouteWaypoints(null)
             locationRepository.setActiveRouteId(null)
             if (returnPosition != null) {
                 lifecycle.markEngineStopped(state)
-                walkToPosition(returnPosition, speedMs, state = state)
+                walkToPosition(returnPosition, state = state)
             }
             completeReplay()
         }
@@ -226,6 +242,7 @@ internal class ReplayOrchestrator(
         val previous = activeReplayJob
         val state = lifecycle.begin()
         val generation = state.generation
+        activeReplaySpeedMs = speedMs
         activeReplayJob =
             scope.launch {
                 previous?.cancelAndJoin()
@@ -239,7 +256,6 @@ internal class ReplayOrchestrator(
                 startReplayWithWaypoints(
                     state = state,
                     waypoints = waypoints,
-                    speedMs = speedMs,
                     isLooping = false,
                     boundaryIndices = stopIndices,
                     persistMetadata = { locationRepository.beginRoute(routeId = null, isLooping = false) },
@@ -261,13 +277,15 @@ internal class ReplayOrchestrator(
     }
 
     /**
-     * Propagates a live speed-profile change into the active replay. Caller must only invoke
-     * this while a replay is actually running (mode == ROUTE_REPLAY), since it also overwrites
-     * the service's reported `currentSpeedMs`. No-op on the engine for a teleport route — nothing
-     * moves at a "speed" — but still reports 0 so speed-cycle UI doesn't show a stale value.
+     * Propagates a live speed-profile change into the active replay (including in-flight planning
+     * and walk-to-start). No-op on the engine for a teleport route — nothing moves at a "speed" —
+     * but still reports 0 so speed-cycle UI doesn't show a stale value.
      */
     fun updateSpeed(speedMs: Double) {
-        reportSpeed(activeReplayer.updateSpeed(speedMs))
+        activeReplaySpeedMs = speedMs
+        if (locationRepository.currentMode.value == MockMode.ROUTE_REPLAY) {
+            reportSpeed(activeReplayer.updateSpeed(speedMs))
+        }
     }
 
     fun handlePause() {
@@ -293,12 +311,19 @@ internal class ReplayOrchestrator(
                 return
             }
             val isStarting = lifecycle.isStarting()
+            activeReplaySpeedMs = speedMs
             locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
             onSpoofingEvent(SpoofingEvent.START)
             state?.let { lifecycle.setPaused(it, false) }
             // Planning and walk-to-start already have a suspended job. Resuming an empty
             // replay engine here would signal completion and discard that pending route.
-            if (isStarting) return
+            if (isStarting) {
+                if (activeReplayer !== teleportRouteEngine) reportSpeed(speedMs.toFloat())
+                return
+            }
+            if (activeReplayer !== teleportRouteEngine) {
+                reportSpeed(activeReplayer.updateSpeed(speedMs))
+            }
             if (activeReplayer === routeReplayEngine && routeReplayEngine.isTeleportBetweenWaypointsActive()) {
                 routeReplayEngine
                     .jumpToNextWaypoint(::tickPosition) { completeReplay() }
@@ -450,8 +475,10 @@ internal class ReplayOrchestrator(
         reportSpeed(reportedSpeedMs)
 
         // Set mode BEFORE state so the state observer sees ROUTE_REPLAY and
-        // correctly skips starting the background update loop.
+        // correctly skips starting the background update loop. Also stop any already-running
+        // idle update loop (StateFlow won't re-emit RUNNING when spoofing was already active).
         locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+        stopUpdateLoop()
         persistMetadata?.invoke()
         // A pause requested while OSRM or the route lookup was pending must survive setup.
         lifecycle.locked {
@@ -486,7 +513,6 @@ internal class ReplayOrchestrator(
     private suspend fun startReplayWithWaypoints(
         state: ReplayStartLifecycle.Session,
         waypoints: List<LatLng>,
-        speedMs: Double,
         isLooping: Boolean,
         bounceAtEnds: Boolean = false,
         followRoadsToStart: Boolean = false,
@@ -501,7 +527,7 @@ internal class ReplayOrchestrator(
         startReplaySetup(
             state = state,
             waypointCount = waypoints.size,
-            reportedSpeedMs = speedMs.toFloat(),
+            reportedSpeedMs = activeReplaySpeedMs.toFloat(),
             persistMetadata = persistMetadata,
             walkToStart = {
                 if (isStartStillCurrent(state.generation)) {
@@ -509,7 +535,7 @@ internal class ReplayOrchestrator(
                         lifecycle.awaitResume(state)
                         tickReplayPosition(waypoints.first())
                     } else {
-                        walkToPosition(waypoints.first(), speedMs, followRoadsToStart, state)
+                        walkToPosition(waypoints.first(), followRoadsToStart, state)
                     }
                 }
             },
@@ -517,9 +543,11 @@ internal class ReplayOrchestrator(
                 if (!isStartStillCurrent(state.generation)) return@startEngine
                 lifecycle.runWhenResumed(state) {
                     lifecycle.markEngineStarted(state)
+                    val engineSpeedMs = activeReplaySpeedMs
+                    reportSpeed(engineSpeedMs.toFloat())
                     routeReplayEngine.start(
                         waypoints = waypoints,
-                        speedMs = speedMs,
+                        speedMs = engineSpeedMs,
                         isLooping = isLooping,
                         onPositionUpdate = ::tickReplayPosition,
                         onComplete = { scope.launch { onComplete() } },
@@ -593,35 +621,85 @@ internal class ReplayOrchestrator(
         waypoints: List<LatLng>,
         closeLoop: Boolean = false,
     ): Pair<List<LatLng>, List<Int>> {
+        val mainLegs = waypoints.size - 1
+        val legPairs =
+            buildList(mainLegs + if (closeLoop) 1 else 0) {
+                for (i in 0 until mainLegs) add(waypoints[i] to waypoints[i + 1])
+                if (closeLoop) add(waypoints.last() to waypoints.first())
+            }
+        val (resolvedLegs, fallbackCount) = resolveRoadLegsBounded(legPairs)
         val expanded = mutableListOf(waypoints.first())
         val boundaryIndices = mutableListOf(0)
-        var fallbackCount = 0
-        val legs = waypoints.size - 1
-        for (i in 0 until legs) {
-            val leg =
-                osrmClient.resolveRoute(
-                    OsrmClient.PROFILE_FOOT,
-                    waypoints[i],
-                    waypoints[i + 1],
-                    followRoads = true,
-                    onFallback = { fallbackCount++ },
-                )
-            expanded.addAll(leg.drop(1))
-            boundaryIndices.add(expanded.size - 1)
+        for (i in resolvedLegs.indices) {
+            expanded.addAll(resolvedLegs[i].drop(1))
+            if (i < mainLegs) {
+                boundaryIndices.add(expanded.size - 1)
+            }
         }
-        if (closeLoop) {
-            val closing =
-                osrmClient.resolveRoute(
-                    OsrmClient.PROFILE_FOOT,
-                    waypoints.last(),
-                    waypoints.first(),
-                    followRoads = true,
-                    onFallback = { fallbackCount++ },
-                )
-            expanded.addAll(closing.drop(1))
-        }
-        routingErrorReporter.reportRoadFollowingFallbacks(fallbackCount, if (closeLoop) legs + 1 else legs)
+        routingErrorReporter.reportRoadFollowingFallbacks(fallbackCount, legPairs.size)
         return expanded to boundaryIndices
+    }
+
+    /**
+     * Resolves a list of `(from, to)` road legs with bounded concurrency and an overall
+     * [planningTimeBudgetMs] cap so long routes or slow/unreachable OSRM servers never stall route
+     * startup indefinitely. Unresolved legs fall back to straight lines and count toward the
+     * returned fallback total.
+     */
+    private suspend fun resolveRoadLegsBounded(legPairs: List<Pair<LatLng, LatLng>>): Pair<List<List<LatLng>>, Int> {
+        if (legPairs.isEmpty()) return emptyList<List<LatLng>>() to 0
+        val resolved = arrayOfNulls<List<LatLng>>(legPairs.size)
+        val fallbackCount = AtomicInteger(0)
+        val consecutiveNetworkErrors = AtomicInteger(0)
+        val shortCircuited = AtomicBoolean(false)
+        val semaphore = Semaphore(AppConstants.OsrmConstants.ROUTE_PLANNING_MAX_CONCURRENCY)
+
+        withTimeoutOrNull(planningTimeBudgetMs) {
+            coroutineScope {
+                legPairs
+                    .mapIndexed { idx, (from, to) ->
+                        async {
+                            semaphore.withPermit {
+                                if (shortCircuited.get()) return@withPermit
+                                if (haversineDistance(from, to) < AppConstants.LocationConstants.WALK_ARRIVAL_THRESHOLD_METERS) {
+                                    resolved[idx] = listOf(from, to)
+                                    return@withPermit
+                                }
+                                var legFailed = false
+                                val leg =
+                                    osrmClient.resolveRoute(
+                                        OsrmClient.PROFILE_FOOT,
+                                        from,
+                                        to,
+                                        followRoads = true,
+                                        onFallback = { reason ->
+                                            legFailed = true
+                                            fallbackCount.incrementAndGet()
+                                            if (reason is OsrmFailureReason.NetworkUnavailable &&
+                                                consecutiveNetworkErrors.incrementAndGet() >= 2
+                                            ) {
+                                                shortCircuited.set(true)
+                                            }
+                                        },
+                                    )
+                                if (!legFailed) consecutiveNetworkErrors.set(0)
+                                resolved[idx] = leg
+                            }
+                        }
+                    }.awaitAll()
+            }
+        }
+
+        var unresolvedCount = 0
+        val finalLegs =
+            List(legPairs.size) { idx ->
+                resolved[idx] ?: run {
+                    unresolvedCount++
+                    val (from, to) = legPairs[idx]
+                    listOf(from, to)
+                }
+            }
+        return finalLegs to (fallbackCount.get() + unresolvedCount)
     }
 
     /**
@@ -644,24 +722,14 @@ internal class ReplayOrchestrator(
         val rings = plantingRings(centers, radius)
         if (rings.isEmpty()) return emptyList<LatLng>() to emptyList()
         if (rings.size == 1) return rings[0] to listOf(0)
-        var fallbackCount = 0
-        val connectors =
-            rings.zipWithNext { from, to ->
-                osrmClient.resolveRoute(
-                    OsrmClient.PROFILE_FOOT,
-                    from.last(),
-                    to.first(),
-                    followRoads = true,
-                    onFallback = { fallbackCount++ },
-                )
-            }
+        val connectorPairs = rings.zipWithNext { from, to -> from.last() to to.first() }
+        val (connectors, fallbackCount) = resolveRoadLegsBounded(connectorPairs)
         routingErrorReporter.reportRoadFollowingFallbacks(fallbackCount, connectors.size)
         return stitchRingsWithConnectorsAndBoundaries(rings, connectors)
     }
 
     private suspend fun walkToPosition(
         target: LatLng,
-        speedMs: Double,
         followRoads: Boolean = false,
         state: ReplayStartLifecycle.Session,
     ) {
@@ -676,7 +744,11 @@ internal class ReplayOrchestrator(
             }
         }
         if (!followRoads) {
-            walkToEngine.walkToOnce(startPos, target, speedMs, onPosition)
+            walkToEngine.walkToOnce(startPos, target, { activeReplaySpeedMs }, onPosition)
+            return
+        }
+        if (haversineDistance(startPos, target) < AppConstants.LocationConstants.WALK_ARRIVAL_THRESHOLD_METERS) {
+            locationRepository.endRoadRouteFetch()
             return
         }
         val legs =
@@ -690,10 +762,8 @@ internal class ReplayOrchestrator(
         // Clear now — the walk itself can run far longer than the OSRM time budget and must not
         // keep the UI showing a loading state.
         locationRepository.endRoadRouteFetch()
-        for (i in 0 until legs.size - 1) {
-            lifecycle.awaitResume(state)
-            walkToEngine.walkToOnce(locationRepository.currentPosition.value ?: legs[i], legs[i + 1], speedMs, onPosition)
-        }
+        lifecycle.awaitResume(state)
+        walkToEngine.walkAlongOnce(legs, { activeReplaySpeedMs }, onPosition)
     }
 
     private fun reportWalkToStartFallback(reason: OsrmFailureReason) {

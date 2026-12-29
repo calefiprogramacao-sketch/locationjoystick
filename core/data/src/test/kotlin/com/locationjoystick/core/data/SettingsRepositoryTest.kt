@@ -1492,6 +1492,11 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
     val speedUnitFlow = MutableStateFlow("KMH")
 
     val themeModeFlow = MutableStateFlow("DARK")
+    val joystickStyleFlow = MutableStateFlow("FLOATING")
+    val classicCompactScalePctFlow =
+        MutableStateFlow(AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT)
+    val classicCompactLockPositionFlow =
+        MutableStateFlow(AppConstants.DataStoreConstants.DEFAULT_CLASSIC_COMPACT_LOCK_POSITION)
 
     val whatsNewLastSeenVersionFlow = MutableStateFlow("")
     val updateCheckLastCheckedAtMsFlow = MutableStateFlow(0L)
@@ -1607,6 +1612,28 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setThemeMode(mode: String) {
         themeModeFlow.value = mode
+    }
+
+    override fun getJoystickStyle(): Flow<String> = joystickStyleFlow
+
+    override suspend fun setJoystickStyle(style: String) {
+        joystickStyleFlow.value = style
+    }
+
+    override fun getClassicCompactScalePct(): Flow<Int> = classicCompactScalePctFlow
+
+    override suspend fun setClassicCompactScalePct(pct: Int) {
+        classicCompactScalePctFlow.value =
+            pct.coerceIn(
+                AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
+                AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
+            )
+    }
+
+    override fun getClassicCompactLockPosition(): Flow<String> = classicCompactLockPositionFlow
+
+    override suspend fun setClassicCompactLockPosition(position: String) {
+        classicCompactLockPositionFlow.value = position
     }
 
     override fun getWhatsNewLastSeenVersion(): Flow<String> = whatsNewLastSeenVersionFlow
@@ -2238,6 +2265,7 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         hotLocationsEnabledFlow.value = false
         hideTeleportFeaturesFlow.value = false
         hideWidgetOverlayFlow.value = false
+        joystickStyleFlow.value = "FLOATING"
         hideForegroundNotificationFlow.value = false
         showRouteJumpButtonsFlow.value = false
         lastKnownPositionEnabledFlow.value = false

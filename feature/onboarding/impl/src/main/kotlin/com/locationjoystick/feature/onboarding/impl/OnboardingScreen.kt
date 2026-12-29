@@ -216,7 +216,7 @@ internal fun OnboardingScreen(
             Spacer(modifier = Modifier.height(LjSpacing.xs))
 
             Text(
-                text = stringResource(R.string.onboarding_version, AppConstants.AppInfo.VERSION_NAME),
+                text = stringResource(R.string.onboarding_version, AppConstants.AppInfo.MOD_VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

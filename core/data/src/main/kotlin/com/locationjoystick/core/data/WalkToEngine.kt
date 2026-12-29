@@ -129,12 +129,62 @@ class WalkToEngine
             target: LatLng,
             speedMs: Double,
             onPositionUpdate: suspend (LatLng) -> Unit,
+        ) = walkToOnce(from, target, { speedMs }, onPositionUpdate)
+
+        /**
+         * Variant of [walkToOnce] that reads [speedMs] on every tick so live speed-profile changes
+         * on the overlay take effect immediately during walk-to-start and return-to-location.
+         */
+        suspend fun walkToOnce(
+            from: LatLng,
+            target: LatLng,
+            speedMs: () -> Double,
+            onPositionUpdate: suspend (LatLng) -> Unit,
+        ) = walkAlongOnce(listOf(from, target), speedMs, onPositionUpdate)
+
+        /**
+         * Walks along [waypoints] consuming the full per-tick distance budget across dense road
+         * vertices, reading [speedMs] on every tick so live speed changes apply immediately.
+         */
+        suspend fun walkAlongOnce(
+            waypoints: List<LatLng>,
+            speedMs: () -> Double,
+            onPositionUpdate: suspend (LatLng) -> Unit,
         ) {
-            var current = from
-            while (haversineDistance(current, target) >= AppConstants.LocationConstants.WALK_ARRIVAL_THRESHOLD_METERS) {
-                val tick = computeWalkTick(current, target, speedMs)
-                current = tick.position
+            if (waypoints.size < 2) return
+            var current = waypoints.first()
+            var targetIdx = 1
+            val intervalSec = AppConstants.LocationConstants.UPDATE_INTERVAL_MS / 1000.0
+            while (targetIdx < waypoints.size) {
+                val liveSpeed = speedMs().coerceAtLeast(AppConstants.ProfileConstants.MIN_SPEED_MS)
+                var remainingBudget = liveSpeed * intervalSec
+                var advanced = false
+                while (targetIdx < waypoints.size && remainingBudget > 0.0) {
+                    val target = waypoints[targetIdx]
+                    val dist = haversineDistance(current, target)
+                    if (dist < AppConstants.LocationConstants.WALK_ARRIVAL_THRESHOLD_METERS) {
+                        targetIdx++
+                        continue
+                    }
+                    advanced = true
+                    if (dist <= remainingBudget) {
+                        current = target
+                        remainingBudget -= dist
+                        targetIdx++
+                    } else {
+                        val bearing = calculateBearing(current.latitude, current.longitude, target.latitude, target.longitude)
+                        val (newLat, newLon) = advancePosition(current.latitude, current.longitude, bearing, remainingBudget)
+                        current = LatLng(newLat, newLon)
+                        remainingBudget = 0.0
+                    }
+                }
+                if (!advanced) break
                 onPositionUpdate(current)
+                if (targetIdx >= waypoints.size &&
+                    haversineDistance(current, waypoints.last()) < AppConstants.LocationConstants.WALK_ARRIVAL_THRESHOLD_METERS
+                ) {
+                    break
+                }
                 delay(AppConstants.LocationConstants.UPDATE_INTERVAL_MS)
                 // The user can steer by joystick during a pause; walk on from where they left it.
                 current = locationRepository.currentPosition.value ?: current

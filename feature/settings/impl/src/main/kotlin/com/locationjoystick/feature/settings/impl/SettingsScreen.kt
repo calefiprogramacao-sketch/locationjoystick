@@ -478,6 +478,18 @@ fun SettingsRoute(
                     viewModel.setThemeMode(action.mode)
                 }
 
+                is SettingsAction.SetJoystickStyle -> {
+                    viewModel.setJoystickStyle(action.style)
+                }
+
+                is SettingsAction.SetClassicCompactScalePct -> {
+                    viewModel.setClassicCompactScalePct(action.pct)
+                }
+
+                is SettingsAction.SetClassicCompactLockPosition -> {
+                    viewModel.setClassicCompactLockPosition(action.position)
+                }
+
                 is SettingsAction.SetLanguage -> {
                     viewModel.setLanguage(action.tag)
                     (context as? Activity)?.recreate()

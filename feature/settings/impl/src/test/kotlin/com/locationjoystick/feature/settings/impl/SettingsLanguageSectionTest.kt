@@ -36,4 +36,15 @@ class SettingsLanguageSectionTest {
 
         assertEquals(listOf<SettingsAction>(SettingsAction.SetLanguage("en")), actions)
     }
+
+    @Test
+    fun `picking Portuguese Brazil emits SetLanguage pt-BR`() {
+        val actions = mutableListOf<SettingsAction>()
+        composeRule.setContent { LanguageSection(languageTag = null, onAction = { actions += it }) }
+
+        composeRule.onNodeWithContentDescription("Change language").performClick()
+        composeRule.onNodeWithText("Português (Brasil)").performClick()
+
+        assertEquals(listOf<SettingsAction>(SettingsAction.SetLanguage("pt-BR")), actions)
+    }
 }

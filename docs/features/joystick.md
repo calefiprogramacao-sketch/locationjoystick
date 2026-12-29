@@ -34,7 +34,7 @@ Lock keeps the stick's direction after release.
 - A touch in the dead zone stops manual stepping, but lock stays on. Pulling outward resumes locked movement.
 - A release within the lock snap radius centres the stick and sends zero force. Without it a small slip past the dead zone keeps moving, and the dead zone is too small to hit by hand. A release farther out keeps the direction. The user's other idea, a stick that rests only at the edge or the centre, lost: it removes speed control.
 - The move handle is hit-tested as a circle, at least 48 dp wide, that never reaches onto the stick ring. A square corner zone let a diagonal push near the ring edge pick up the overlay.
-- Only the lock button in the widget toggles lock. Dragging the overlay handle does not change lock or pause anything.
+- Only the lock button in the widget (or, in Classic compact `JOYSTICK_CENTER` mode, a quick tap on the center knob below touch slop) toggles lock. Dragging the overlay handle does not change lock or pause anything.
 - A retained locked direction is ignored while a route, roam, walk or follower owns the position. It is also ignored while those sessions are paused, so a paused session does not move by itself.
 
 ## Cleanup
@@ -49,3 +49,7 @@ The overlay view is removed when the service is destroyed. The removal is guarde
 ## Visibility
 
 The service tracks whether the stick is shown from the view's attach and detach callbacks, not from the return value of adding the view. Adding a view can return before the view is attached, so reading the attached state right after adding it gives a stale answer.
+
+## Classic compact mode
+
+When `JoystickStyle.CLASSIC_COMPACT` is active, the standalone joystick window stays hidden and `FloatingWidgetService` embeds `JoystickView` inside the unified compact overlay. When `ClassicCompactLockPosition.JOYSTICK_CENTER` is chosen, `JoystickView` draws a lock icon inside the center knob and distinguishes quick taps below touch slop (which toggle lock without steering jitter) from drags (which steer normally). Input and release callbacks still route through `JoystickOverlayService`, so stepping, lock, dead zone, and manual takeover share one state machine. Switching to Classic compact mid-session hides the standalone stick immediately so two joysticks never appear at once.

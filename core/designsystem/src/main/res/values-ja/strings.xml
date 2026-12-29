@@ -64,6 +64,7 @@
     <string name="language_short_traditional_chinese">"TW"</string>
     <string name="language_short_korean">"KR"</string>
     <string name="language_short_japanese">"JP"</string>
+    <string name="language_short_portuguese_br">"Português (Brasil)"</string>
     <string name="language_short_french">"FR"</string>
     <string name="language_short_spanish">"ES"</string>
     <string name="language_dropdown_cd">"言語を変更"</string>

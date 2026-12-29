@@ -2,18 +2,26 @@
   <img src="docs/wiki/icon.png" alt="locationjoystick icon" width="96">
 </p>
 
-<h1 align="center">locationjoystick</h1>
+<h1 align="center">locationjoystick — MOD by DDF</h1>
 
 <p align="center">
-  A free, open-source Android app that changes the location your phone reports.
+  An unofficial community fork of <a href="https://github.com/shortcuts/locationjoystick">shortcuts/locationjoystick</a> (GPL-3.0), built transparently from source via GitHub Actions.
 </p>
 
 <p align="center">
-  <a href="https://github.com/shortcuts/locationjoystick/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/shortcuts/locationjoystick/main.yml?label=Build&style=flat-square" alt="Build"></a>
+  <a href="https://github.com/calefiprogramacao-sketch/locationjoystick/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/calefiprogramacao-sketch/locationjoystick/main.yml?label=Build&style=flat-square" alt="Build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue?style=flat-square" alt="License"></a>
   <img src="https://img.shields.io/badge/minSdk-28%20(Android%209)-green?style=flat-square" alt="Android 9 or later">
-  <a href="https://discord.gg/r9DRnkwbMf"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://github.com/calefiprogramacao-sketch/locationjoystick/releases/latest"><img src="https://img.shields.io/github/v/release/calefiprogramacao-sketch/locationjoystick?label=MOD%20Release&style=flat-square" alt="Latest MOD Release"></a>
 </p>
+
+> **Fork notice:** This is an independent, unofficial modification of [shortcuts/locationjoystick](https://github.com/shortcuts/locationjoystick). All original credit belongs to the upstream project and its contributors. Please report issues related to this fork on [this repository's Issues page](https://github.com/calefiprogramacao-sketch/locationjoystick/issues), not on the upstream repository.
+>
+> **What this fork adds:**
+> - **Classic compact overlay** in Settings → Menus → Overlay style: one transparent overlay with 3 top buttons (Map, Routes, Favorites), circular joystick with corner move grip, optional corner or center Lock placement, live speed readout, dual speed toggles (Walk/Slow walk and Bike/Drive), adjustable overlay size (60%–130%), optional route waypoint jump buttons, and a transparent minimized mode.
+> - **Brazilian Portuguese (`pt-BR`)** translation across the app.
+> - **Route start improvements:** live speed updates during walk-to-start, reliable stop counter from route start, and safe-area clamping for the floating overlay.
+> - **Self-update disabled** so upstream GitHub updates do not overwrite this modified build. Every APK on the [Releases page](https://github.com/calefiprogramacao-sketch/locationjoystick/releases) is compiled directly from this public source code by GitHub Actions; use the built-in Privacy Mode to create your own renamed copy on-device.
 
 <p align="center">
   <img src="docs/wiki/screenshots/marketing/feature_graphic.png" alt="Fake GPS with a joystick. No root needed. No ads." width="720">
@@ -66,13 +74,11 @@ Move a floating joystick, long-press the map to walk somewhere, replay a saved r
 
 ## Install
 
-| | Google Play | GitHub APK |
-|---|---|---|
-| Build | Stable. The latest tested release. | Dev build. Gets changes first, with more bugs. |
-| Updates | Automatic. | Manual. Download each new APK. |
-| Get it | [Google Play](https://play.google.com/store/apps/details?id=com.locationjoystick.app) | [Releases page](https://github.com/shortcuts/locationjoystick/releases/latest) |
+Download the latest signed APK built directly by GitHub Actions from this fork's [Releases page](https://github.com/calefiprogramacao-sketch/locationjoystick/releases/latest).
 
-To install the APK, open the downloaded file. If Android blocks it, allow installs from unknown sources for your browser or file manager, then try again.
+To install the APK, open the downloaded file. If Android blocks it, allow installs from unknown sources for your browser or file manager, then try again. If you want a renamed copy on your phone, open **Settings → Privacy Mode** inside the app to generate your own copy locally.
+
+Looking for the original upstream app? Visit [shortcuts/locationjoystick](https://github.com/shortcuts/locationjoystick) or [Google Play](https://play.google.com/store/apps/details?id=com.locationjoystick.app).
 
 ## Quick start
 

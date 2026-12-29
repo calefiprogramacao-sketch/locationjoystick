@@ -8,11 +8,13 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.animation.OvershootInterpolator
 import androidx.compose.ui.graphics.toArgb
 import com.locationjoystick.core.common.constants.AppConstants
@@ -57,6 +59,8 @@ private const val KNOB_RIM_ALPHA = 180
 private const val RIM_LOCKED_ALPHA = 240
 private const val LOCKED_TINT_ALPHA = 60
 private const val IGNORED_KNOB_ARGB = 0x99FFFFFF.toInt()
+private const val CENTER_LOCK_ICON_COLOR = 0xF2141420.toInt()
+private const val CENTER_LOCK_HIT_MIN_DP = 22f
 
 /** The handle's touch target: a circle around it, never reaching onto the stick ring. */
 internal fun isOnMoveHandle(
@@ -69,6 +73,20 @@ internal fun isOnMoveHandle(
     ringCy: Float,
     ringRadius: Float,
 ): Boolean = hypot(x - handleCx, y - handleCy) <= hitRadius && hypot(x - ringCx, y - ringCy) > ringRadius
+
+/**
+ * Hit test for a quick tap on the center lock icon. Accepts a tap on either the current knob
+ * position (so a locked displaced knob can be unlocked directly) or the pad's center.
+ */
+internal fun isOnCenterLockTarget(
+    x: Float,
+    y: Float,
+    knobCx: Float,
+    knobCy: Float,
+    centerX: Float,
+    centerY: Float,
+    hitRadius: Float,
+): Boolean = hypot(x - knobCx, y - knobCy) <= hitRadius || hypot(x - centerX, y - centerY) <= hitRadius
 
 data class JoystickInput(
     val angleDegrees: Float,
@@ -114,6 +132,31 @@ class JoystickView
             }
 
         /**
+         * When false, the top-left corner move grip is omitted and all touches steer the stick.
+         * Used when the pad is embedded inside an overlay card with its own drag handle.
+         */
+        var showMoveHandle: Boolean = true
+            set(value) {
+                if (field == value) return
+                field = value
+                invalidate()
+            }
+
+        /**
+         * When true, draws a padlock icon on the center knob and fires [onCenterTap] on a quick
+         * tap (movement within `touchSlop`) without steering the joystick.
+         */
+        var showCenterLockIcon: Boolean = false
+            set(value) {
+                if (field == value) return
+                field = value
+                invalidate()
+            }
+
+        /** Called when the user quick-taps the center knob while [showCenterLockIcon] is true. */
+        var onCenterTap: (() -> Unit)? = null
+
+        /**
          * Called with raw screen deltas (dx, dy) while the user drags the handle.
          * The service should call [updateOverlayPosition] accordingly.
          */
@@ -123,6 +166,7 @@ class JoystickView
         private val accentArgb = LjAccent.toArgb()
         private val joystickConstants = AppConstants.JoystickConstants
         private val density = resources.displayMetrics.density
+        private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
 
         private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
         private val strokePaint =
@@ -132,6 +176,8 @@ class JoystickView
                 strokeJoin = Paint.Join.ROUND
             }
         private val chevronPath = Path()
+        private val lockBodyRect = RectF()
+        private val lockShackleRect = RectF()
 
         // Shaders hold absolute coordinates, so they are rebuilt whenever the view size changes.
         private var discShader: Shader? = null
@@ -155,6 +201,11 @@ class JoystickView
 
         /** Which pointer is controlling the drag handle (-1 = none). */
         private var dragPointerId = -1
+
+        /** Pointer currently testing whether a center touch is a quick lock tap or a drag (-1 = none). */
+        private var centerTapPointerId = -1
+        private var centerTapDownX = 0f
+        private var centerTapDownY = 0f
 
         private var snapBackAnimator: ValueAnimator? = null
 
@@ -221,7 +272,7 @@ class JoystickView
             drawDisc(canvas)
             drawKnob(canvas)
             if (layer >= 0) canvas.restoreToCount(layer)
-            drawHandle(canvas)
+            if (showMoveHandle) drawHandle(canvas)
         }
 
         private fun drawDisc(canvas: Canvas) {
@@ -282,7 +333,47 @@ class JoystickView
             strokePaint.strokeWidth = KNOB_RIM_WIDTH_DP * density
             strokePaint.color = withAlpha(Color.WHITE, KNOB_RIM_ALPHA)
             canvas.drawCircle(0f, 0f, knobRadius, strokePaint)
+            if (showCenterLockIcon) drawCenterLockIcon(canvas)
             canvas.restore()
+        }
+
+        /** Draws a compact vector padlock centered inside the knob (closed when locked, open when unlocked). */
+        private fun drawCenterLockIcon(canvas: Canvas) {
+            val iconScale = knobRadius * 0.44f
+            val bodyW = iconScale * 1.35f
+            val bodyH = iconScale * 1.05f
+            val bodyTop = iconScale * 0.02f
+            lockBodyRect.set(-bodyW / 2f, bodyTop, bodyW / 2f, bodyTop + bodyH)
+            fillPaint.color = CENTER_LOCK_ICON_COLOR
+            canvas.drawRoundRect(lockBodyRect, iconScale * 0.24f, iconScale * 0.24f, fillPaint)
+
+            val shackleR = bodyW * 0.31f
+            val shackleCenterY = bodyTop
+            strokePaint.strokeWidth = max(1.3f * density, iconScale * 0.24f)
+            strokePaint.color = CENTER_LOCK_ICON_COLOR
+            if (isLocked) {
+                lockShackleRect.set(-shackleR, shackleCenterY - shackleR * 1.45f, shackleR, shackleCenterY + shackleR * 0.55f)
+                canvas.drawArc(lockShackleRect, 180f, 180f, false, strokePaint)
+                canvas.drawLine(-shackleR, shackleCenterY - shackleR * 0.45f, -shackleR, bodyTop + 0.5f, strokePaint)
+                canvas.drawLine(shackleR, shackleCenterY - shackleR * 0.45f, shackleR, bodyTop + 0.5f, strokePaint)
+            } else {
+                // Shifted open shackle so unlocked vs locked is unmistakable even at 60% scale.
+                val openOffsetX = shackleR * 0.45f
+                lockShackleRect.set(
+                    -shackleR + openOffsetX,
+                    shackleCenterY - shackleR * 1.65f,
+                    shackleR + openOffsetX,
+                    shackleCenterY + shackleR * 0.35f,
+                )
+                canvas.drawArc(lockShackleRect, 185f, 175f, false, strokePaint)
+                canvas.drawLine(
+                    shackleR + openOffsetX,
+                    shackleCenterY - shackleR * 0.65f,
+                    shackleR + openOffsetX,
+                    bodyTop + 0.5f,
+                    strokePaint,
+                )
+            }
         }
 
         /** Six dots on a dark disc. Quieter than a bright grip, still findable on any app. */
@@ -301,7 +392,7 @@ class JoystickView
         private fun isDragTouch(
             x: Float,
             y: Float,
-        ): Boolean = isOnMoveHandle(x, y, handleCx, handleCy, handleHitRadius, centerX, centerY, outerRadius)
+        ): Boolean = showMoveHandle && isOnMoveHandle(x, y, handleCx, handleCy, handleHitRadius, centerX, centerY, outerRadius)
 
         // MotionEvent#getRawX(int)/getRawY(int) (per-pointer overload) require API 29 — below
         // that, derive raw coords from this view's screen offset instead.
@@ -323,11 +414,18 @@ class JoystickView
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    parent?.requestDisallowInterceptTouchEvent(true)
                     val x = event.x
                     val y = event.y
                     if (isDragTouch(x, y)) {
                         dragPointerId = pointerId
                         onDragHandleDown?.invoke(event.rawX, event.rawY)
+                        return true
+                    }
+                    if (shouldCaptureCenterLockTap(x, y)) {
+                        centerTapPointerId = pointerId
+                        centerTapDownX = x
+                        centerTapDownY = y
                         return true
                     }
                     return handleJoystickDown(event)
@@ -356,6 +454,17 @@ class JoystickView
                             consumed = true
                         }
                     }
+                    if (centerTapPointerId != -1) {
+                        val idx = event.findPointerIndex(centerTapPointerId)
+                        if (idx != -1) {
+                            val dist = hypot(event.getX(idx) - centerTapDownX, event.getY(idx) - centerTapDownY)
+                            if (dist <= touchSlop) {
+                                return true
+                            }
+                            // Finger moved beyond touchSlop — promote to normal joystick drag.
+                            centerTapPointerId = -1
+                        }
+                    }
                     // Handle joystick pointer (pointer 0 if not taken by drag)
                     consumed = handleJoystickMove(event) || consumed
                     return consumed
@@ -366,15 +475,51 @@ class JoystickView
                         dragPointerId = -1
                         return true
                     }
+                    if (pointerId == centerTapPointerId) {
+                        centerTapPointerId = -1
+                        onCenterTap?.invoke()
+                        return true
+                    }
                     return false
                 }
 
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                MotionEvent.ACTION_UP -> {
                     dragPointerId = -1
+                    if (centerTapPointerId != -1) {
+                        centerTapPointerId = -1
+                        onCenterTap?.invoke()
+                        return true
+                    }
+                    return handleJoystickUp()
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    dragPointerId = -1
+                    if (centerTapPointerId != -1) {
+                        centerTapPointerId = -1
+                        return true
+                    }
                     return handleJoystickUp()
                 }
             }
             return false
+        }
+
+        private fun shouldCaptureCenterLockTap(
+            x: Float,
+            y: Float,
+        ): Boolean {
+            if (!showCenterLockIcon || onCenterTap == null || inputIgnored) return false
+            val hitRadius = max(knobRadius * 1.9f, CENTER_LOCK_HIT_MIN_DP * density)
+            return isOnCenterLockTarget(
+                x = x,
+                y = y,
+                knobCx = centerX + knobOffsetX,
+                knobCy = centerY + knobOffsetY,
+                centerX = centerX,
+                centerY = centerY,
+                hitRadius = hitRadius,
+            )
         }
 
         private fun handleJoystickDown(event: MotionEvent): Boolean = handleJoystickXY(event.x, event.y)

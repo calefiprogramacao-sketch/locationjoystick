@@ -92,4 +92,5 @@ private fun appLanguageShortLabel(language: AppLanguage): String =
         AppLanguage.SPANISH -> stringResource(R.string.language_short_spanish)
         AppLanguage.FRENCH -> stringResource(R.string.language_short_french)
         AppLanguage.JAPANESE -> stringResource(R.string.language_short_japanese)
+        AppLanguage.PT_BR -> stringResource(R.string.language_short_portuguese_br)
     }

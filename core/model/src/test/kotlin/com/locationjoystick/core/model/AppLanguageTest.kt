@@ -40,6 +40,11 @@ class AppLanguageTest {
     }
 
     @Test
+    fun `fromTag pt-BR returns PT_BR`() {
+        assertEquals(AppLanguage.PT_BR, AppLanguage.fromTag("pt-BR"))
+    }
+
+    @Test
     fun `fromTag null returns SYSTEM_DEFAULT`() {
         assertEquals(AppLanguage.SYSTEM_DEFAULT, AppLanguage.fromTag(null))
     }

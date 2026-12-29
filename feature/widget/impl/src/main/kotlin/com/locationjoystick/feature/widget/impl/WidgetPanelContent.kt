@@ -515,7 +515,7 @@ internal fun WidgetPanel(
 }
 
 @Composable
-private fun activityTint(state: ActivityState): Color =
+internal fun activityTint(state: ActivityState): Color =
     when (state) {
         ActivityState.IDLE -> WidgetInactiveTint
         ActivityState.MOVING -> LjSuccess
@@ -523,14 +523,23 @@ private fun activityTint(state: ActivityState): Color =
     }
 
 @Composable
-private fun activityStateDescription(state: ActivityState): String? =
+internal fun activityStateDescription(state: ActivityState): String? =
     when (state) {
         ActivityState.IDLE -> null
         ActivityState.MOVING -> stringResource(R.string.widget_panel_state_running)
         ActivityState.PAUSED -> stringResource(R.string.widget_panel_state_paused)
     }
 
-private fun featureIcon(
+internal fun speedProfileIcon(profileId: String): ImageVector =
+    when (profileId) {
+        AppConstants.ProfileConstants.PROFILE_ID_SLOW_WALK -> LjIcons.Hiking
+        AppConstants.ProfileConstants.PROFILE_ID_RUN -> LjIcons.DirectionsRun
+        AppConstants.ProfileConstants.PROFILE_ID_BIKE -> LjIcons.DirectionsBike
+        AppConstants.ProfileConstants.PROFILE_ID_DRIVE -> LjIcons.DirectionsCar
+        else -> LjIcons.DirectionsWalk
+    }
+
+internal fun featureIcon(
     feature: AppFeature,
     joystickLocked: Boolean,
     activeProfileId: String,
@@ -540,14 +549,7 @@ private fun featureIcon(
         AppFeature.JOYSTICK_LOCK -> if (joystickLocked) LjIcons.Lock else LjIcons.LockOpen
         AppFeature.ROUTES -> LjIcons.Route
         AppFeature.FAVORITES -> LjIcons.Favorite
-        AppFeature.SPEED_CYCLE ->
-            when (activeProfileId) {
-                AppConstants.ProfileConstants.PROFILE_ID_SLOW_WALK -> LjIcons.Hiking
-                AppConstants.ProfileConstants.PROFILE_ID_RUN -> LjIcons.DirectionsRun
-                AppConstants.ProfileConstants.PROFILE_ID_BIKE -> LjIcons.DirectionsBike
-                AppConstants.ProfileConstants.PROFILE_ID_DRIVE -> LjIcons.DirectionsCar
-                else -> LjIcons.DirectionsWalk
-            }
+        AppFeature.SPEED_CYCLE -> speedProfileIcon(activeProfileId)
         AppFeature.MAP_FLOATING -> LjIcons.Map
         AppFeature.PASTE_COORDINATES -> LjIcons.ContentPaste
         AppFeature.ROAMING -> LjIcons.Explore
@@ -558,7 +560,7 @@ private fun featureIcon(
     }
 
 @Composable
-private fun AppFeature.toContentDescription(): String =
+internal fun AppFeature.toContentDescription(): String =
     when (this) {
         AppFeature.JOYSTICK_TOGGLE -> stringResource(R.string.widget_feature_show_hide_joystick_cd)
         AppFeature.JOYSTICK_LOCK -> stringResource(R.string.widget_feature_lock_joystick_cd)

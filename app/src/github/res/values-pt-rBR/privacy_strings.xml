@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_title">Modo Privacidade</string>
+    <string name="privacy_description">Instale uma cópia do app com o nome que você escolher</string>
+    <string name="privacy_switch_description">Outros apps verão a sua cópia, não o locationjoystick</string>
+    <string name="privacy_name_label">Nome do clone</string>
+    <string name="privacy_start">Iniciar</string>
+    <string name="privacy_update">Atualizar</string>
+    <string name="privacy_remove">Remover</string>
+    <string name="privacy_understand">Entendi</string>
+    <string name="privacy_cancel">Cancelar</string>
+    <string name="privacy_open_settings">Permitir instalações</string>
+    <string name="privacy_needs_permission">Permita que este app instale aplicativos e toque em Iniciar novamente.</string>
+    <string name="privacy_building">Criando sua cópia. Isso leva um momento.</string>
+    <string name="privacy_installing">Confirme a instalação na tela do sistema.</string>
+    <string name="privacy_installed">Sua cópia foi instalada. Ela é um app separado, com favoritos e rotas próprios. Transfira os dados usando Backup e transferência. Nas Opções do desenvolvedor, escolha a cópia como app de localização fictícia. Você pode desinstalar este app após exportar seus dados.</string>
+    <string name="privacy_failed">Não foi possível instalar sua cópia: %1$s</string>
+    <string name="privacy_disclosure">O Modo Privacidade apenas oculta o nome deste app para outros aplicativos. A cópia é um app separado com dados próprios. Você precisa selecionar a cópia como app de localização fictícia nas Opções do desenvolvedor. Apps que leem a configuração de localização fictícia ainda conseguem vê-la.</string>
+    <string name="app_update_title">Atualização do app</string>
+    <string name="app_update_description">Instale a versão mais recente do GitHub</string>
+    <string name="app_update_current">Versão instalada: %1$s</string>
+    <string name="app_update_button">Atualizar agora</string>
+    <string name="app_update_needs_permission">Permita que este app instale aplicativos e toque em Atualizar agora novamente.</string>
+    <string name="app_update_preparing">Baixando a versão mais recente. Isso leva um momento.</string>
+    <string name="app_update_up_to_date">Você já está na versão mais recente.</string>
+    <string name="app_update_failed">Não foi possível atualizar: %1$s</string>
+    <string name="app_update_system_installer">Instalar com o instalador do sistema</string>
+</resources>

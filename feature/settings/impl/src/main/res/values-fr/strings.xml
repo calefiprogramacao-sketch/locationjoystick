@@ -150,6 +150,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"Ignore la feuille de confirmation lors des touches sur la carte flottante et y marche directement."</string>
     <string name="settings_menus_hide_floating_widget">"Masquer le widget flottant"</string>
     <string name="settings_menus_hide_floating_widget_desc">"Empêche le bouton du widget flottant d\'apparaître pendant que la simulation est active."</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"Indisponible lorsque le style Classique compact est actif, car il héberge le joystick."</string>
     <string name="settings_menus_hide_notification_icon">"Masquer l\'icône de notification"</string>
     <string name="settings_menus_hide_notification_icon_desc">"Retire l\'icône de la barre d\'état pour la notification de simulation. Android exige la notification, qui reste donc dans le volet des notifications."</string>
     <string name="settings_menus_show_route_jump_buttons">"Afficher les boutons de saut d\'itinéraire"</string>
@@ -243,4 +244,21 @@
     <string name="qr_share_or_enter_code">"Ou saisissez le code : %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"Réduire"</string>
     <string name="hot_item_tree_expand_cd">"Développer"</string>
+    <string name="settings_menus_overlay_style">"Style de superposition"</string>
+    <string name="settings_menus_overlay_style_desc">"Choisissez comment le joystick et les commandes rapides s\'affichent au-dessus des autres applis."</string>
+    <string name="settings_menus_overlay_style_standard">"Standard"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"Barre flottante sur le côté avec un joystick circulaire séparé."</string>
+    <string name="settings_menus_overlay_style_classic_compact">"Classique compact"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"Une superposition compacte et transparente avec carte, itinéraires, favoris, pause/arrêt, joystick avec poignée de déplacement, verrouillage et doubles boutons de vitesse."</string>
+    <string name="settings_menus_classic_compact_scale">"Taille de la superposition"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"Ajuste la taille de la superposition classique compacte (%1$d–%2$d%%)."</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"Position du bouton de verrouillage"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"Choisissez l\'emplacement du verrouillage du joystick. Le déplacer affiche la vitesse actuelle entre les deux boutons de vitesse."</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"Barre inférieure"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"Bouton de verrouillage à côté de Marche/Marche lente et Vélo/Voiture."</string>
+    <string name="settings_menus_classic_compact_lock_corner">"Coin du joystick"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"Mini bouton de verrouillage en haut à droite du cercle du joystick."</string>
+    <string name="settings_menus_classic_compact_lock_center">"Centre du joystick"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"Appuyez brièvement au centre pour verrouiller ; glissez pour vous déplacer."</string>
 </resources>

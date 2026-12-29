@@ -168,6 +168,12 @@ object AppConstants {
         /** Hard cap on one route resolution (all ladder slots + waits + snap), enforced by cancellation. */
         const val TOTAL_TIME_BUDGET_MS = 10_000L
 
+        /** Hard cap on pre-planning all legs of a saved route with Follow roads enabled. */
+        const val ROUTE_PLANNING_TIME_BUDGET_MS = 12_000L
+
+        /** Maximum concurrent leg requests while expanding a saved route with Follow roads enabled. */
+        const val ROUTE_PLANNING_MAX_CONCURRENCY = 4
+
         /** Per-HTTP-attempt call timeout — a server slower than this is treated as down. */
         const val ATTEMPT_TIMEOUT_MS = 2_500L
 
@@ -427,6 +433,8 @@ object AppConstants {
         const val DEFAULT_LAST_STOP_TIME_MS = 0L
         const val DEFAULT_LAST_MOVED_TIME_MS = 0L
         const val DEFAULT_THEME_MODE = "DARK"
+        const val DEFAULT_JOYSTICK_STYLE = "FLOATING"
+        const val DEFAULT_CLASSIC_COMPACT_LOCK_POSITION = "BOTTOM_BAR"
         const val DEFAULT_WHATS_NEW_LAST_SEEN_VERSION = ""
         const val DEFAULT_UPDATE_CHECK_LAST_CHECKED_AT_MS = 0L
         const val DEFAULT_UPDATE_CHECK_LATEST_VERSION = ""
@@ -478,6 +486,9 @@ object AppConstants {
 
     object JoystickConstants {
         const val SIZE_DP = 90
+        const val CLASSIC_COMPACT_SCALE_PCT_DEFAULT = 100
+        const val CLASSIC_COMPACT_SCALE_PCT_MIN = 60
+        const val CLASSIC_COMPACT_SCALE_PCT_MAX = 130
         const val STEP_SECONDS = 0.1
         const val STEP_MS = 100L
         const val KNOB_RADIUS_FRACTION = 0.25f
@@ -524,7 +535,9 @@ object AppConstants {
 
     object AppInfo {
         const val VERSION_NAME = "1.9.0" // x-release-please-version
-        const val GITHUB_REPO_SLUG = "shortcuts/locationjoystick"
+        const val MOD_VERSION_NAME = "${VERSION_NAME}_MOD_by_DDF_v04"
+        const val MOD_DISPLAY_VERSION = "v$MOD_VERSION_NAME"
+        const val GITHUB_REPO_SLUG = "calefiprogramacao-sketch/locationjoystick"
         const val GITHUB_ISSUES_URL = "https://github.com/$GITHUB_REPO_SLUG/issues/new?template=bug_report.yml"
         const val DOCS_URL = "https://locationjoystick.shrtcts.fr/"
         const val TROUBLESHOOTING_URL = "https://locationjoystick.shrtcts.fr/troubleshooting.html"

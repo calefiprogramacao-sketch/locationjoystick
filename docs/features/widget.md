@@ -24,7 +24,7 @@ Why the service stays alive while parked: the foreground notification requires t
 
 ## Hiding the overlay
 
-A setting hides the widget entirely. The joystick and the accessibility-based features are unaffected. The setting takes effect immediately during a session. Turning it on removes the overlay, and turning it off restores it, without waiting for the next start.
+A setting hides the widget entirely. The joystick and the accessibility-based features are unaffected. The setting takes effect immediately during a session. Turning it on removes the overlay, and turning it off restores it, without waiting for the next start. While `JoystickStyle.CLASSIC_COMPACT` is active, the widget hosts the joystick itself, so the toggle is disabled in settings and the service keeps the overlay visible to avoid stranding the user with no joystick.
 
 ## Configurability
 
@@ -136,4 +136,16 @@ A red dot on the widget button marks a route, walk or roam that ended on its own
 ## Edge cases
 
 - No features enabled: show a placeholder, not an empty panel.
-- The panel is clamped to the screen. It is clamped again on rotation.
+- The panel is clamped inside the safe area (excluding status bar, display cutout, and navigation bar insets), and re-clamped on rotation and whenever the overlay resizes (for example when the active route strip appears, the scale changes, or Classic compact minimizes/restores).
+
+## Classic compact overlay
+
+When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `FloatingWidgetService` replaces the side icon column with a transparent compact overlay (`ClassicCompactOverlay`) and suppresses the standalone joystick window:
+
+- The top bar holds 3 centered shortcuts (Map, Routes, Favorites). An overflow button appears beside them only when opt-in extras (Paste, Capture, Tap to Walk, Altitude override, or Pause spoofing) are enabled, tracked by `ClassicCompactMode` (`COMPACT`, `MENU_OPEN`, `MINIMIZED`).
+- While a route, walk-to, or roam is active, the strip above the top bar shows Stop, the progress pill, and Pause/Resume. When `showRouteJumpButtons` is on and `hideTeleportFeatures` is off during route replay, the strip stacks Previous/Next waypoint buttons beside the counter above Stop and Pause/Resume so the card does not widen. While walking to a route's first stop before the replay engine starts emitting ticks, the stop counter falls back to `1/total` from the active route or trace so the counter is visible right away.
+- The center embeds `JoystickView` with its native 6-dot corner drag grip attached snugly to the circle rim (`onDragHandleDown`/`onDragHandleMoved` read raw screen coordinates so dragging tracks the finger 1:1) and a matching bottom-right mini minimize button. While parked, a Resume control sits at the center of the faded pad so the user is never stranded.
+- Lock placement is configurable (`ClassicCompactLockPosition`): on the bottom bar (`BOTTOM_BAR`, default), on the top-right edge of the joystick circle (`JOYSTICK_CORNER`), or integrated into the center knob (`JOYSTICK_CENTER`, where a quick tap below touch slop toggles lock while dragging steers). Moving Lock off the bottom bar shows the active speed readout (`km/h` or `mph`) centered between the Walk/Slow Walk and Bike/Drive dual buttons.
+- Tapping the mini minimize button switches `ClassicCompactMode` to `MINIMIZED`, keeping the transparent circular joystick (with its 6-dot move grip, Lock control, and Restore corner button) and hiding the bottom bar and extra shortcuts so only Map, a Walk/Bike speed toggle, and (when a route or roam is active) Pause/Play remain above the circle.
+- An Overlay size percentage setting scales the joystick, buttons, icons, progress pill, and spacing proportionally.
+- The optional overflow popup and debug stats each live in sibling `WidgetSidePopup` windows on the root overlay so no sub-panel is ever nested inside another sub-panel.

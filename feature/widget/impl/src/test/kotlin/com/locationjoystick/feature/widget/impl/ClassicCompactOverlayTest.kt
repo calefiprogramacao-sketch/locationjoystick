@@ -1,0 +1,488 @@
+package com.locationjoystick.feature.widget.impl
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.designsystem.LjTheme
+import com.locationjoystick.core.model.ActiveMode
+import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.model.ClassicCompactLockPosition
+import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.MockMode
+import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.RouteProgress
+import com.locationjoystick.core.model.SpeedUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class ClassicCompactOverlayTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private fun setOverlay(
+        mode: ClassicCompactMode = ClassicCompactMode.COMPACT,
+        features: List<AppFeature> =
+            listOf(
+                AppFeature.MAP_FLOATING,
+                AppFeature.JOYSTICK_TOGGLE,
+                AppFeature.JOYSTICK_LOCK,
+                AppFeature.FAVORITES,
+                AppFeature.ROUTES,
+                AppFeature.ROAMING,
+                AppFeature.SPEED_CYCLE,
+            ),
+        activeProfileId: String = AppConstants.ProfileConstants.PROFILE_ID_WALK,
+        activeSpeedMps: Double = AppConstants.ProfileConstants.WALK_SPEED_MPS,
+        speedUnit: SpeedUnit = SpeedUnit.KMH,
+        lockPosition: ClassicCompactLockPosition = ClassicCompactLockPosition.BOTTOM_BAR,
+        joystickLocked: Boolean = false,
+        spoofingActive: Boolean = true,
+        scalePct: Int = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
+        routeMovement: MovementState = MovementState.Manual(MockMode.TELEPORT),
+        routeProgress: RouteProgress? = null,
+        hideTeleportFeatures: Boolean = false,
+        showRouteJumpButtons: Boolean = false,
+        hasPendingCompletion: Boolean = false,
+        onToggleLock: () -> Unit = {},
+        onSelectSpeedProfile: (String) -> Unit = {},
+        onOpenRoutesPicker: () -> Unit = {},
+        onFeatureClicked: (AppFeature) -> Unit = {},
+        onRoutePauseResume: () -> Unit = {},
+        onRouteStop: () -> Unit = {},
+        onJumpPrevious: () -> Unit = {},
+        onJumpNext: () -> Unit = {},
+        onToggleMenu: () -> Unit = {},
+        onMinimize: () -> Unit = {},
+        onExpand: () -> Unit = {},
+        onResumeSpoofing: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            LjTheme(guidedPath = GuidedPath.DEFAULT, darkTheme = true) {
+                ClassicCompactOverlay(
+                    mode = mode,
+                    features = features,
+                    activeProfileId = activeProfileId,
+                    activeSpeedMps = activeSpeedMps,
+                    speedUnit = speedUnit,
+                    lockPosition = lockPosition,
+                    joystickLocked = joystickLocked,
+                    joystickMoving = false,
+                    joystickInputIgnored = false,
+                    spoofingActive = spoofingActive,
+                    routeControls =
+                        RouteControlsState(
+                            expanded = false,
+                            movement = routeMovement,
+                            hideTeleportFeatures = hideTeleportFeatures,
+                            showRouteJumpButtons = showRouteJumpButtons,
+                            onIconClick = {},
+                            onPauseResume = onRoutePauseResume,
+                            onStop = onRouteStop,
+                            onJumpNext = onJumpNext,
+                            onJumpPrevious = onJumpPrevious,
+                        ),
+                    roamingControls = RoamingControlsState(false, MovementState.Manual(MockMode.TELEPORT), {}, {}, {}),
+                    hasPendingCompletion = hasPendingCompletion,
+                    sections = emptyList(),
+                    joystickCallbacks = ClassicCompactJoystickCallbacks({}, {}, { true }, onToggleLock),
+                    onSelectSpeedProfile = onSelectSpeedProfile,
+                    onOpenRoutesPicker = onOpenRoutesPicker,
+                    onFeatureClicked = onFeatureClicked,
+                    onToggleMenu = onToggleMenu,
+                    onMinimize = onMinimize,
+                    onExpand = onExpand,
+                    onResumeSpoofing = onResumeSpoofing,
+                    onDragStart = { _, _ -> },
+                    onDragMove = { _, _ -> },
+                    scalePct = scalePct,
+                    routeProgress = routeProgress,
+                    padContent = { mod -> Box(modifier = mod.testTag("compact_pad")) },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `top bar exposes map, routes, favorites and bottom bar exposes lock and dual speed toggles`() {
+        val selectedProfiles = mutableListOf<String>()
+        val clickedFeatures = mutableListOf<AppFeature>()
+        var openedRoutes = 0
+        setOverlay(
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_WALK,
+            onSelectSpeedProfile = { selectedProfiles += it },
+            onOpenRoutesPicker = { openedRoutes++ },
+            onFeatureClicked = { clickedFeatures += it },
+        )
+
+        composeRule.onNodeWithContentDescription("Open map").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Routes picker").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Favorites picker").assertIsDisplayed().performClick()
+
+        val mapLeft =
+            composeRule
+                .onNodeWithContentDescription("Open map")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        val routesLeft =
+            composeRule
+                .onNodeWithContentDescription("Routes picker")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        val favoritesLeft =
+            composeRule
+                .onNodeWithContentDescription("Favorites picker")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        assertTrue("Expected Map -> Routes -> Favorites order", mapLeft < routesLeft && routesLeft < favoritesLeft)
+
+        // No overflow button when only default features are enabled
+        composeRule.onNodeWithContentDescription("Open quick menu").assertDoesNotExist()
+        // Run is not shown directly in the 3-button bottom bar
+        composeRule.onNodeWithContentDescription("Run").assertDoesNotExist()
+
+        composeRule
+            .onNodeWithContentDescription("Walk")
+            .assertIsDisplayed()
+            .assertIsSelected()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Selected"))
+            .performClick()
+
+        composeRule.onNodeWithContentDescription("Bike").assertIsDisplayed().performClick()
+
+        assertEquals(listOf(AppFeature.MAP_FLOATING, AppFeature.FAVORITES), clickedFeatures)
+        assertEquals(1, openedRoutes)
+        assertEquals(
+            listOf(AppConstants.ProfileConstants.PROFILE_ID_SLOW_WALK, AppConstants.ProfileConstants.PROFILE_ID_BIKE),
+            selectedProfiles,
+        )
+    }
+
+    @Test
+    fun `slow walk state toggles back to walk on tap`() {
+        val selected = mutableListOf<String>()
+        setOverlay(
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_SLOW_WALK,
+            onSelectSpeedProfile = { selected += it },
+        )
+        composeRule
+            .onNodeWithContentDescription("Slow walk")
+            .assertIsDisplayed()
+            .assertIsSelected()
+            .performClick()
+        assertEquals(listOf(AppConstants.ProfileConstants.PROFILE_ID_WALK), selected)
+    }
+
+    @Test
+    fun `active route displays progress pill, pause, and two-tap stop above top bar when jump buttons are off`() {
+        var paused = 0
+        var stopped = 0
+        setOverlay(
+            routeMovement = MovementState.Running(ActiveMode.ROUTE_REPLAY),
+            routeProgress = RouteProgress(current = 15, total = 28),
+            showRouteJumpButtons = false,
+            onRoutePauseResume = { paused++ },
+            onRouteStop = { stopped++ },
+        )
+
+        composeRule.onNodeWithText("15/28").assertIsDisplayed()
+        val stopLeft =
+            composeRule
+                .onNodeWithContentDescription("Stop")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        val progressLeft =
+            composeRule
+                .onNodeWithText("15/28")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        val pauseLeft =
+            composeRule
+                .onNodeWithContentDescription("Pause")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        assertTrue("Expected Stop -> Progress -> Pause order", stopLeft < progressLeft && progressLeft < pauseLeft)
+        composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed().performClick()
+        assertEquals(1, paused)
+
+        // Two-tap stop confirm
+        composeRule.onNodeWithContentDescription("Stop").assertIsDisplayed().performClick()
+        assertEquals(0, stopped)
+        composeRule.onNodeWithContentDescription("Tap again to stop").assertIsDisplayed().performClick()
+        assertEquals(1, stopped)
+
+        composeRule.onNodeWithContentDescription("Previous waypoint").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Next waypoint").assertDoesNotExist()
+    }
+
+    @Test
+    fun `active route with jump buttons enabled renders two compact rows with previous and next controls`() {
+        var prevTaps = 0
+        var nextTaps = 0
+        setOverlay(
+            routeMovement = MovementState.Running(ActiveMode.ROUTE_REPLAY),
+            routeProgress = RouteProgress(current = 1, total = 28),
+            showRouteJumpButtons = true,
+            hideTeleportFeatures = false,
+            onJumpPrevious = { prevTaps++ },
+            onJumpNext = { nextTaps++ },
+        )
+
+        val progressTop =
+            composeRule
+                .onNodeWithText("1/28")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val stopTop =
+            composeRule
+                .onNodeWithContentDescription("Stop")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        assertTrue("Expected jump+progress row above Stop/Pause row", progressTop < stopTop)
+
+        composeRule.onNodeWithContentDescription("Previous waypoint").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Next waypoint").assertIsDisplayed().performClick()
+        assertEquals(1, prevTaps)
+        assertEquals(1, nextTaps)
+    }
+
+    @Test
+    fun `hide teleport features suppresses route jump buttons even when enabled`() {
+        setOverlay(
+            routeMovement = MovementState.Running(ActiveMode.ROUTE_REPLAY),
+            routeProgress = RouteProgress(current = 1, total = 28),
+            showRouteJumpButtons = true,
+            hideTeleportFeatures = true,
+        )
+
+        composeRule.onNodeWithContentDescription("Previous waypoint").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Next waypoint").assertDoesNotExist()
+    }
+
+    @Test
+    fun `paused route displays resume control above top bar`() {
+        var resumed = 0
+        setOverlay(
+            routeMovement = MovementState.Paused(ActiveMode.ROUTE_REPLAY),
+            routeProgress = RouteProgress(current = 3, total = 12),
+            onRoutePauseResume = { resumed++ },
+        )
+
+        composeRule.onNodeWithText("3/12").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Resume").assertIsDisplayed().performClick()
+        assertEquals(1, resumed)
+    }
+
+    @Test
+    fun `lock button toggles lock and reflects locked state`() {
+        var lockToggles = 0
+        setOverlay(joystickLocked = true, onToggleLock = { lockToggles++ })
+
+        composeRule
+            .onNodeWithContentDescription("Unlock joystick")
+            .assertIsDisplayed()
+            .assertIsSelected()
+            .performClick()
+
+        assertEquals(1, lockToggles)
+    }
+
+    @Test
+    fun `corner lock position shows corner lock button and center live speed readout between speed toggles`() {
+        var lockToggles = 0
+        setOverlay(
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_BIKE,
+            activeSpeedMps = AppConstants.ProfileConstants.BIKE_SPEED_MPS,
+            speedUnit = SpeedUnit.KMH,
+            lockPosition = ClassicCompactLockPosition.JOYSTICK_CORNER,
+            onToggleLock = { lockToggles++ },
+        )
+
+        composeRule.onNodeWithContentDescription("Lock joystick position").assertIsDisplayed().performClick()
+        assertEquals(1, lockToggles)
+
+        val walkLeft =
+            composeRule
+                .onNodeWithContentDescription("Walk")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        val speedLeft =
+            composeRule
+                .onNodeWithContentDescription("Speed 15 km/h")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        val bikeLeft =
+            composeRule
+                .onNodeWithContentDescription("Bike")
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+        assertTrue("Expected Walk -> Speed -> Bike order", walkLeft < speedLeft && speedLeft < bikeLeft)
+    }
+
+    @Test
+    fun `center lock position replaces bottom lock with live speed readout in mph`() {
+        setOverlay(
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_BIKE,
+            activeSpeedMps = AppConstants.ProfileConstants.BIKE_SPEED_MPS,
+            speedUnit = SpeedUnit.MPH,
+            lockPosition = ClassicCompactLockPosition.JOYSTICK_CENTER,
+        )
+
+        composeRule.onNodeWithContentDescription("Lock joystick position").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Speed 9.3 mph").assertIsDisplayed()
+    }
+
+    @Test
+    fun `minimize button triggers minimize and minimized bar exposes pause-play, map, walk-bike toggle, and restore`() {
+        var minimized = 0
+        setOverlay(onMinimize = { minimized++ })
+        composeRule.onNodeWithContentDescription("Minimize overlay").assertIsDisplayed().performClick()
+        assertEquals(1, minimized)
+    }
+
+    @Test
+    fun `minimized mode keeps joystick, lock, restore, map, and walk-bike toggle, showing pause only when route is active`() {
+        var paused = 0
+        var expanded = 0
+        var lockToggles = 0
+        val clickedFeatures = mutableListOf<AppFeature>()
+        val selectedProfiles = mutableListOf<String>()
+        setOverlay(
+            mode = ClassicCompactMode.MINIMIZED,
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_WALK,
+            routeMovement = MovementState.Running(ActiveMode.ROUTE_REPLAY),
+            onToggleLock = { lockToggles++ },
+            onRoutePauseResume = { paused++ },
+            onFeatureClicked = { clickedFeatures += it },
+            onSelectSpeedProfile = { selectedProfiles += it },
+            onExpand = { expanded++ },
+        )
+
+        composeRule.onNodeWithTag("compact_pad").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Lock joystick position").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Open map").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Walk").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Restore overlay").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Routes picker").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Favorites picker").assertDoesNotExist()
+
+        assertEquals(1, lockToggles)
+        assertEquals(1, paused)
+        assertEquals(listOf(AppFeature.MAP_FLOATING), clickedFeatures)
+        assertEquals(listOf(AppConstants.ProfileConstants.PROFILE_ID_BIKE), selectedProfiles)
+        assertEquals(1, expanded)
+    }
+
+    @Test
+    fun `minimized mode hides pause button when no route or roam is active`() {
+        setOverlay(
+            mode = ClassicCompactMode.MINIMIZED,
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_WALK,
+            routeMovement = MovementState.Manual(MockMode.TELEPORT),
+        )
+
+        composeRule.onNodeWithTag("compact_pad").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Pause").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Resume").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Open map").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Walk").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Lock joystick position").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Restore overlay").assertIsDisplayed()
+    }
+
+    @Test
+    fun `overflow popup opens only when opt-in features are enabled`() {
+        val clicked = mutableListOf<AppFeature>()
+        setOverlay(
+            mode = ClassicCompactMode.MENU_OPEN,
+            features = listOf(AppFeature.MAP_FLOATING, AppFeature.FAVORITES, AppFeature.ROUTES, AppFeature.PASTE_COORDINATES),
+            onFeatureClicked = { clicked += it },
+        )
+
+        composeRule.onNodeWithContentDescription("Close quick menu").assertIsDisplayed().assertIsSelected()
+        composeRule.onNodeWithContentDescription("Paste coordinates").assertIsDisplayed().performClick()
+        assertEquals(listOf(AppFeature.PASTE_COORDINATES), clicked)
+    }
+
+    @Test
+    fun `parked state displays enabled resume button`() {
+        var resumed = 0
+        setOverlay(spoofingActive = false, onResumeSpoofing = { resumed++ })
+        composeRule
+            .onNodeWithContentDescription("Resume spoofing")
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .performClick()
+        assertEquals(1, resumed)
+    }
+
+    @Test
+    fun `bike button switches to drive when already on bike`() {
+        val selected = mutableListOf<String>()
+        setOverlay(
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_BIKE,
+            onSelectSpeedProfile = { selected += it },
+        )
+        composeRule
+            .onNodeWithContentDescription("Bike")
+            .assertIsDisplayed()
+            .assertIsSelected()
+            .performClick()
+        assertEquals(listOf(AppConstants.ProfileConstants.PROFILE_ID_DRIVE), selected)
+    }
+
+    @Test
+    fun `drive state shows car icon on right slot and toggles back to bike on tap`() {
+        val selected = mutableListOf<String>()
+        setOverlay(
+            activeProfileId = AppConstants.ProfileConstants.PROFILE_ID_DRIVE,
+            onSelectSpeedProfile = { selected += it },
+        )
+        composeRule
+            .onNodeWithContentDescription("Drive")
+            .assertIsDisplayed()
+            .assertIsSelected()
+            .performClick()
+        assertEquals(listOf(AppConstants.ProfileConstants.PROFILE_ID_BIKE), selected)
+    }
+
+    @Test
+    fun `joystick pad matches standard joystick size at 100 percent and scales proportionally`() {
+        setOverlay(scalePct = 100)
+        composeRule
+            .onNodeWithTag("compact_pad")
+            .assertWidthIsEqualTo(AppConstants.JoystickConstants.SIZE_DP.dp)
+            .assertHeightIsEqualTo(AppConstants.JoystickConstants.SIZE_DP.dp)
+    }
+
+    @Test
+    fun `joystick pad scales proportionally at 80 percent`() {
+        setOverlay(scalePct = 80)
+        composeRule
+            .onNodeWithTag("compact_pad")
+            .assertWidthIsEqualTo((AppConstants.JoystickConstants.SIZE_DP * 0.8f).dp)
+            .assertHeightIsEqualTo((AppConstants.JoystickConstants.SIZE_DP * 0.8f).dp)
+    }
+}

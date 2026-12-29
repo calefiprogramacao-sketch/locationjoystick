@@ -134,6 +134,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"在懸浮地圖上點擊時略過確認對話框，直接走向該位置。"</string>
     <string name="settings_menus_hide_floating_widget">"隱藏浮動小工具"</string>
     <string name="settings_menus_hide_floating_widget_desc">"模擬定位生效期間不再顯示浮動小工具按鈕。"</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"使用經典精簡樣式時無法啟用，因為它包含搖桿。"</string>
     <string name="settings_menus_hide_notification_icon">"隱藏通知圖示"</string>
     <string name="settings_menus_hide_notification_icon_desc">"移除模擬定位通知的狀態列圖示。Android 要求該通知必須保留 — 它會被收納至通知欄中。"</string>
     <string name="settings_menus_show_route_jump_buttons">"顯示路線跳轉按鈕"</string>
@@ -243,4 +244,21 @@
     <string name="settings_menus_map_source_satellite_default_city">"法國巴黎"</string>
     <string name="settings_menus_map_source_amap_note">"高德圖磚使用 GCJ-02 座標系。應用程式會自動換算座標，確保標記、路線與點擊位置對齊；所有資料仍以 WGS-84 儲存。"</string>
     <string name="settings_menus_map_source_satellite_note">"衛星影像來自 Sentinel-2，每像素 10 公尺。放大到街道級別以上會變得模糊。"</string>
+    <string name="settings_menus_overlay_style">"懸浮窗樣式"</string>
+    <string name="settings_menus_overlay_style_desc">"選擇搖桿與快速控制在其它應用程式上方的顯示方式。"</string>
+    <string name="settings_menus_overlay_style_standard">"標準"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"側邊懸浮按鈕列搭配獨立的圓形搖桿。"</string>
+    <string name="settings_menus_overlay_style_classic_compact">"經典緊湊"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"將地圖、路線、我的最愛、路線暫停/停止、附角落拖曳握把的搖桿、鎖定與雙段速度按鈕整合在一個緊湊透明懸浮窗中。"</string>
+    <string name="settings_menus_classic_compact_scale">"懸浮窗大小"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"調整經典緊湊懸浮窗的縮放比例（%1$d–%2$d%%）。"</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"鎖定按鈕位置"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"選擇搖桿鎖定按鈕的位置。移出底部列後，兩個速度按鈕之間會顯示目前速度。"</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"底部列"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"鎖定按鈕位於步行/慢走與單車/開車旁邊。"</string>
+    <string name="settings_menus_classic_compact_lock_corner">"搖桿右上角"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"在搖桿圓環右上角顯示迷你鎖定按鈕。"</string>
+    <string name="settings_menus_classic_compact_lock_center">"搖桿中心"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"輕觸中心搖桿切換鎖定，拖曳照常移動。"</string>
 </resources>

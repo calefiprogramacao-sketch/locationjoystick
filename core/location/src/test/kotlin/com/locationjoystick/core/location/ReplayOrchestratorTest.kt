@@ -169,7 +169,8 @@ class ReplayOrchestratorTest {
             assertEquals(manualPosition, locationRepository.currentPosition.value)
             assertEquals("pending", locationRepository.activeRouteId.value)
             verify(exactly = 0) { routeReplayEngine.start(any(), any(), any(), any(), any(), any(), any(), any()) }
-            coVerify(exactly = 0) { walkToEngine.walkToOnce(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) }
+            coVerify(exactly = 0) { walkToEngine.walkAlongOnce(any(), any(), any()) }
 
             orchestrator.handleResume(1.4)
 
@@ -290,7 +291,7 @@ class ReplayOrchestratorTest {
             val route = Route("r", "R", waypoints = listOf(Waypoint("a", LatLng(1.0, 1.0), 0), Waypoint("b", LatLng(2.0, 2.0), 1)))
             locationRepository.setPositionInternal(LatLng(0.0, 0.0))
             coEvery { routeRepository.getRouteWithWaypoints(any()) } returns flowOf(route)
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers { awaitCancellation() }
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) } coAnswers { awaitCancellation() }
 
             locationRepository.setRouteProgress(RouteProgress(2, 3))
             orchestrator.handleStart("r", 1.4, RouteStartConfig())
@@ -309,7 +310,7 @@ class ReplayOrchestratorTest {
             val firstTick = LatLng(0.1, 0.1)
             val secondTick = LatLng(0.2, 0.2)
             locationRepository.setPositionInternal(LatLng(0.0, 0.0))
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers {
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) } coAnswers {
                 val onPosition = arg<suspend (LatLng) -> Unit>(3)
                 onPosition(firstTick)
                 nextTick.await()
@@ -367,7 +368,7 @@ class ReplayOrchestratorTest {
             val nextTick = CompletableDeferred<Unit>()
             var firstApproach = true
             locationRepository.setPositionInternal(LatLng(0.0, 0.0))
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers {
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) } coAnswers {
                 if (firstApproach) {
                     firstApproach = false
                     nextTick.await()
@@ -399,7 +400,7 @@ class ReplayOrchestratorTest {
             every {
                 routeReplayEngine.start(any(), any(), any(), any(), capture(onComplete), any(), any(), any())
             } returns Unit
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers {
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) } coAnswers {
                 try {
                     nextReturnTick.await()
                     arg<suspend (LatLng) -> Unit>(3).invoke(LatLng(9.0, 9.0))
@@ -492,7 +493,7 @@ class ReplayOrchestratorTest {
         runTest {
             val nextTick = CompletableDeferred<Unit>()
             locationRepository.setPositionInternal(LatLng(0.0, 0.0))
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers {
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) } coAnswers {
                 nextTick.await()
                 arg<suspend (LatLng) -> Unit>(3).invoke(LatLng(9.0, 9.0))
             }
@@ -932,7 +933,7 @@ class ReplayOrchestratorTest {
         runTest {
             locationRepository.setPositionInternal(LatLng(0.0, 0.0))
             val callbackSlot = slot<suspend (LatLng) -> Unit>()
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), capture(callbackSlot)) } coAnswers {
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), capture(callbackSlot)) } coAnswers {
                 callbackSlot.captured.invoke(LatLng(1.0, 1.0))
             }
             val throwingOrchestrator =
@@ -983,14 +984,22 @@ class ReplayOrchestratorTest {
                 osrmClient.resolveRoute(any(), LatLng(2.0, 2.0), LatLng(3.0, 3.0), true, any())
             } returns listOf(LatLng(2.0, 2.0), LatLng(3.0, 3.0))
 
-            coEvery { walkToEngine.walkToOnce(any(), any(), any(), any()) } coAnswers {
-                locationRepository.setPositionInternal(secondArg())
+            val speedProviderSlot = slot<() -> Double>()
+            coEvery { walkToEngine.walkAlongOnce(any(), capture(speedProviderSlot), any()) } coAnswers {
+                val path = firstArg<List<LatLng>>()
+                locationRepository.setPositionInternal(path.last())
             }
 
             orchestrator.handleStart("route-1", 1.4, RouteStartConfig(followRoadsToStart = true, teleportToStart = false))
 
-            coVerify { walkToEngine.walkToOnce(LatLng(0.0, 0.0), LatLng(1.0, 1.0), 1.4, any()) }
-            coVerify { walkToEngine.walkToOnce(LatLng(1.0, 1.0), LatLng(2.0, 2.0), 1.4, any()) }
+            coVerify {
+                walkToEngine.walkAlongOnce(
+                    listOf(LatLng(0.0, 0.0), LatLng(1.0, 1.0), LatLng(2.0, 2.0)),
+                    any(),
+                    any(),
+                )
+            }
+            assertEquals(1.4, speedProviderSlot.captured.invoke(), 0.0001)
         }
 
     @Test
@@ -1870,7 +1879,8 @@ class ReplayOrchestratorTest {
                 )
             }
             verify(exactly = 0) { routeReplayEngine.start(any(), any(), any(), any(), any(), any()) }
-            coVerify(exactly = 0) { walkToEngine.walkToOnce(any(), any(), any(), any()) }
+            coVerify(exactly = 0) { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) }
+            coVerify(exactly = 0) { walkToEngine.walkAlongOnce(any(), any(), any()) }
         }
 
     @Test
@@ -2036,5 +2046,171 @@ class ReplayOrchestratorTest {
 
             verify(exactly = 0) { routeReplayEngine.updateSpeed(any()) }
             assertEquals(0f, speedChanges.last())
+        }
+
+    @Test
+    fun updateSpeed_duringWalkToStart_updatesLiveWalkSpeedAndEngineStartSpeed() =
+        runTest {
+            val finishWalk = CompletableDeferred<Unit>()
+            val first = LatLng(2.0, 2.0)
+            val last = LatLng(3.0, 3.0)
+            val route = Route("r", "R", waypoints = listOf(Waypoint("a", first, 0), Waypoint("b", last, 1)))
+            locationRepository.setPositionInternal(LatLng(0.0, 0.0))
+            coEvery { routeRepository.getRouteWithWaypoints("r") } returns flowOf(route)
+            val observedSpeeds = mutableListOf<Double>()
+            coEvery { walkToEngine.walkToOnce(any(), any(), any<() -> Double>(), any()) } coAnswers {
+                val speedProvider = arg<() -> Double>(2)
+                observedSpeeds.add(speedProvider())
+                finishWalk.await()
+                observedSpeeds.add(speedProvider())
+            }
+
+            orchestrator.handleStart("r", 1.4, RouteStartConfig(teleportToStart = false))
+            orchestrator.updateSpeed(4.17)
+            finishWalk.complete(Unit)
+
+            assertEquals(listOf(1.4, 4.17), observedSpeeds)
+            verify {
+                routeReplayEngine.start(
+                    waypoints = listOf(first, last),
+                    speedMs = 4.17,
+                    isLooping = false,
+                    onPositionUpdate = any(),
+                    onComplete = any(),
+                    boundaryIndices = null,
+                )
+            }
+        }
+
+    @Test
+    fun updateSpeed_duringFollowRoadsPlanning_appliesToWalkToStartAndEngineStart() =
+        runTest {
+            val planningDone = CompletableDeferred<List<LatLng>>()
+            val first = LatLng(2.0, 2.0)
+            val last = LatLng(3.0, 3.0)
+            val route = Route("r", "R", waypoints = listOf(Waypoint("a", first, 0), Waypoint("b", last, 1)))
+            locationRepository.setPositionInternal(LatLng(0.0, 0.0))
+            coEvery { routeRepository.getRouteWithWaypoints("r") } returns flowOf(route)
+            coEvery { osrmClient.resolveRoute(any(), first, last, true, any()) } coAnswers { planningDone.await() }
+            coEvery { osrmClient.resolveRoute(any(), LatLng(0.0, 0.0), first, true, any()) } returns listOf(LatLng(0.0, 0.0), first)
+            var walkSpeedObserved = 0.0
+            coEvery { walkToEngine.walkAlongOnce(any(), any(), any()) } coAnswers {
+                walkSpeedObserved = arg<() -> Double>(1).invoke()
+            }
+
+            orchestrator.handleStart("r", 1.4, RouteStartConfig(followRoadsToStart = true, teleportToStart = false))
+            orchestrator.updateSpeed(15.0)
+            planningDone.complete(listOf(first, last))
+
+            assertEquals(15.0, walkSpeedObserved, 0.0001)
+            verify {
+                routeReplayEngine.start(
+                    waypoints = listOf(first, last),
+                    speedMs = 15.0,
+                    isLooping = false,
+                    onPositionUpdate = any(),
+                    onComplete = any(),
+                    boundaryIndices = listOf(0, 1),
+                )
+            }
+        }
+
+    @Test
+    fun handleStart_followRoads_capsSlowPlanningWithBudgetAndStartsRouteWithFallbacks() =
+        runTest {
+            val budgetedOrchestrator =
+                ReplayOrchestrator(
+                    context = context,
+                    locationRepository = locationRepository,
+                    routeRepository = routeRepository,
+                    roamingRepository = roamingRepository,
+                    routeReplayEngine = routeReplayEngine,
+                    teleportRouteEngine = teleportRouteEngine,
+                    walkToEngine = walkToEngine,
+                    osrmClient = osrmClient,
+                    routingErrorReporter = routingErrorReporter,
+                    scope = CoroutineScope(dispatcher),
+                    onSpoofingEvent = { locationRepository.sendSpoofingEvent(it) },
+                    onPositionChange = { _, _ -> },
+                    onSpeedChange = { speedChanges.add(it) },
+                    pushLocationUpdate = {},
+                    startUpdateLoop = { startUpdateLoopCalled = true },
+                    planningTimeBudgetMs = 50L,
+                )
+            val w1 = LatLng(2.0, 2.0)
+            val w2 = LatLng(3.0, 3.0)
+            val w3 = LatLng(4.0, 4.0)
+            val route =
+                Route(
+                    "slow",
+                    "Slow",
+                    waypoints = listOf(Waypoint("a", w1, 0), Waypoint("b", w2, 1), Waypoint("c", w3, 2)),
+                )
+            locationRepository.setPositionInternal(w1)
+            coEvery { routeRepository.getRouteWithWaypoints("slow") } returns flowOf(route)
+            coEvery { osrmClient.resolveRoute(any(), w1, w2, true, any()) } returns listOf(w1, LatLng(2.5, 2.5), w2)
+            coEvery { osrmClient.resolveRoute(any(), w2, w3, true, any()) } coAnswers { awaitCancellation() }
+
+            budgetedOrchestrator.handleStart("slow", 1.4, RouteStartConfig(followRoadsToStart = true, teleportToStart = true))
+            dispatcher.scheduler.advanceTimeBy(100L)
+            dispatcher.scheduler.runCurrent()
+
+            verify { routingErrorReporter.reportRoadFollowingFallbacks(1, 2) }
+            verify {
+                routeReplayEngine.start(
+                    waypoints = listOf(w1, LatLng(2.5, 2.5), w2, w3),
+                    speedMs = 1.4,
+                    isLooping = false,
+                    onPositionUpdate = any(),
+                    onComplete = any(),
+                    boundaryIndices = listOf(0, 2, 3),
+                )
+            }
+            assertFalse(locationRepository.isRoadRouteFetchInFlight.value)
+        }
+
+    @Test
+    fun handleStart_followRoads_offlineNetworkErrorsShortCircuitAndStartRoute() =
+        runTest {
+            val w1 = LatLng(2.0, 2.0)
+            val w2 = LatLng(3.0, 3.0)
+            val w3 = LatLng(4.0, 4.0)
+            val w4 = LatLng(5.0, 5.0)
+            val route =
+                Route(
+                    "offline",
+                    "Offline",
+                    waypoints =
+                        listOf(
+                            Waypoint("a", w1, 0),
+                            Waypoint("b", w2, 1),
+                            Waypoint("c", w3, 2),
+                            Waypoint("d", w4, 3),
+                        ),
+                )
+            locationRepository.setPositionInternal(w1)
+            coEvery { routeRepository.getRouteWithWaypoints("offline") } returns flowOf(route)
+            val onFallbackSlot = slot<(com.locationjoystick.core.routing.OsrmFailureReason) -> Unit>()
+            coEvery {
+                osrmClient.resolveRoute(any(), any(), any(), true, capture(onFallbackSlot))
+            } coAnswers {
+                onFallbackSlot.captured.invoke(com.locationjoystick.core.routing.OsrmFailureReason.NetworkUnavailable)
+                listOf(secondArg(), thirdArg())
+            }
+
+            orchestrator.handleStart("offline", 1.4, RouteStartConfig(followRoadsToStart = true, teleportToStart = true))
+
+            verify { routingErrorReporter.reportRoadFollowingFallbacks(3, 3) }
+            verify {
+                routeReplayEngine.start(
+                    waypoints = listOf(w1, w2, w3, w4),
+                    speedMs = 1.4,
+                    isLooping = false,
+                    onPositionUpdate = any(),
+                    onComplete = any(),
+                    boundaryIndices = listOf(0, 1, 2, 3),
+                )
+            }
+            assertFalse(locationRepository.isRoadRouteFetchInFlight.value)
         }
 }

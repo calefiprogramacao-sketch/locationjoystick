@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="paste_coordinates_screen_paste_coordinates">"Colar coordenadas"</string>
+    <string name="paste_coordinates_screen_coordinates">"Coordenadas"</string>
+    <string name="paste_coordinates_screen_paste_coordinates_here_one_per_line">"Cole as coordenadas aqui, uma por linha…\n"</string>
+    <string name="paste_coordinates_screen_swap_lat_lon_order">"Inverter ordem lat / lon"</string>
+    <string name="paste_coordinates_screen_use_this_when_the_first_number_is_longitude">"Use quando o primeiro número for a longitude"</string>
+    <string name="paste_coordinates_screen_paste_from_clipboard">"Colar da área de transferência"</string>
+    <string name="paste_coordinates_screen_load_points">"Carregar pontos"</string>
+    <string name="paste_coordinates_screen_point_order">"Ordem dos pontos"</string>
+    <string name="paste_coordinates_screen_build_mode">"Modo de criação"</string>
+    <string name="paste_coordinates_screen_circle_radius_meters">"Raio do círculo (metros)"</string>
+    <string name="paste_coordinates_screen_default_35_m_circles_stay_geometric_only_travel_between_them">"Os círculos continuam redondos. Apenas o trajeto entre eles pode seguir ruas."</string>
+    <string name="paste_coordinates_screen_save_route">"Salvar rota"</string>
+    <string name="paste_coordinates_screen_route_name">"Nome da rota"</string>
+    <string name="paste_coordinates_screen_save">"Salvar"</string>
+    <string name="paste_coordinates_screen_cancel">"Cancelar"</string>
+    <string name="routes_screen_add_route">"Adicionar rota"</string>
+    <string name="routes_screen_search_routes">"Buscar rotas"</string>
+    <string name="routes_screen_paste_coordinates">"Colar coordenadas"</string>
+    <string name="routes_screen_share">"Compartilhar"</string>
+    <string name="routes_share_title">"Compartilhar %1$s"</string>
+    <string name="routes_screen_copy">"Copiar"</string>
+    <string name="routes_screen_send_as_message">"Enviar como mensagem"</string>
+    <string name="routes_screen_close">"Fechar"</string>
+    <string name="routes_no_routes_yet">"Nenhuma rota ainda"</string>
+    <string name="routes_add_a_route">"Adicionar rota"</string>
+    <string name="routes_no_routes_match_your_search">"Nenhuma rota encontrada na busca"</string>
+    <string name="routes_copied_coordinates">"Coordenadas copiadas"</string>
+    <string name="paste_keep_original">Manter original</string>
+    <string name="paste_optimize_proximity">Otimizar proximidade</string>
+    <string name="paste_as_is">Como está</string>
+    <string name="paste_walkable_path">Trajeto caminhável</string>
+    <string name="paste_planting_toggle">Plantio</string>
+    <string name="paste_teleport_mode">Teletransportar</string>
+    <string name="paste_teleport_delay_seconds">Espera em cada ponto (segundos)</string>
+    <string name="paste_building">Montando…</string>
+    <string name="paste_build_preview">Gerar prévia</string>
+    <string name="paste_save_route">Salvar rota</string>
+    <string name="paste_empty_clipboard">A área de transferência está vazia.</string>
+    <plurals name="paste_coordinates_screen_points_loaded">
+        <item quantity="one">"%1$d ponto carregado"</item>
+        <item quantity="other">"%1$d pontos carregados"</item>
+    </plurals>
+    <plurals name="paste_coordinates_screen_waypoints_summary">
+        <item quantity="one">"%1$d ponto · %2$s"</item>
+        <item quantity="other">"%1$d pontos · %2$s"</item>
+    </plurals>
+</resources>

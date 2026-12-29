@@ -66,4 +66,14 @@
     <string name="reconnect_gate_closed_text">"Reconnect could not check the game screen for a while, for example because Tap to Walk is on. Tap here to open the game and resume."</string>
     <string name="tap_to_walk_past_horizon">"That spot is too far away. Tap closer to your player."</string>
     <string name="tap_to_walk_overlay_unavailable_hint">"Tap to Walk needs Android 11 or newer."</string>
+    <string name="classic_compact_menu_open_cd">"Open quick menu"</string>
+    <string name="classic_compact_menu_close_cd">"Close quick menu"</string>
+    <string name="classic_compact_unlock_joystick_cd">"Unlock joystick"</string>
+    <string name="classic_compact_speed_selected">"Selected"</string>
+    <string name="classic_compact_minimize_cd">"Minimize overlay"</string>
+    <string name="classic_compact_expand_cd">"Restore overlay"</string>
+    <string name="classic_compact_speed_kmh_cd">"Speed %1$s km/h"</string>
+    <string name="classic_compact_speed_mph_cd">"Speed %1$s mph"</string>
+    <string name="classic_compact_unit_kmh">"km/h"</string>
+    <string name="classic_compact_unit_mph">"mph"</string>
 </resources>

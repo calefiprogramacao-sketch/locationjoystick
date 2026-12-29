@@ -44,6 +44,7 @@ import com.locationjoystick.core.designsystem.component.LjSelectionRow
 import com.locationjoystick.core.designsystem.component.LjSelectionStyle
 import com.locationjoystick.core.model.AppLanguage
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.ThemeMode
 import com.locationjoystick.feature.settings.impl.R
@@ -356,14 +357,23 @@ private fun HideAppSection(
     uiState: SettingsUiState,
     onAction: (SettingsAction) -> Unit,
 ) {
+    val isClassicCompact = uiState.settings.joystickStyle == JoystickStyle.CLASSIC_COMPACT
     SettingsSectionHeader(stringResource(R.string.settings_menus_hide_app))
     Spacer(Modifier.height(LjSpacing.xs))
     LjSelectionRow(
         mode = LjSelectionMode.Multi,
-        checked = uiState.settings.hideWidgetOverlay,
+        checked = !isClassicCompact && uiState.settings.hideWidgetOverlay,
+        enabled = !isClassicCompact,
         onCheckedChange = { onAction(SettingsAction.SetHideWidgetOverlay(it)) },
         title = stringResource(R.string.settings_menus_hide_floating_widget),
-        description = stringResource(R.string.settings_menus_hide_floating_widget_desc),
+        description =
+            stringResource(
+                if (isClassicCompact) {
+                    R.string.settings_menus_hide_floating_widget_classic_compact_desc
+                } else {
+                    R.string.settings_menus_hide_floating_widget_desc
+                },
+            ),
     )
     Spacer(Modifier.height(LjSpacing.sm))
     LjSelectionRow(

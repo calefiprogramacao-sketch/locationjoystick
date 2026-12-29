@@ -31,14 +31,17 @@ import com.locationjoystick.core.location.MockLocationService
 import com.locationjoystick.core.location.ScreenCaptureSource
 import com.locationjoystick.core.location.mockMode
 import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RouteStartConfig
+import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.ThemeMode
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.core.model.isRoutePlaying
@@ -57,6 +60,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.view.WindowManager as AndroidWindowManager
@@ -153,6 +157,7 @@ class FloatingWidgetService :
     private val joystickVisibleFlow = MutableStateFlow(false)
     private val joystickLockedFlow = MutableStateFlow(false)
     private val activeProfileIdFlow = MutableStateFlow("walk")
+    private val activeSpeedMpsFlow = MutableStateFlow(AppConstants.ProfileConstants.WALK_SPEED_MPS)
 
     // The bar reads the published state so a follower's bar shows the leader's activity.
     private val barMovement by lazy { mapController.sharedState.map { it.movement }.distinctUntilChanged() }
@@ -167,8 +172,11 @@ class FloatingWidgetService :
     // altitude override), keyed by PanelExpandKey.
     private val panelExpand = PanelExpandFlows()
 
-    // Master panel expand/collapse
+    // Master panel expand/collapse (standard widget mode)
     private val isPanelExpandedFlow = MutableStateFlow(false)
+
+    // Explicit state machine for Classic Compact overlay chrome
+    private val classicCompactModeFlow = MutableStateFlow(ClassicCompactMode.COMPACT)
 
     // Red dot badge — set when a route/walk completes, cleared when panel is opened
     private val pendingCompletionFlow = MutableStateFlow(false)
@@ -176,6 +184,10 @@ class FloatingWidgetService :
     // Drag position — class-level so onConfigurationChanged can read them after rotation.
     private var dragOffsetX = 0f
     private var dragOffsetY = 0f
+    private var classicDragInitialX = 0
+    private var classicDragInitialY = 0
+    private var classicDragStartRawX = 0f
+    private var classicDragStartRawY = 0f
 
     private lateinit var serviceBinder: WidgetServiceBinder
     private lateinit var panelPresenter: WidgetPanelPresenter
@@ -242,6 +254,7 @@ class FloatingWidgetService :
                         panelPresenter.hidePanelView()
                         tapToWalk.dismiss()
                         panelExpand.collapseAll()
+                        transitionClassicMode { it.closeMenu() }
                     }
 
                     MockLocationState.RUNNING, MockLocationState.PAUSED -> {
@@ -253,11 +266,24 @@ class FloatingWidgetService :
         lifecycleScope.launch {
             settingsRepository.getActiveSpeedProfile().collect { profile ->
                 activeProfileIdFlow.value = profile.id
+                activeSpeedMpsFlow.value = profile.speedMetersPerSecond
             }
         }
         lifecycleScope.launch {
             settingsRepository.getEnabledSpeedProfiles().collect { profiles ->
                 profilesFlow.value = profiles
+            }
+        }
+        lifecycleScope.launch {
+            settingsRepository.getJoystickStyle().distinctUntilChanged().collect { style ->
+                if (style == JoystickStyle.CLASSIC_COMPACT) {
+                    isPanelExpandedFlow.value = false
+                    joystickService?.hideJoystick()
+                    panelExpand.collapseAll()
+                } else {
+                    transitionClassicMode { it.closeMenu() ?: it.expand() }
+                    panelExpand.collapseAll()
+                }
             }
         }
         lifecycleScope.launch {
@@ -311,7 +337,10 @@ class FloatingWidgetService :
     }
 
     override fun getWindowManagerParams(view: View): AndroidWindowManager.LayoutParams {
-        dragOffsetY = resources.displayMetrics.heightPixels * 0.4f
+        val insets = safeOverlayInsets()
+        val (_, screenH) = screenSize()
+        dragOffsetX = insets.left.toFloat()
+        dragOffsetY = (screenH * 0.4f).coerceAtLeast(insets.top.toFloat())
         return AndroidWindowManager
             .LayoutParams(
                 AndroidWindowManager.LayoutParams.WRAP_CONTENT,
@@ -322,7 +351,7 @@ class FloatingWidgetService :
                 android.graphics.PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.START or Gravity.TOP
-                x = 0
+                x = dragOffsetX.toInt()
                 y = dragOffsetY.toInt()
             }
     }
@@ -340,13 +369,43 @@ class FloatingWidgetService :
             ComposeView(this).apply {
                 setViewTreeLifecycleOwner(this@FloatingWidgetService)
                 setViewTreeSavedStateRegistryOwner(this@FloatingWidgetService)
+                addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                    val widthChanged = (right - left) != (oldRight - oldLeft)
+                    val heightChanged = (bottom - top) != (oldBottom - oldTop)
+                    if (!widthChanged && !heightChanged) return@addOnLayoutChangeListener
+                    if (!v.isAttachedToWindow) return@addOnLayoutChangeListener
+                    v.post {
+                        if (!v.isAttachedToWindow) return@post
+                        if (reclampOverlayPosition()) {
+                            currentParams?.let {
+                                dragOffsetX = it.x.toFloat()
+                                dragOffsetY = it.y.toFloat()
+                            }
+                        }
+                    }
+                }
             }
         composeView = view
 
         view.setContent {
             val features by settingsRepository.getWidgetFeatures().collectAsStateWithLifecycle(initialValue = emptyList())
+            val joystickStyle by settingsRepository.getJoystickStyle().collectAsStateWithLifecycle(initialValue = JoystickStyle.FLOATING)
+            val classicCompactScalePct by settingsRepository.getClassicCompactScalePct().collectAsStateWithLifecycle(
+                initialValue = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
+            )
+            val classicCompactLockPosition by settingsRepository.getClassicCompactLockPosition().collectAsStateWithLifecycle(
+                initialValue = ClassicCompactLockPosition.BOTTOM_BAR,
+            )
+            val speedUnit by settingsRepository.getSpeedUnit().collectAsStateWithLifecycle(
+                initialValue = SpeedUnit.KMH,
+            )
+            val classicCompactMode by classicCompactModeFlow.collectAsStateWithLifecycle()
             val joystickLocked by joystickLockedFlow.collectAsStateWithLifecycle()
             val activeProfileId by activeProfileIdFlow.collectAsStateWithLifecycle()
+            val activeSpeedMps by activeSpeedMpsFlow.collectAsStateWithLifecycle()
+            val sharedState by mapController.sharedState.collectAsStateWithLifecycle()
+            val activeRouteId by locationRepository.activeRouteId.collectAsStateWithLifecycle()
+            val localRouteProgress by locationRepository.routeProgress.collectAsStateWithLifecycle()
             val movement by barMovement.collectAsStateWithLifecycle(initialValue = MovementState.Manual(MockMode.TELEPORT))
             val currentMode = movement.mode
             val mockLocationState by barMockLocationState.collectAsStateWithLifecycle(initialValue = MockLocationState.IDLE)
@@ -444,31 +503,125 @@ class FloatingWidgetService :
                         }
                     }
 
-                WidgetPanel(
-                    features = features,
-                    joystickLocked = joystickLocked,
-                    joystickMoving = joystickMoving(currentMode),
-                    activeProfileId = activeProfileId,
-                    routeControls = routeControls,
-                    roamingControls = roamingControls,
-                    joystickInputIgnored = shouldIgnoreJoystickInput(movement),
-                    roamingStartIgnored = isRoutePlaying(currentMode, mockLocationState),
-                    isPanelExpanded = isPanelExpanded,
-                    hasPendingCompletion = hasPendingCompletion,
-                    masterToggle = masterToggle,
-                    onFeatureClicked = { feature -> onFeatureButtonClicked(feature) },
-                    sections = sections,
-                    debugStats = if (debugStatsEnabled) debugStats else null,
-                    reconnectStatus = reconnectStatus,
-                    reconnectEnabled = reconnectEnabled,
-                    routeProgress = routeProgress,
-                    etaSeconds = etaSeconds,
-                    onDrag = { dx, dy ->
-                        dragOffsetX += dx
-                        dragOffsetY += dy
-                        updateOverlayPosition(dragOffsetX.toInt(), dragOffsetY.toInt())
-                    },
-                )
+                val onDragOverlay: (Float, Float) -> Unit = { dx, dy ->
+                    dragOffsetX += dx
+                    dragOffsetY += dy
+                    updateOverlayPosition(dragOffsetX.toInt(), dragOffsetY.toInt())
+                    currentParams?.let {
+                        dragOffsetX = it.x.toFloat()
+                        dragOffsetY = it.y.toFloat()
+                    }
+                }
+
+                when (joystickStyle) {
+                    JoystickStyle.FLOATING -> {
+                        WidgetPanel(
+                            features = features,
+                            joystickLocked = joystickLocked,
+                            joystickMoving = joystickMoving(currentMode),
+                            activeProfileId = activeProfileId,
+                            routeControls = routeControls,
+                            roamingControls = roamingControls,
+                            joystickInputIgnored = shouldIgnoreJoystickInput(movement),
+                            roamingStartIgnored = isRoutePlaying(currentMode, mockLocationState),
+                            isPanelExpanded = isPanelExpanded,
+                            hasPendingCompletion = hasPendingCompletion,
+                            masterToggle = masterToggle,
+                            onFeatureClicked = { feature -> onFeatureButtonClicked(feature) },
+                            sections = sections,
+                            debugStats = if (debugStatsEnabled) debugStats else null,
+                            reconnectStatus = reconnectStatus,
+                            reconnectEnabled = reconnectEnabled,
+                            routeProgress = routeProgress,
+                            etaSeconds = etaSeconds,
+                            onDrag = onDragOverlay,
+                        )
+                    }
+
+                    JoystickStyle.CLASSIC_COMPACT -> {
+                        val activeRouteWaypointCount =
+                            activeRouteId?.let { id ->
+                                sharedState.routes
+                                    .firstOrNull { it.id == id }
+                                    ?.waypoints
+                                    ?.size
+                            }
+                        val classicRouteProgress =
+                            resolveClassicCompactRouteProgress(
+                                mode = currentMode,
+                                routeProgress = routeProgress ?: localRouteProgress,
+                                activeRouteWaypointCount = activeRouteWaypointCount,
+                                routeTraceCount = sharedState.routeTrace?.size,
+                            )
+                        ClassicCompactOverlay(
+                            mode = classicCompactMode,
+                            features = features,
+                            activeProfileId = activeProfileId,
+                            activeSpeedMps = activeSpeedMps,
+                            speedUnit = speedUnit,
+                            lockPosition = classicCompactLockPosition,
+                            joystickLocked = joystickLocked,
+                            joystickMoving = joystickMoving(currentMode),
+                            joystickInputIgnored = shouldIgnoreJoystickInput(movement),
+                            spoofingActive = masterToggle.spoofingActive,
+                            routeControls = routeControls,
+                            roamingControls = roamingControls,
+                            hasPendingCompletion = hasPendingCompletion,
+                            sections = sections,
+                            joystickCallbacks =
+                                ClassicCompactJoystickCallbacks(
+                                    onInputChanged = { input -> joystickService?.handleJoystickInput(input) },
+                                    onReleased = { joystickService?.handleJoystickReleased() },
+                                    shouldResetOnRelease = { !joystickLockedFlow.value },
+                                    onToggleLock = { toggleClassicCompactLock() },
+                                ),
+                            onSelectSpeedProfile = { profileId -> selectSpeedProfile(profileId) },
+                            onOpenRoutesPicker = {
+                                if (isSpoofingActive()) {
+                                    pendingCompletionFlow.value = false
+                                    panelExpand.collapseAll()
+                                    transitionClassicMode { it.closeMenu() }
+                                    panelPresenter.showRoutesFloatingView()
+                                }
+                            },
+                            onFeatureClicked = { feature -> onClassicFeatureClicked(feature) },
+                            onToggleMenu = {
+                                if (classicCompactModeFlow.value == ClassicCompactMode.MENU_OPEN) {
+                                    panelExpand.collapseAll()
+                                }
+                                transitionClassicMode { it.toggleMenu() }
+                            },
+                            onMinimize = {
+                                panelExpand.collapseAll()
+                                transitionClassicMode { it.minimize() }
+                            },
+                            onExpand = { transitionClassicMode { it.expand() } },
+                            onResumeSpoofing = { mapController.startSpoofing() },
+                            onDragStart = { rawX, rawY ->
+                                val params = currentParams
+                                classicDragInitialX = params?.x ?: dragOffsetX.toInt()
+                                classicDragInitialY = params?.y ?: dragOffsetY.toInt()
+                                classicDragStartRawX = rawX
+                                classicDragStartRawY = rawY
+                            },
+                            onDragMove = { rawX, rawY ->
+                                val dx = (rawX - classicDragStartRawX).toInt()
+                                val dy = (rawY - classicDragStartRawY).toInt()
+                                updateOverlayPosition(classicDragInitialX + dx, classicDragInitialY + dy)
+                                currentParams?.let {
+                                    dragOffsetX = it.x.toFloat()
+                                    dragOffsetY = it.y.toFloat()
+                                }
+                            },
+                            scalePct = classicCompactScalePct,
+                            debugStats = if (debugStatsEnabled) debugStats else null,
+                            reconnectStatus = reconnectStatus,
+                            reconnectEnabled = reconnectEnabled,
+                            routeProgress = classicRouteProgress,
+                            etaSeconds = etaSeconds,
+                        )
+                    }
+                }
             }
         }
 
@@ -532,8 +685,42 @@ class FloatingWidgetService :
         }
     }
 
+    private fun transitionClassicMode(next: (ClassicCompactMode) -> ClassicCompactMode?) {
+        classicCompactModeFlow.update { current ->
+            next(current) ?: current.also { Log.w(TAG, "ignored classic compact transition from $it") }
+        }
+    }
+
+    private fun onClassicFeatureClicked(feature: AppFeature) {
+        if (feature != AppFeature.ROUTES && feature != AppFeature.ROAMING) {
+            panelExpand.collapseAll()
+            transitionClassicMode { it.closeMenu() }
+        }
+        onFeatureButtonClicked(feature)
+    }
+
+    private fun selectSpeedProfile(profileId: String) {
+        if (!isSpoofingActive()) return
+        serviceScope.launch { settingsRepository.setActiveProfileId(profileId) }
+        Log.d(TAG, "Selected speed profile: $profileId")
+    }
+
+    private fun toggleClassicCompactLock() {
+        if (!isSpoofingActive()) return
+        val svc = joystickService ?: return
+        try {
+            val nextLocked = !svc.isLocked.value
+            svc.setIsLocked(nextLocked)
+            joystickLockedFlow.value = nextLocked
+            Log.d(TAG, "Toggled classic compact joystick lock to: $nextLocked")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to toggle classic compact lock", e)
+        }
+    }
+
     private fun openCaptureScreen() {
         isPanelExpandedFlow.value = false
+        transitionClassicMode { it.closeMenu() }
         panelPresenter.hidePanelView()
         try {
             startActivity(
@@ -553,6 +740,7 @@ class FloatingWidgetService :
         if (mapController.sharedState.value.mockMode == MockMode.ROAMING) {
             panelExpand.toggle(PanelExpandKey.ROAMING)
         } else {
+            transitionClassicMode { it.closeMenu() }
             panelPresenter.showRoamingFloatingView()
         }
     }
@@ -574,6 +762,7 @@ class FloatingWidgetService :
 
     private fun onTapToWalkClicked() {
         if (!isSpoofingActive()) return
+        transitionClassicMode { it.closeMenu() }
         tapToWalk.onClicked()
     }
 
@@ -599,6 +788,7 @@ class FloatingWidgetService :
         if (routeControlsActive(mode)) {
             panelExpand.toggle(PanelExpandKey.ROUTE)
         } else {
+            transitionClassicMode { it.closeMenu() }
             panelPresenter.showRoutesFloatingView()
         }
     }

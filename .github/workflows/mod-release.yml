@@ -1,0 +1,118 @@
+name: MOD Release
+
+on:
+  push:
+    tags:
+      - 'v*-mod-ddf-*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v1.9.0-mod-ddf-v04)'
+        required: true
+        default: 'v1.9.0-mod-ddf-v04'
+      mod_version_name:
+        description: 'Android versionName (e.g. 1.9.0_MOD_by_DDF_v04)'
+        required: true
+        default: '1.9.0_MOD_by_DDF_v04'
+      mod_version_code:
+        description: 'Android versionCode (e.g. 11005)'
+        required: true
+        default: '11005'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag_name }}"
+            VNAME="${{ inputs.mod_version_name }}"
+            VCODE="${{ inputs.mod_version_code }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VNAME=$(grep -oP '(?<=MOD_VERSION_NAME = ")[^"]+' core/common/src/main/kotlin/com/locationjoystick/core/common/constants/AppConstants.kt | sed 's/\${VERSION_NAME}/1.9.0/')
+            if [ -z "$VNAME" ]; then
+              VNAME="${TAG#v}"
+            fi
+            VCODE=11005
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VNAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VCODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Lint
+        run: make lint
+
+      - name: Run Unit Tests
+        run: make test
+
+      - name: Decode keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > release.keystore
+
+      - name: Build Signed Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/release.keystore
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          MOD_VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          MOD_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: make build
+
+      - name: Package Release Artifacts & Checksum
+        run: |
+          APK_NAME="locationjoystick-${{ steps.meta.outputs.tag }}.apk"
+          mv app/build/outputs/apk/github/release/app-github-release.apk "${APK_NAME}"
+          sha256sum "${APK_NAME}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: locationjoystick ${{ steps.meta.outputs.version_name }}
+          body: |
+            Unofficial community fork (**MOD by DDF**) of [shortcuts/locationjoystick](https://github.com/shortcuts/locationjoystick) (GPL-3.0).
+
+            This APK was compiled and signed directly from this public repository by GitHub Actions.
+
+            ### Highlights
+            - **Classic compact overlay** (Settings → Menus → Overlay style): transparent overlay with Map/Routes/Favorites, corner 6-dot move grip, configurable Lock placement (bottom bar, joystick corner, or joystick center), live speed readout, dual speed toggles (Walk/Slow walk & Bike/Drive), adjustable size (60%–130%), optional route waypoint jump buttons, and transparent minimized mode keeping the joystick.
+            - **Brazilian Portuguese (`pt-BR`)** translation.
+            - **Route start fixes:** live speed updates during walk-to-start, immediate stop counter (`1/N`), and safe-area overlay clamping.
+            - **Upstream auto-update disabled** so official releases do not overwrite this modified build.
+
+            ### Privacy Mode
+            After installing, you can open **Settings → Privacy Mode** to generate your own renamed copy directly on your phone.
+          files: |
+            locationjoystick-${{ steps.meta.outputs.tag }}.apk
+            SHA256SUMS.txt

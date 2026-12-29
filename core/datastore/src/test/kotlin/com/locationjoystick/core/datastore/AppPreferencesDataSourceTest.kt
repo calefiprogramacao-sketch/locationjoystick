@@ -295,6 +295,61 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
+    fun `joystickStyle defaults to FLOATING and round-trips CLASSIC_COMPACT`() =
+        runTest {
+            assertEquals("FLOATING", dataSource.getJoystickStyle().first())
+            dataSource.setJoystickStyle("CLASSIC_COMPACT")
+            assertEquals("CLASSIC_COMPACT", dataSource.getJoystickStyle().first())
+            assertEquals(
+                com.locationjoystick.core.model.JoystickStyle.CLASSIC_COMPACT,
+                dataSource
+                    .getSettingsSnapshot()
+                    .first()
+                    .settings.joystickStyle,
+            )
+        }
+
+    @Test
+    fun `classicCompactScalePct defaults to 100, round-trips, and clamps out-of-range values`() =
+        runTest {
+            assertEquals(100, dataSource.getClassicCompactScalePct().first())
+            dataSource.setClassicCompactScalePct(80)
+            assertEquals(80, dataSource.getClassicCompactScalePct().first())
+            assertEquals(
+                80,
+                dataSource
+                    .getSettingsSnapshot()
+                    .first()
+                    .settings.classicCompactScalePct,
+            )
+            dataSource.setClassicCompactScalePct(10)
+            assertEquals(
+                AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
+                dataSource.getClassicCompactScalePct().first(),
+            )
+            dataSource.setClassicCompactScalePct(250)
+            assertEquals(
+                AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
+                dataSource.getClassicCompactScalePct().first(),
+            )
+        }
+
+    @Test
+    fun `classicCompactLockPosition defaults to BOTTOM_BAR and round-trips`() =
+        runTest {
+            assertEquals("BOTTOM_BAR", dataSource.getClassicCompactLockPosition().first())
+            dataSource.setClassicCompactLockPosition("JOYSTICK_CENTER")
+            assertEquals("JOYSTICK_CENTER", dataSource.getClassicCompactLockPosition().first())
+            assertEquals(
+                com.locationjoystick.core.model.ClassicCompactLockPosition.JOYSTICK_CENTER,
+                dataSource
+                    .getSettingsSnapshot()
+                    .first()
+                    .settings.classicCompactLockPosition,
+            )
+        }
+
+    @Test
     fun `floatingMapQuickWalk defaults to false and round-trips true`() =
         runTest {
             assertFalse(dataSource.getFloatingMapQuickWalk().first())

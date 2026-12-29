@@ -15,3 +15,9 @@ internal fun Double.coerceJitterStep(): Double = coerceIn(MIN_JITTER_STEP_METERS
 
 internal fun Int.coerceSpeedVariationPct(): Int =
     coerceIn(AppConstants.JitterConstants.SPEED_VARIATION_PCT_MIN, AppConstants.JitterConstants.SPEED_VARIATION_PCT_MAX)
+
+internal fun Int.coerceClassicCompactScalePct(): Int =
+    coerceIn(
+        AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
+        AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
+    )

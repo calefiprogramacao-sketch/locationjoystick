@@ -36,8 +36,10 @@ import com.locationjoystick.core.datastore.AppPreferencesDataSource.Companion.DE
 import com.locationjoystick.core.datastore.AppPreferencesDataSource.Companion.DEFAULT_WALK_SPEED_MS
 import com.locationjoystick.core.datastore.AppPreferencesDataSource.Companion.DEFAULT_WIDGET_ITEMS
 import com.locationjoystick.core.model.AppSettings
+import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RoamArea
@@ -107,6 +109,9 @@ internal class SettingsSnapshotStore(
             prefs[Keys.MAP_FAB_SEEN_DEFAULTS] = DEFAULT_MAP_FAB_ITEMS
             prefs[Keys.FEATURE_ORDER] = settings.featureOrder.serializeFeatureOrder()
             prefs[Keys.ENABLED_SPEED_PROFILE_IDS] = settings.enabledSpeedProfileIds
+            prefs[Keys.JOYSTICK_STYLE] = settings.joystickStyle.name
+            prefs[Keys.CLASSIC_COMPACT_SCALE_PCT] = settings.classicCompactScalePct.coerceClassicCompactScalePct()
+            prefs[Keys.CLASSIC_COMPACT_LOCK_POSITION] = settings.classicCompactLockPosition.name
             prefs[Keys.REMEMBER_LAST_LOCATION] = settings.rememberLastLocation
             prefs[Keys.MAP_FOLLOWS_LOCATION] = settings.mapFollowsLocation
             prefs[Keys.MAP_TILE_SOURCE] = settings.mapTileSource.name
@@ -162,6 +167,13 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
             AppSettings(
                 activeSpeedProfileId = prefs[Keys.ACTIVE_PROFILE_ID] ?: AppConstants.ProfileConstants.DEFAULT_ACTIVE_PROFILE_ID,
                 enabledSpeedProfileIds = prefs[Keys.ENABLED_SPEED_PROFILE_IDS] ?: DEFAULT_ENABLED_SPEED_PROFILE_IDS,
+                joystickStyle = JoystickStyle.fromName(prefs[Keys.JOYSTICK_STYLE]),
+                classicCompactScalePct =
+                    (
+                        prefs[Keys.CLASSIC_COMPACT_SCALE_PCT]
+                            ?: AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT
+                    ).coerceClassicCompactScalePct(),
+                classicCompactLockPosition = ClassicCompactLockPosition.fromName(prefs[Keys.CLASSIC_COMPACT_LOCK_POSITION]),
                 featureOrder = parseFeatureOrder(prefs[Keys.FEATURE_ORDER]),
                 enabledWidgetFeatures = resolveWidgetItems(prefs).mapNotNull { it.toAppFeature() }.toSet(),
                 enabledMapFeatures = resolveMapFabItems(prefs).mapNotNull { it.toAppFeature() }.toSet(),

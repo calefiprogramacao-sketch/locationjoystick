@@ -13,12 +13,13 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Inject
 
-// Shown in the original and in a copy: a copy has no other way to update.
+// Disabled in this mod build: official GitHub auto-updates would overwrite a modified clone.
 class AppUpdateSettingsExtension
     @Inject
     constructor() : SettingsExtension {
         override val id = "app_update"
         override val icon: ImageVector = LjIcons.FileDownload
+        override val isAvailable = false
 
         @Composable
         override fun title() = stringResource(R.string.app_update_title)

@@ -1,21 +1,18 @@
 package com.locationjoystick.app.smoke
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Test
 
-/** GitHub flavor only. The test never taps Update now: that downloads and installs a release. */
+/** GitHub flavor only. Verifies official GitHub self-update is hidden in this mod build. */
 @HiltAndroidTest
 class AppUpdateSmokeTest : BaseSmokeTest() {
     @Test
-    fun app_update_screen_shows_the_update_button() {
+    fun app_update_card_is_hidden_in_settings() {
         composeRule.waitForIdleScreen()
         composeRule.navigateFromIdle("Settings")
-        composeRule.onNodeWithText("App update").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Update now").assertIsDisplayed()
+        composeRule.onNodeWithText("App update").assertDoesNotExist()
     }
 }

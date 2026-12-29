@@ -15,15 +15,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,9 +43,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjScaffold
@@ -48,9 +55,12 @@ import com.locationjoystick.core.designsystem.component.LjSelectionMode
 import com.locationjoystick.core.designsystem.component.LjSelectionRow
 import com.locationjoystick.core.designsystem.component.speedProfileLabel
 import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.FeatureSurface
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.feature.settings.impl.R
+import kotlin.math.roundToInt
 
 @Composable
 internal fun SettingsMenusSubScreen(
@@ -74,9 +84,171 @@ internal fun SettingsMenusSubScreen(
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
     ) { uiState ->
+        OverlayStyleSection(uiState, onAction)
+        SettingsSectionDivider()
         AppFeaturesSection(uiState, isRooted, onAction)
         SettingsSectionDivider()
         SpeedCycleSection(uiState, onAction)
+    }
+}
+
+@Composable
+private fun OverlayStyleSection(
+    uiState: SettingsUiState,
+    onAction: (SettingsAction) -> Unit,
+) {
+    SettingsSectionHeader(stringResource(R.string.settings_menus_overlay_style))
+    Spacer(modifier = Modifier.height(LjSpacing.xs))
+    Text(
+        stringResource(R.string.settings_menus_overlay_style_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(modifier = Modifier.height(LjSpacing.sm))
+    LjSelectionRow(
+        mode = LjSelectionMode.Single,
+        checked = uiState.settings.joystickStyle == JoystickStyle.FLOATING,
+        onCheckedChange = { onAction(SettingsAction.SetJoystickStyle(JoystickStyle.FLOATING)) },
+        title = stringResource(R.string.settings_menus_overlay_style_standard),
+        description = stringResource(R.string.settings_menus_overlay_style_standard_desc),
+    )
+    Spacer(modifier = Modifier.height(LjSpacing.sm))
+    LjSelectionRow(
+        mode = LjSelectionMode.Single,
+        checked = uiState.settings.joystickStyle == JoystickStyle.CLASSIC_COMPACT,
+        onCheckedChange = { onAction(SettingsAction.SetJoystickStyle(JoystickStyle.CLASSIC_COMPACT)) },
+        title = stringResource(R.string.settings_menus_overlay_style_classic_compact),
+        description = stringResource(R.string.settings_menus_overlay_style_classic_compact_desc),
+    )
+    if (uiState.settings.joystickStyle == JoystickStyle.CLASSIC_COMPACT) {
+        Spacer(modifier = Modifier.height(LjSpacing.md))
+        ClassicCompactScaleControl(
+            scalePct = uiState.settings.classicCompactScalePct,
+            onScaleChange = { onAction(SettingsAction.SetClassicCompactScalePct(it)) },
+        )
+        Spacer(modifier = Modifier.height(LjSpacing.md))
+        ClassicCompactLockPositionControl(
+            selected = uiState.settings.classicCompactLockPosition,
+            onSelect = { onAction(SettingsAction.SetClassicCompactLockPosition(it)) },
+        )
+    }
+    Spacer(modifier = Modifier.height(LjSpacing.sm))
+    LjSelectionRow(
+        mode = LjSelectionMode.Multi,
+        checked = uiState.settings.showRouteJumpButtons,
+        onCheckedChange = { onAction(SettingsAction.SetShowRouteJumpButtons(it)) },
+        title = stringResource(R.string.settings_menus_show_route_jump_buttons),
+        description = stringResource(R.string.settings_menus_show_route_jump_buttons_desc),
+    )
+}
+
+@Composable
+private fun ClassicCompactLockPositionControl(
+    selected: ClassicCompactLockPosition,
+    onSelect: (ClassicCompactLockPosition) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.settings_menus_classic_compact_lock_position),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Spacer(modifier = Modifier.height(LjSpacing.xs))
+        Text(
+            text = stringResource(R.string.settings_menus_classic_compact_lock_position_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(LjSpacing.xs))
+        LjSelectionRow(
+            mode = LjSelectionMode.Single,
+            checked = selected == ClassicCompactLockPosition.BOTTOM_BAR,
+            onCheckedChange = { onSelect(ClassicCompactLockPosition.BOTTOM_BAR) },
+            title = stringResource(R.string.settings_menus_classic_compact_lock_bottom),
+            description = stringResource(R.string.settings_menus_classic_compact_lock_bottom_desc),
+        )
+        LjSelectionRow(
+            mode = LjSelectionMode.Single,
+            checked = selected == ClassicCompactLockPosition.JOYSTICK_CORNER,
+            onCheckedChange = { onSelect(ClassicCompactLockPosition.JOYSTICK_CORNER) },
+            title = stringResource(R.string.settings_menus_classic_compact_lock_corner),
+            description = stringResource(R.string.settings_menus_classic_compact_lock_corner_desc),
+        )
+        LjSelectionRow(
+            mode = LjSelectionMode.Single,
+            checked = selected == ClassicCompactLockPosition.JOYSTICK_CENTER,
+            onCheckedChange = { onSelect(ClassicCompactLockPosition.JOYSTICK_CENTER) },
+            title = stringResource(R.string.settings_menus_classic_compact_lock_center),
+            description = stringResource(R.string.settings_menus_classic_compact_lock_center_desc),
+        )
+    }
+}
+
+@Composable
+private fun ClassicCompactScaleControl(
+    scalePct: Int,
+    onScaleChange: (Int) -> Unit,
+) {
+    val minPct = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN
+    val maxPct = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX
+    var textValue by remember { mutableStateOf(scalePct.toString()) }
+    var lastSent by remember { mutableIntStateOf(scalePct) }
+
+    LaunchedEffect(scalePct) {
+        if (scalePct != lastSent) {
+            textValue = scalePct.toString()
+            lastSent = scalePct
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(LjSpacing.md),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.settings_menus_classic_compact_scale),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.settings_menus_classic_compact_scale_desc, minPct, maxPct),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedTextField(
+                value = textValue,
+                onValueChange = { raw ->
+                    val filtered = raw.filter(Char::isDigit).take(3)
+                    textValue = filtered
+                    val parsed = filtered.toIntOrNull()
+                    if (parsed != null && parsed in minPct..maxPct) {
+                        lastSent = parsed
+                        onScaleChange(parsed)
+                    }
+                },
+                singleLine = true,
+                suffix = { Text(stringResource(R.string.settings_menus_percent_symbol)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.width(104.dp),
+            )
+        }
+        Spacer(modifier = Modifier.height(LjSpacing.xs))
+        Slider(
+            value = scalePct.coerceIn(minPct, maxPct).toFloat(),
+            onValueChange = { raw ->
+                val snapped = (raw / 5f).roundToInt() * 5
+                val clamped = snapped.coerceIn(minPct, maxPct)
+                if (clamped != lastSent) {
+                    lastSent = clamped
+                    textValue = clamped.toString()
+                    onScaleChange(clamped)
+                }
+            },
+            valueRange = minPct.toFloat()..maxPct.toFloat(),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -318,14 +490,6 @@ private fun AppFeaturesSection(
             }
         }
     }
-    Spacer(modifier = Modifier.height(LjSpacing.sm))
-    LjSelectionRow(
-        mode = LjSelectionMode.Multi,
-        checked = uiState.settings.showRouteJumpButtons,
-        onCheckedChange = { onAction(SettingsAction.SetShowRouteJumpButtons(it)) },
-        title = stringResource(R.string.settings_menus_show_route_jump_buttons),
-        description = stringResource(R.string.settings_menus_show_route_jump_buttons_desc),
-    )
     Spacer(modifier = Modifier.height(LjSpacing.sm))
     LjSelectionRow(
         mode = LjSelectionMode.Multi,

@@ -40,6 +40,8 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowLeft
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LocationOff
@@ -58,6 +60,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QrCode
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Search
@@ -156,6 +159,8 @@ object LjIcons {
     val Joystick = Icons.Rounded.SportsEsports
     val KeyboardArrowDown = Icons.Rounded.KeyboardArrowDown
     val KeyboardArrowUp = Icons.Rounded.KeyboardArrowUp
+    val KeyboardDoubleArrowLeft = Icons.Rounded.KeyboardDoubleArrowLeft
+    val KeyboardDoubleArrowRight = Icons.Rounded.KeyboardDoubleArrowRight
     val JoystickToggle = materialJoystickIcon
     val Layers = Icons.Rounded.Layers
     val Lock = Icons.Rounded.Lock
@@ -173,6 +178,7 @@ object LjIcons {
     val QrCode = Icons.Rounded.QrCode
     val QrCodeScanner = Icons.Rounded.QrCodeScanner
     val Refresh = Icons.Rounded.Refresh
+    val Remove = Icons.Rounded.Remove
     val Route = Icons.Rounded.Route
     val Save = Icons.Rounded.Save
     val Search = Icons.Rounded.Search

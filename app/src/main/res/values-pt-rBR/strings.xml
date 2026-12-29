@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">locationjoystick</string>
+    <string name="accessibility_service_label">Auxiliar de tela do locationjoystick</string>
+    <string name="accessibility_service_description">"Usado apenas por dois recursos opcionais após você tocar em Aceitar no aviso de Acessibilidade do app: Toque para Caminhar e Reconectar acessório. Faz capturas de tela enquanto você caminha no jogo com o Toque para Caminhar ativo (cerca de uma a cada 3 segundos) e para verificar se o acessório está desconectado. Funciona somente enquanto o Pokémon GO estiver na tela. Toca no botão de conectar apenas quando Reconectar acessório está ativo. As capturas ficam no celular e são excluídas em seguida. Nada é coletado ou compartilhado. Não é uma ferramenta de acessibilidade para pessoas com deficiência."</string>
+    <string name="app_couldn_t_open_that_link">"Não foi possível abrir esse link"</string>
+    <string name="drawer_close_menu_cd">"Fechar menu"</string>
+    <string name="drawer_home">"Início"</string>
+    <string name="drawer_map">"Mapa"</string>
+    <string name="drawer_routes">"Rotas"</string>
+    <string name="drawer_favorites">"Favoritos"</string>
+    <string name="drawer_group_sync">"Sincronizar grupo"</string>
+    <string name="drawer_settings">"Configurações"</string>
+    <string name="drawer_website">"Site"</string>
+    <string name="drawer_discord">"Discord"</string>
+    <string name="drawer_acknowledgements">"Agradecimentos"</string>
+    <string name="drawer_external_link_hint">"Abre no navegador"</string>
+    <string name="idle_map_description">"Simule sua localização GPS e controle o movimento no mapa."</string>
+    <string name="idle_routes_description">"Reproduza rotas salvas."</string>
+    <string name="idle_favorites_description">"Teletransporte ou caminhe até locais salvos."</string>
+    <string name="idle_group_sync_description">"Espelhe sua localização para outros aparelhos no mesmo Wi-Fi."</string>
+    <string name="idle_settings_description">"Altere as configurações do app e da simulação."</string>
+    <string name="whats_new_new_and_improved">"Novidades e melhorias"</string>
+    <string name="whats_new_fixes">"Correções"</string>
+    <string name="whats_new_what_s_new">"Novidades"</string>
+    <string name="whats_new_what_s_new_in_version">"Novidades na v%1$s"</string>
+    <string name="whats_new_dismiss_cd">"Dispensar"</string>
+    <string name="whats_new_couldn_t_load_what_s_new">"Não foi possível carregar as novidades. Verifique sua conexão ou veja o histórico completo online."</string>
+    <string name="whats_new_bullet">"•"</string>
+    <string name="whats_new_got_it">"Entendi"</string>
+    <string name="whats_new_view_full_changelog">"Ver histórico completo"</string>
+    <string name="drawer_capture">Capturar</string>
+    <string name="idle_capture_description">Reúna links de mapa e salve-os como uma rota.</string>
+    <string name="whats_new_popup_cd">"Novidades desta versão"</string>
+    <string name="update_available_cd">"Atualização disponível: versão %1$s"</string>
+    <string name="update_available_label">"v%1$s disponível"</string>
+    <string name="update_available_dismiss_cd">"Dispensar"</string>
+</resources>

@@ -150,6 +150,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"팝업 지도를 탭하면 확인 창 없이 바로 그곳으로 걸어갑니다."</string>
     <string name="settings_menus_hide_floating_widget">"플로팅 위젯 숨기기"</string>
     <string name="settings_menus_hide_floating_widget_desc">"위치를 변경하는 동안 플로팅 위젯 버튼이 나타나지 않게 합니다."</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"클래식 컴팩트 스타일에서는 조이스틱이 함께 표시되므로 사용할 수 없습니다."</string>
     <string name="settings_menus_hide_notification_icon">"알림 아이콘 숨기기"</string>
     <string name="settings_menus_hide_notification_icon_desc">"상태 표시줄에서 위치 변경 알림 아이콘을 없앱니다. 알림은 Android에서 필수이므로 알림창에는 계속 표시됩니다."</string>
     <string name="settings_menus_show_route_jump_buttons">"경유지 이동 버튼 표시"</string>
@@ -243,4 +244,21 @@
     <string name="qr_share_or_enter_code">"또는 코드 입력: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"접기"</string>
     <string name="hot_item_tree_expand_cd">"펼치기"</string>
+    <string name="settings_menus_overlay_style">"오버레이 스타일"</string>
+    <string name="settings_menus_overlay_style_desc">"다른 앱 위에 조이스틱과 빠른 제어 버튼이 표시되는 방식을 선택합니다."</string>
+    <string name="settings_menus_overlay_style_standard">"기본"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"측면 플로팅 버튼 바와 별도의 원형 조이스틱을 함께 사용합니다."</string>
+    <string name="settings_menus_overlay_style_classic_compact">"클래식 컴팩트"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"지도, 경로, 즐겨찾기, 경로 일시정지/중지, 이동 손잡이가 달린 조이스틱, 잠금, 이중 속도 버튼을 하나의 투명 오버레이에 담습니다."</string>
+    <string name="settings_menus_classic_compact_scale">"오버레이 크기"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"클래식 컴팩트 오버레이 크기를 조절합니다(%1$d~%2$d%%)."</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"잠금 버튼 위치"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"조이스틱 잠금 버튼의 위치를 선택합니다. 하단 바에서 옮기면 두 속도 버튼 사이에 현재 속도가 표시됩니다."</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"하단 바"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"걷기/천천히 걷기와 자전거/자동차 옆에 잠금 버튼을 배치합니다."</string>
+    <string name="settings_menus_classic_compact_lock_corner">"조이스틱 모서리"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"조이스틱 원 오른쪽 상단에 미니 잠금 버튼을 배치합니다."</string>
+    <string name="settings_menus_classic_compact_lock_center">"조이스틱 중앙"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"중앙 노브를 짧게 탭해 잠금을 전환하고 드래그하여 이동합니다."</string>
 </resources>

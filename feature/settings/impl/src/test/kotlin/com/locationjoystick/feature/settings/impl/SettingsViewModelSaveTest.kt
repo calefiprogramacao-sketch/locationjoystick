@@ -24,6 +24,7 @@ import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GroupedListKind
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RealPositionSnapshot
@@ -772,6 +773,25 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
     override fun getThemeMode(): Flow<String> = flowOf("DARK")
 
     override suspend fun setThemeMode(mode: String) = Unit
+
+    override fun getJoystickStyle(): Flow<String> = flowOf(edited.settings.joystickStyle.name)
+
+    override suspend fun setJoystickStyle(style: String) = editSettings { copy(joystickStyle = JoystickStyle.fromName(style)) }
+
+    override fun getClassicCompactScalePct(): Flow<Int> = flowOf(edited.settings.classicCompactScalePct)
+
+    override suspend fun setClassicCompactScalePct(pct: Int) = editSettings { copy(classicCompactScalePct = pct) }
+
+    override fun getClassicCompactLockPosition(): Flow<String> = flowOf(edited.settings.classicCompactLockPosition.name)
+
+    override suspend fun setClassicCompactLockPosition(position: String) =
+        editSettings {
+            copy(
+                classicCompactLockPosition =
+                    com.locationjoystick.core.model.ClassicCompactLockPosition
+                        .fromName(position),
+            )
+        }
 
     override fun getWhatsNewLastSeenVersion(): Flow<String> = flowOf("")
 

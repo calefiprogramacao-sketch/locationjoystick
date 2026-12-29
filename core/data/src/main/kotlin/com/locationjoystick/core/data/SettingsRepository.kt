@@ -7,11 +7,13 @@ import com.locationjoystick.core.datastore.SettingsSnapshot
 import com.locationjoystick.core.datastore.toActiveSpeedProfile
 import com.locationjoystick.core.datastore.toAppFeature
 import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.FeatureSurface
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RealPositionSnapshot
@@ -193,6 +195,25 @@ class SettingsRepository
                     ThemeMode.DARK
                 }
             }
+
+        suspend fun setJoystickStyle(style: JoystickStyle) {
+            dataSource.setJoystickStyle(style.name)
+        }
+
+        fun getJoystickStyle(): Flow<JoystickStyle> = dataSource.getJoystickStyle().map(JoystickStyle::fromName)
+
+        suspend fun setClassicCompactScalePct(pct: Int) {
+            dataSource.setClassicCompactScalePct(pct)
+        }
+
+        fun getClassicCompactScalePct(): Flow<Int> = dataSource.getClassicCompactScalePct()
+
+        suspend fun setClassicCompactLockPosition(position: ClassicCompactLockPosition) {
+            dataSource.setClassicCompactLockPosition(position.name)
+        }
+
+        fun getClassicCompactLockPosition(): Flow<ClassicCompactLockPosition> =
+            dataSource.getClassicCompactLockPosition().map(ClassicCompactLockPosition::fromName)
 
         fun getWhatsNewLastSeenVersion(): Flow<String> = dataSource.getWhatsNewLastSeenVersion()
 

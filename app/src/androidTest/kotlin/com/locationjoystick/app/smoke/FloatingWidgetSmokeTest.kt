@@ -27,6 +27,15 @@ class FloatingWidgetSmokeTest : BaseSmokeTest() {
     }
 
     @Test
+    fun overlay_style_section_switches_between_classic_compact_and_standard() {
+        composeRule.onNodeWithText("Overlay style").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Classic compact").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Standard").performScrollTo().performClick()
+        composeRule.waitForIdle()
+    }
+
+    @Test
     fun app_features_shows_map_shortcut_feature() {
         composeRule.onNodeWithText("Map shortcut").performScrollTo().assertIsDisplayed()
     }

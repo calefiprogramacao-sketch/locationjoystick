@@ -111,6 +111,24 @@ interface PreferencesDataSource :
     /** Sets the theme mode preference. */
     suspend fun setThemeMode(mode: String)
 
+    /** Gets the overlay joystick style preference (FLOATING/CLASSIC_COMPACT). */
+    fun getJoystickStyle(): Flow<String>
+
+    /** Sets the overlay joystick style preference. */
+    suspend fun setJoystickStyle(style: String)
+
+    /** Gets the Classic Compact overlay size scale percentage (60..130, default 100). */
+    fun getClassicCompactScalePct(): Flow<Int>
+
+    /** Sets the Classic Compact overlay size scale percentage, clamped to the supported range. */
+    suspend fun setClassicCompactScalePct(pct: Int)
+
+    /** Gets the Classic Compact Lock button placement (BOTTOM_BAR / JOYSTICK_CORNER / JOYSTICK_CENTER). */
+    fun getClassicCompactLockPosition(): Flow<String>
+
+    /** Sets the Classic Compact Lock button placement. */
+    suspend fun setClassicCompactLockPosition(position: String)
+
     /** Gets whether the widget overlay should stay parked (mock GPS off) across a service restart. */
     fun getKeepWidgetOnIdle(): Flow<Boolean>
 
@@ -584,6 +602,31 @@ class AppPreferencesDataSource
             )
 
         override suspend fun setThemeMode(mode: String) = setPref(Keys.THEME_MODE, mode)
+
+        override fun getJoystickStyle(): Flow<String> =
+            pref(
+                Keys.JOYSTICK_STYLE,
+                AppConstants.DataStoreConstants.DEFAULT_JOYSTICK_STYLE,
+            )
+
+        override suspend fun setJoystickStyle(style: String) = setPref(Keys.JOYSTICK_STYLE, style)
+
+        override fun getClassicCompactScalePct(): Flow<Int> =
+            pref(
+                Keys.CLASSIC_COMPACT_SCALE_PCT,
+                AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
+            )
+
+        override suspend fun setClassicCompactScalePct(pct: Int) =
+            setPref(Keys.CLASSIC_COMPACT_SCALE_PCT, pct.coerceClassicCompactScalePct())
+
+        override fun getClassicCompactLockPosition(): Flow<String> =
+            pref(
+                Keys.CLASSIC_COMPACT_LOCK_POSITION,
+                AppConstants.DataStoreConstants.DEFAULT_CLASSIC_COMPACT_LOCK_POSITION,
+            )
+
+        override suspend fun setClassicCompactLockPosition(position: String) = setPref(Keys.CLASSIC_COMPACT_LOCK_POSITION, position)
 
         override fun getKeepWidgetOnIdle(): Flow<Boolean> = pref(Keys.KEEP_WIDGET_ON_IDLE, false)
 

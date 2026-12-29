@@ -66,4 +66,14 @@
     <string name="reconnect_gate_closed_text">"しばらくゲームが前面になかったか、タップして移動がオンだったため、再接続は実行されませんでした。ここをタップするとゲームを開いて再開します。"</string>
     <string name="tap_to_walk_past_horizon">"その場所は遠すぎます。プレイヤーに近い場所をタップしてください。"</string>
     <string name="tap_to_walk_overlay_unavailable_hint">"タップして移動には Android 11 以降が必要です。"</string>
+    <string name="classic_compact_menu_open_cd">"クイックメニューを開く"</string>
+    <string name="classic_compact_menu_close_cd">"クイックメニューを閉じる"</string>
+    <string name="classic_compact_unlock_joystick_cd">"ジョイスティックのロックを解除"</string>
+    <string name="classic_compact_speed_selected">"選択中"</string>
+    <string name="classic_compact_minimize_cd">"オーバーレイを最小化"</string>
+    <string name="classic_compact_expand_cd">"オーバーレイを復元"</string>
+    <string name="classic_compact_speed_kmh_cd">"速度 %1$s km/h"</string>
+    <string name="classic_compact_speed_mph_cd">"速度 %1$s mph"</string>
+    <string name="classic_compact_unit_kmh">"km/h"</string>
+    <string name="classic_compact_unit_mph">"mph"</string>
 </resources>

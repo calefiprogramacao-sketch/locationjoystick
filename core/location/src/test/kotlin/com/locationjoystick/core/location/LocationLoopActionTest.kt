@@ -2,6 +2,7 @@ package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.model.ActiveMode
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
@@ -219,6 +220,34 @@ class LocationLoopActionTest {
     fun `widget overlay stops while paused and hidden`() {
         val action = computeWidgetOverlayAction(state = MockLocationState.PAUSED, hideWidgetOverlay = true)
         assertEquals(WidgetOverlayAction.STOP, action)
+    }
+
+    @Test
+    fun `classic compact keeps widget overlay running even when hide widget is enabled`() {
+        assertEquals(
+            WidgetOverlayAction.START,
+            computeWidgetOverlayAction(
+                state = MockLocationState.RUNNING,
+                hideWidgetOverlay = true,
+                joystickStyle = JoystickStyle.CLASSIC_COMPACT,
+            ),
+        )
+        assertEquals(
+            WidgetOverlayAction.START,
+            computeWidgetOverlayAction(
+                state = MockLocationState.PAUSED,
+                hideWidgetOverlay = true,
+                joystickStyle = JoystickStyle.CLASSIC_COMPACT,
+            ),
+        )
+        assertEquals(
+            WidgetOverlayAction.NO_OP,
+            computeWidgetOverlayAction(
+                state = MockLocationState.IDLE,
+                hideWidgetOverlay = true,
+                joystickStyle = JoystickStyle.CLASSIC_COMPACT,
+            ),
+        )
     }
 
     @Test

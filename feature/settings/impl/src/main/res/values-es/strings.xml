@@ -150,6 +150,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"Omite la hoja de confirmación al tocar el mapa flotante y camina directamente hasta allí."</string>
     <string name="settings_menus_hide_floating_widget">"Ocultar el widget flotante"</string>
     <string name="settings_menus_hide_floating_widget_desc">"Evita que aparezca el botón del widget flotante mientras la simulación está activa."</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"No disponible mientras el estilo Clásico compacto esté activo, porque contiene el joystick."</string>
     <string name="settings_menus_hide_notification_icon">"Ocultar el icono de notificación"</string>
     <string name="settings_menus_hide_notification_icon_desc">"Quita el icono de la barra de estado de la notificación de simulación. Android exige la notificación, así que sigue en el panel de notificaciones."</string>
     <string name="settings_menus_show_route_jump_buttons">"Mostrar botones de salto de ruta"</string>
@@ -243,4 +244,21 @@
     <string name="qr_share_or_enter_code">"O introduce el código: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"Contraer"</string>
     <string name="hot_item_tree_expand_cd">"Expandir"</string>
+    <string name="settings_menus_overlay_style">"Estilo de superposición"</string>
+    <string name="settings_menus_overlay_style_desc">"Elige cómo aparecen el joystick y los controles rápidos sobre otras apps."</string>
+    <string name="settings_menus_overlay_style_standard">"Estándar"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"Barra flotante de botones a un lado con un joystick circular separado."</string>
+    <string name="settings_menus_overlay_style_classic_compact">"Clásico compacto"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"Una superposición compacta y transparente con mapa, rutas, favoritos, pausa/parada de ruta, joystick con agarre de arrastre, bloqueo y botones dobles de velocidad."</string>
+    <string name="settings_menus_classic_compact_scale">"Tamaño de la superposición"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"Escala la superposición clásica compacta (%1$d–%2$d%%)."</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"Posición del botón de bloqueo"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"Elige dónde va el control de bloqueo del joystick. Al moverlo de la barra inferior se muestra la velocidad actual entre los dos botones de velocidad."</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"Barra inferior"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"Botón de bloqueo junto a Caminar/Paso lento y Bici/Coche."</string>
+    <string name="settings_menus_classic_compact_lock_corner">"Esquina del joystick"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"Mini botón de bloqueo en el borde superior derecho del círculo del joystick."</string>
+    <string name="settings_menus_classic_compact_lock_center">"Centro del joystick"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"Toca brevemente el centro del joystick para bloquear o desbloquear; arrastra para moverte."</string>
 </resources>

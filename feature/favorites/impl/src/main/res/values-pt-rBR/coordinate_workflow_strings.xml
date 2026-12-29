@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_screen_share_current_location">"Compartilhar localização atual"</string>
+    <string name="favorites_screen_paste_coordinates">"Colar coordenadas"</string>
+    <string name="favorites_screen_copy_coordinates">"Copiar coordenadas"</string>
+    <string name="favorites_screen_send_as_message">"Enviar como mensagem"</string>
+    <string name="favorites_screen_save">"Salvar"</string>
+    <string name="favorites_screen_name">"Nome"</string>
+    <string name="favorites_screen_coordinates">"Coordenadas"</string>
+    <string name="favorites_screen_paste_from_clipboard">"Colar da área de transferência"</string>
+    <string name="favorites_screen_cancel">"Cancelar"</string>
+    <string name="favorites_no_saved_locations_yet">"Nenhum local salvo ainda"</string>
+    <string name="favorites_add_a_favorite">"Adicionar favorito"</string>
+    <string name="favorites_no_favorites_match_your_search">"Nenhum favorito encontrado na busca"</string>
+    <string name="favorites_decimal_or_degrees_with_n_s_and_e_w">"Decimal ou graus com N/S e E/W"</string>
+    <string name="favorites_no_coordinates">"Nenhuma coordenada válida"</string>
+    <string name="favorites_invalid_latitude">"A latitude deve estar entre -90 e 90"</string>
+    <string name="favorites_invalid_longitude">"A longitude deve estar entre -180 e 180"</string>
+    <string name="favorites_no_position_yet">"Nenhuma localização ainda. Inicie ou teletransporte primeiro."</string>
+</resources>

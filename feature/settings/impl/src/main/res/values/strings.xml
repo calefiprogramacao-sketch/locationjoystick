@@ -150,6 +150,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"Skips the confirmation sheet on floating-map taps and walks there directly."</string>
     <string name="settings_menus_hide_floating_widget">"Hide floating widget"</string>
     <string name="settings_menus_hide_floating_widget_desc">"Keeps the floating widget button from appearing while spoofing is active."</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"Unavailable while Classic compact overlay style is active, because it hosts the joystick."</string>
     <string name="settings_menus_hide_notification_icon">"Hide notification icon"</string>
     <string name="settings_menus_hide_notification_icon_desc">"Removes the status bar icon for the spoofing notification. Android requires the notification, so it stays in the notification shade."</string>
     <string name="settings_menus_show_route_jump_buttons">"Show route jump buttons"</string>
@@ -243,4 +244,21 @@
     <string name="qr_share_or_enter_code">"Or enter code: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"Collapse"</string>
     <string name="hot_item_tree_expand_cd">"Expand"</string>
+    <string name="settings_menus_overlay_style">"Overlay style"</string>
+    <string name="settings_menus_overlay_style_desc">"Choose how the joystick and quick controls appear over other apps."</string>
+    <string name="settings_menus_overlay_style_standard">"Standard"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"Floating button bar on the side with a separate circular joystick."</string>
+    <string name="settings_menus_overlay_style_classic_compact">"Classic compact"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"One compact transparent overlay with map, routes, favorites, route pause/stop, joystick with corner move grip, lock, and dual speed buttons."</string>
+    <string name="settings_menus_classic_compact_scale">"Overlay size"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"Scale the Classic compact overlay (%1$d–%2$d%%)."</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"Lock button position"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"Choose where the joystick lock control sits. Moving it off the bottom bar shows the live speed between the two speed buttons."</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"Bottom bar"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"Lock button next to Walk/Slow Walk and Bike/Drive."</string>
+    <string name="settings_menus_classic_compact_lock_corner">"Joystick corner"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"Mini lock button on the top-right edge of the joystick circle."</string>
+    <string name="settings_menus_classic_compact_lock_center">"Joystick center"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"Tap the center knob quickly to toggle lock; drag to move as usual."</string>
 </resources>

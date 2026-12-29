@@ -173,6 +173,31 @@ class SettingsExportCodecTest {
     }
 
     @Test
+    fun `round-trip preserves joystickStyle and old exports default to FLOATING`() {
+        val original =
+            minimalExportData().copy(
+                settings =
+                    minimalExportData().settings.copy(
+                        joystickStyle = com.locationjoystick.core.model.JoystickStyle.CLASSIC_COMPACT,
+                    ),
+            )
+        val json = SettingsExportCodec.serializeExportData(original)
+        assertEquals(
+            com.locationjoystick.core.model.JoystickStyle.CLASSIC_COMPACT,
+            SettingsExportCodec.parseExportData(json).settings.joystickStyle,
+        )
+
+        val legacy =
+            JSONObject(json)
+                .apply { getJSONObject("settings").remove("joystickStyle") }
+                .toString()
+        assertEquals(
+            com.locationjoystick.core.model.JoystickStyle.FLOATING,
+            SettingsExportCodec.parseExportData(legacy).settings.joystickStyle,
+        )
+    }
+
+    @Test
     fun `round-trip preserves home favorite id and old exports have none`() {
         val json = SettingsExportCodec.serializeExportData(minimalExportData().copy(homeFavoriteId = "fav1"))
         assertEquals("fav1", SettingsExportCodec.parseExportData(json).homeFavoriteId)
@@ -548,5 +573,46 @@ class SettingsExportCodecTest {
         val parsed = SettingsExportCodec.parseExportData(json)
 
         assertEquals(0, parsed.routes[0].waypoints[0].waitSeconds)
+    }
+
+    @Test
+    fun `round-trip preserves classicCompactScalePct and defaults legacy exports to 100`() {
+        val data =
+            minimalExportData().copy(
+                settings = minimalExportData().settings.copy(classicCompactScalePct = 80),
+            )
+        val json = SettingsExportCodec.serializeExportData(data)
+        assertEquals(80, SettingsExportCodec.parseExportData(json).settings.classicCompactScalePct)
+
+        val legacy =
+            JSONObject(json)
+                .apply { getJSONObject("settings").remove("classicCompactScalePct") }
+                .toString()
+        assertEquals(100, SettingsExportCodec.parseExportData(legacy).settings.classicCompactScalePct)
+    }
+
+    @Test
+    fun `round-trip preserves classicCompactLockPosition and defaults legacy exports to BOTTOM_BAR`() {
+        val data =
+            minimalExportData().copy(
+                settings =
+                    minimalExportData().settings.copy(
+                        classicCompactLockPosition = com.locationjoystick.core.model.ClassicCompactLockPosition.JOYSTICK_CENTER,
+                    ),
+            )
+        val json = SettingsExportCodec.serializeExportData(data)
+        assertEquals(
+            com.locationjoystick.core.model.ClassicCompactLockPosition.JOYSTICK_CENTER,
+            SettingsExportCodec.parseExportData(json).settings.classicCompactLockPosition,
+        )
+
+        val legacy =
+            JSONObject(json)
+                .apply { getJSONObject("settings").remove("classicCompactLockPosition") }
+                .toString()
+        assertEquals(
+            com.locationjoystick.core.model.ClassicCompactLockPosition.BOTTOM_BAR,
+            SettingsExportCodec.parseExportData(legacy).settings.classicCompactLockPosition,
+        )
     }
 }

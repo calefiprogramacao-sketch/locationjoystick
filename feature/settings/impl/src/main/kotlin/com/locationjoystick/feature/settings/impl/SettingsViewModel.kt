@@ -27,9 +27,11 @@ import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.datastore.SettingsSnapshot
 import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.ExportData
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.SpeedProfile
@@ -662,6 +664,18 @@ class SettingsViewModel
 
         fun setThemeMode(mode: ThemeMode) {
             save { settingsRepository.setThemeMode(mode) }
+        }
+
+        fun setJoystickStyle(style: JoystickStyle) {
+            save { settingsRepository.setJoystickStyle(style) }
+        }
+
+        fun setClassicCompactScalePct(pct: Int) {
+            save { settingsRepository.setClassicCompactScalePct(pct) }
+        }
+
+        fun setClassicCompactLockPosition(position: ClassicCompactLockPosition) {
+            save { settingsRepository.setClassicCompactLockPosition(position) }
         }
 
         fun checkScreenServiceGranted() {

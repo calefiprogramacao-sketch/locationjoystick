@@ -63,7 +63,7 @@ fun AppUpdateScreen(
             verticalArrangement = Arrangement.spacedBy(LjSpacing.md),
         ) {
             Text(
-                stringResource(R.string.app_update_current, AppConstants.AppInfo.VERSION_NAME),
+                stringResource(R.string.app_update_current, AppConstants.AppInfo.MOD_VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium,
             )
             LjButton(onClick = viewModel::update, enabled = !op.isBusy) { Text(stringResource(R.string.app_update_button)) }

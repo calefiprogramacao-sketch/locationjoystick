@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="osrm_failure_timeout">"Tempo esgotado no servidor de rotas"</string>
+    <string name="osrm_failure_server_error">"Servidor de rotas indisponível"</string>
+    <string name="osrm_failure_rate_limited">"Servidor de rotas limitando requisições"</string>
+    <string name="osrm_failure_no_route_found">"Nenhuma rota pelas ruas encontrada"</string>
+    <string name="osrm_failure_network_unavailable">"Sem conexão com a internet"</string>
+    <string name="osrm_failure_unknown">"Roteamento por ruas indisponível"</string>
+    <plurals name="routing_road_following_partial_fallback">
+        <item quantity="one">"Seguir ruas parcialmente indisponível. %1$d de %2$d trechos usou linha reta."</item>
+        <item quantity="other">"Seguir ruas parcialmente indisponível. %1$d de %2$d trechos usaram linha reta."</item>
+    </plurals>
+</resources>

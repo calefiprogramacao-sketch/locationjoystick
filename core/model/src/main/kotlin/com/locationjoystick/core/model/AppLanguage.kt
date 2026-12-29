@@ -15,6 +15,7 @@ enum class AppLanguage(
     SPANISH("es"),
     FRENCH("fr"),
     JAPANESE("ja"),
+    PT_BR("pt-BR"),
     ;
 
     companion object {

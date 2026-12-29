@@ -150,6 +150,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"在悬浮地图上点击时跳过确认弹窗，直接走向该位置。"</string>
     <string name="settings_menus_hide_floating_widget">"隐藏悬浮窗"</string>
     <string name="settings_menus_hide_floating_widget_desc">"模拟定位生效期间不再显示悬浮窗按钮。"</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"使用经典紧凑样式时不可用，因为它承载了摇杆。"</string>
     <string name="settings_menus_hide_notification_icon">"隐藏通知图标"</string>
     <string name="settings_menus_hide_notification_icon_desc">"移除模拟定位通知的状态栏图标。Android 要求该通知必须保留 — 它会被收纳到通知栏中。"</string>
     <string name="settings_menus_show_route_jump_buttons">"显示路线跳转按钮"</string>
@@ -243,4 +244,21 @@
     <string name="qr_share_or_enter_code">"或输入代码：%1$s"</string>
     <string name="hot_item_tree_collapse_cd">"折叠"</string>
     <string name="hot_item_tree_expand_cd">"展开"</string>
+    <string name="settings_menus_overlay_style">"悬浮窗样式"</string>
+    <string name="settings_menus_overlay_style_desc">"选择摇杆和快捷控制在其它应用上方的显示方式。"</string>
+    <string name="settings_menus_overlay_style_standard">"标准"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"侧边悬浮按钮栏配合独立的圆形摇杆。"</string>
+    <string name="settings_menus_overlay_style_classic_compact">"经典紧凑"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"将地图、路线、收藏、路线暂停/停止、带角落拖动手柄的摇杆、锁定和双档速度按钮整合在一个紧凑透明悬浮窗中。"</string>
+    <string name="settings_menus_classic_compact_scale">"悬浮窗大小"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"缩放经典紧凑悬浮窗大小（%1$d–%2$d%%）。"</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"锁定按钮位置"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"选择摇杆锁定按钮的位置。移出底部栏后，两个速度按钮之间将显示当前速度。"</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"底部栏"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"锁定按钮位于步行/慢走与骑行/驾车旁边。"</string>
+    <string name="settings_menus_classic_compact_lock_corner">"摇杆右上角"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"在摇杆圆环右上角显示迷你锁定按钮。"</string>
+    <string name="settings_menus_classic_compact_lock_center">"摇杆中心"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"轻点中心摇杆切换锁定，拖动照常移动。"</string>
 </resources>

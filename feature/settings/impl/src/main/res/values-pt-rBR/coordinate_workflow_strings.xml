@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_viewmodel_failed_to_save_settings">"Falha ao salvar configurações"</string>
+    <string name="settings_viewmodel_all_data_reset">"Todos os dados foram redefinidos"</string>
+    <string name="settings_viewmodel_failed_to_reset_data">"Falha ao redefinir os dados"</string>
+    <string name="settings_viewmodel_export_complete">"Exportação concluída"</string>
+    <string name="settings_viewmodel_failed_to_export">"Falha ao exportar"</string>
+    <string name="settings_viewmodel_failed_to_import_empty_file">"Falha ao importar: arquivo vazio"</string>
+    <string name="settings_viewmodel_import_complete">"Importação concluída"</string>
+    <string name="settings_viewmodel_import_complete_reconnect_consent">"Importação concluída. Abra Configurações → Menus → Reconectar acessório para permitir o acesso à tela."</string>
+    <string name="settings_viewmodel_failed_to_import">"Falha ao importar"</string>
+    <string name="settings_viewmodel_failed_to_prepare_qr_export">"Falha ao preparar exportação por QR. Verifique se o Wi-Fi está conectado."</string>
+    <string name="settings_viewmodel_invalid_qr_code">"QR code inválido. Não é uma exportação do Location Joystick."</string>
+    <plurals name="settings_viewmodel_code_must_be_n_characters">
+        <item quantity="one">"O código deve ter %1$d caractere"</item>
+        <item quantity="other">"O código deve ter %1$d caracteres"</item>
+    </plurals>
+    <string name="settings_viewmodel_no_sender_found_for_code">"Nenhum remetente encontrado para o código %1$s"</string>
+    <string name="settings_viewmodel_failed_to_fetch_export">"Falha ao receber a exportação. Verifique se os dois aparelhos estão no mesmo Wi-Fi."</string>
+    <string name="settings_viewmodel_failed_to_import_from_gps_joystick">"Falha ao importar do GPS Joystick"</string>
+    <string name="settings_viewmodel_failed_to_import_from_yamla">"Falha ao importar do YAMLA"</string>
+    <plurals name="settings_viewmodel_imported_favorites_from_yamla">
+        <item quantity="one">"%1$d favorito importado do YAMLA"</item>
+        <item quantity="other">"%1$d favoritos importados do YAMLA"</item>
+    </plurals>
+    <plurals name="settings_viewmodel_imported_favorites_from_yamla_speeds_updated">
+        <item quantity="one">"%1$d favorito importado do YAMLA, velocidades atualizadas"</item>
+        <item quantity="other">"%1$d favoritos importados do YAMLA, velocidades atualizadas"</item>
+    </plurals>
+    <plurals name="settings_migration_imported_favorites">
+        <item quantity="one">"%1$d favorito importado"</item>
+        <item quantity="other">"%1$d favoritos importados"</item>
+    </plurals>
+    <plurals name="settings_migration_imported_routes">
+        <item quantity="one">"%1$d rota"</item>
+        <item quantity="other">"%1$d rotas"</item>
+    </plurals>
+    <string name="settings_migration_imported_gps_joystick">"%1$s, %2$s do GPS Joystick"</string>
+    <plurals name="settings_migration_skipped_oversized">
+        <item quantity="one">%1$d rota ignorada por ser grande demais para importar</item>
+        <item quantity="other">%1$d rotas ignoradas por serem grandes demais para importar</item>
+    </plurals>
+    <string name="settings_roaming_sub_screen_walk_around_the_block">"Dar uma volta"</string>
+    <string name="settings_roaming_sub_screen_picks_random_spots_within_a_radius_and_walks_between_them">"Escolhe pontos aleatórios dentro de um raio e caminha entre eles."</string>
+    <string name="settings_roaming_sub_screen_planting">"Plantio"</string>
+    <string name="settings_roaming_sub_screen_starting_radius_m">"Raio inicial (m)"</string>
+    <string name="settings_roaming_sub_screen_ending_radius_m">"Raio final (m)"</string>
+    <string name="settings_roaming_sub_screen_ring_spacing_m">"Espaçamento entre voltas (m)"</string>
+    <string name="settings_roaming_sub_screen_speed_profile">"Velocidade de plantio"</string>
+    <string name="settings_roaming_sub_screen_expand_only">"Apenas expandir"</string>
+    <string name="settings_roaming_sub_screen_expand_only_description">"Percorre a espiral até o raio final uma vez e para. Ignora repetição infinita e número de voltas."</string>
+    <string name="settings_roaming_sub_screen_infinite_loop">"Repetição infinita"</string>
+    <string name="settings_roaming_sub_screen_keeps_expanding_and_contracting_until_you_stop_roaming">"Continua expandindo e contraindo até você parar o passeio aleatório."</string>
+    <string name="settings_roaming_sub_screen_number_of_loops">"Número de voltas"</string>
+    <string name="settings_spiral_description">Caminha em espiral ao redor do ponto atual, abrindo até o raio externo e retornando ao raio interno. Uma volta equivale a uma expansão e contração completas.</string>
+    <string name="menus_paste_coordinates">"Colar coordenadas"</string>
+    <string name="menus_paste_latitude_and_longitude_to_teleport_walk_or_save_as_a_f">"Cole latitude e longitude para teletransportar, caminhar ou salvar como favorito."</string>
+    <string name="menus_capture_coordinates">"Capturar"</string>
+    <string name="menus_collect_map_links_from_other_apps_into_a_list_then_save_them">"Reúne links de mapa de outros apps em uma lista e salva como rota."</string>
+</resources>

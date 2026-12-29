@@ -150,6 +150,7 @@
     <string name="settings_menus_floating_map_quick_walk_desc">"フローティングマップをタップしたときの確認シートを省き、すぐにそこへ歩きます。"</string>
     <string name="settings_menus_hide_floating_widget">"フローティングウィジェットを隠す"</string>
     <string name="settings_menus_hide_floating_widget_desc">"偽装中にフローティングウィジェットのボタンを表示しません。"</string>
+    <string name="settings_menus_hide_floating_widget_classic_compact_desc">"クラシックコンパクトスタイルではジョイスティックを兼ねるため無効です。"</string>
     <string name="settings_menus_hide_notification_icon">"通知アイコンを隠す"</string>
     <string name="settings_menus_hide_notification_icon_desc">"偽装の通知のステータスバーアイコンを削除します。Android では通知が必須のため、通知シェードには残ります。"</string>
     <string name="settings_menus_show_route_jump_buttons">"ルートのジャンプボタンを表示"</string>
@@ -243,4 +244,21 @@
     <string name="qr_share_or_enter_code">"またはコードを入力: %1$s"</string>
     <string name="hot_item_tree_collapse_cd">"折りたたむ"</string>
     <string name="hot_item_tree_expand_cd">"展開"</string>
+    <string name="settings_menus_overlay_style">"オーバーレイのスタイル"</string>
+    <string name="settings_menus_overlay_style_desc">"他のアプリ上にジョイスティックとクイック操作を表示する方法を選びます。"</string>
+    <string name="settings_menus_overlay_style_standard">"標準"</string>
+    <string name="settings_menus_overlay_style_standard_desc">"横のフローティングボタンバーと独立した円形ジョイスティックを表示します。"</string>
+    <string name="settings_menus_overlay_style_classic_compact">"クラシックコンパクト"</string>
+    <string name="settings_menus_overlay_style_classic_compact_desc">"マップ・ルート・お気に入り・ルート一時停止/停止・移動グリップ付きジョイスティック・ロック・2段速度ボタンを1つの透明オーバーレイにまとめます。"</string>
+    <string name="settings_menus_classic_compact_scale">"オーバーレイのサイズ"</string>
+    <string name="settings_menus_classic_compact_scale_desc">"クラシックコンパクトのサイズを調整します（%1$d〜%2$d%%）。"</string>
+    <string name="settings_menus_percent_symbol">"%"</string>
+    <string name="settings_menus_classic_compact_lock_position">"ロックボタンの位置"</string>
+    <string name="settings_menus_classic_compact_lock_position_desc">"ジョイスティックのロックボタンの配置を選びます。下部バーから移動すると、2つの速度ボタンの間に現在の速度が表示されます。"</string>
+    <string name="settings_menus_classic_compact_lock_bottom">"下部バー"</string>
+    <string name="settings_menus_classic_compact_lock_bottom_desc">"徒歩/ゆっくりと自転車/車の横にロックボタンを配置します。"</string>
+    <string name="settings_menus_classic_compact_lock_corner">"ジョイスティックの角"</string>
+    <string name="settings_menus_classic_compact_lock_corner_desc">"ジョイスティックの右上にミニロックボタンを配置します。"</string>
+    <string name="settings_menus_classic_compact_lock_center">"ジョイスティックの中央"</string>
+    <string name="settings_menus_classic_compact_lock_center_desc">"中央ノブを軽くタップしてロック切替、ドラッグで通常移動します。"</string>
 </resources>

@@ -89,14 +89,18 @@ internal class OverlayNotificationReactor(
                 }
         }
         // The RUNNING branch in observeLocationState only reads getHideWidgetOverlay() at the
-        // transition to RUNNING, so flipping it mid-session needs this separate live collector
-        // (see docs/features/widget.md, "Hiding the Overlay").
+        // transition to RUNNING, so flipping it or the overlay style mid-session needs this
+        // separate live collector (see docs/features/widget.md, "Hiding the Overlay").
         scope.launch {
-            combine(spoofState, settingsRepository.getHideWidgetOverlay()) { state, hideWidget -> state to hideWidget }
+            combine(
+                spoofState,
+                settingsRepository.getHideWidgetOverlay(),
+                settingsRepository.getJoystickStyle(),
+            ) { state, hideWidget, style -> Triple(state, hideWidget, style) }
                 .distinctUntilChanged()
-                .collect { (state, hideWidget) ->
+                .collect { (state, hideWidget, style) ->
                     if (!Settings.canDrawOverlays(context)) return@collect
-                    when (computeWidgetOverlayAction(state, hideWidget)) {
+                    when (computeWidgetOverlayAction(state, hideWidget, style)) {
                         WidgetOverlayAction.START -> context.startService(widgetServiceIntent)
                         WidgetOverlayAction.STOP -> context.stopService(widgetServiceIntent)
                         WidgetOverlayAction.NO_OP -> Unit
