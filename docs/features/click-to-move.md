@@ -18,8 +18,9 @@ A teleport sets the position and pushes one fix at once, without waiting for the
 
 Rules that must hold:
 
-- A user-initiated teleport stops any walk, roam or route first. Otherwise the engine would overwrite the new position on its next tick.
-- The stop covers a route that is still planning its road path. The mode has not yet changed to route replay while the routing service is answering, so the stop must not depend on the mode. The pending start is cancelled before the teleport applies.
+- A user-initiated teleport stops any walk or roam first, and pauses a saved route. Otherwise the engine would overwrite the new position on its next tick.
+- A route is paused and not ended because its progress is lost at the end, and a jump to a favorite is often a short detour. It does not play on by itself: the user would walk away from the place they jumped to. A chain of added points has no saved route behind it, so a jump still ends it. "Stop route and teleport" still ends the route.
+- The stop covers a route that starts from rest and is still planning its road path. The mode has not yet changed to route replay while the routing service is answering, so the stop must not depend on the mode. The pending start is cancelled before the teleport applies.
 - Every teleport button shows the cooldown preview first: the map and widget tap sheets, favorites, the route start sheet, and the paste form (single point). One shared badge, `TeleportCooldownBadge`, collects `TeleportUseCase.cooldownFor`. Callers pass it as a `Pair` flow because `:core:designsystem` does not depend on `:core:data`. The route start target follows Reverse. Hide teleport hides the badge with the button. The "Hide cooldown hints" setting hides every badge and the standing countdown without touching teleports. It travels as `LocalHideCooldownHints`, set once by each `LjTheme` root (app, widget panels, tap to walk overlay), so a new badge needs no extra wiring.
 - Teleports from favorites, the map, pasted coordinates and captured links all share this path.
 - Starting a route in teleport-between-waypoints mode teleports to the first stop without stopping the replay that follows. Otherwise Start would cancel itself.

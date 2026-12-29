@@ -74,6 +74,8 @@
     <string name="classic_compact_expand_cd">"还原悬浮窗"</string>
     <string name="classic_compact_go_back_cd">"返回上一个位置"</string>
     <string name="classic_compact_go_back_again_cd">"再点一次以返回"</string>
+    <string name="classic_compact_jump_to_leader_cd">"瞬移到组长位置"</string>
+    <string name="classic_compact_leader_unavailable">"尚未获取组长位置 — 请稍后再试"</string>
     <string name="classic_compact_speed_kmh_cd">"速度 %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"速度 %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

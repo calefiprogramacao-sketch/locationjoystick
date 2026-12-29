@@ -74,6 +74,8 @@
     <string name="classic_compact_expand_cd">"Restaurar superposición"</string>
     <string name="classic_compact_go_back_cd">"Volver a la ubicación anterior"</string>
     <string name="classic_compact_go_back_again_cd">"Toca de nuevo para volver"</string>
+    <string name="classic_compact_jump_to_leader_cd">"Teletransportarse al líder"</string>
+    <string name="classic_compact_leader_unavailable">"Aún no se conoce la posición del líder. Inténtalo de nuevo en un momento."</string>
     <string name="classic_compact_speed_kmh_cd">"Velocidad %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"Velocidad %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

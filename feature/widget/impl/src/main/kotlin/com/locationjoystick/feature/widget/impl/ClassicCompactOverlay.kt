@@ -178,6 +178,7 @@ internal fun ClassicCompactOverlay(
     onExpand: () -> Unit = {},
     onResumeSpoofing: () -> Unit,
     onGoBack: (() -> Unit)? = null,
+    onJumpToLeader: (() -> Unit)? = null,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
     scalePct: Int = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
@@ -211,6 +212,7 @@ internal fun ClassicCompactOverlay(
                 onOpenMap = { onFeatureClicked(AppFeature.MAP_FLOATING) },
                 onResumeSpoofing = onResumeSpoofing,
                 onGoBack = onGoBack,
+                onJumpToLeader = onJumpToLeader,
                 onExpand = onExpand,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
@@ -253,6 +255,7 @@ internal fun ClassicCompactOverlay(
                 onMinimize = onMinimize,
                 onResumeSpoofing = onResumeSpoofing,
                 onGoBack = onGoBack,
+                onJumpToLeader = onJumpToLeader,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
                 routeProgress = routeProgress,
@@ -308,6 +311,7 @@ private fun ClassicCompactBody(
     onMinimize: () -> Unit,
     onResumeSpoofing: () -> Unit,
     onGoBack: (() -> Unit)?,
+    onJumpToLeader: (() -> Unit)?,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
     routeProgress: RouteProgress?,
@@ -463,6 +467,7 @@ private fun ClassicCompactBody(
                     metrics = metrics,
                     spoofingActive = spoofingActive,
                     onGoBack = onGoBack,
+                    onJumpToLeader = onJumpToLeader,
                     modifier = Modifier.align(Alignment.BottomStart),
                 )
             }
@@ -638,6 +643,7 @@ private fun ClassicCompactMinimizedBody(
     onOpenMap: () -> Unit,
     onResumeSpoofing: () -> Unit,
     onGoBack: (() -> Unit)?,
+    onJumpToLeader: (() -> Unit)?,
     onExpand: () -> Unit,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
@@ -748,6 +754,7 @@ private fun ClassicCompactMinimizedBody(
                     metrics = metrics,
                     spoofingActive = spoofingActive,
                     onGoBack = onGoBack,
+                    onJumpToLeader = onJumpToLeader,
                     modifier = Modifier.align(Alignment.BottomStart),
                 )
             }
@@ -1021,14 +1028,30 @@ private fun EmbeddedJoystickPad(
     )
 }
 
-/** Jumps to the spot before the last jump. Faded until there is one. Two taps, because a stray jump costs a wait. */
+/**
+ * Jumps to the spot before the last jump. Faded until there is one. Two taps, because a stray jump costs a wait.
+ * For a follower away from its leader it goes to the leader instead, in one tap.
+ */
 @Composable
 private fun CompactGoBackButton(
     metrics: CompactScaleMetrics,
     spoofingActive: Boolean,
     onGoBack: (() -> Unit)?,
+    onJumpToLeader: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    if (onJumpToLeader != null) {
+        CompactCornerMiniButton(
+            icon = LjIcons.Groups,
+            contentDescription = stringResource(R.string.classic_compact_jump_to_leader_cd),
+            tint = MaterialTheme.colorScheme.primary,
+            metrics = metrics,
+            enabled = spoofingActive,
+            onClick = onJumpToLeader,
+            modifier = modifier,
+        )
+        return
+    }
     val confirm = rememberStopConfirm()
     CompactCornerMiniButton(
         icon = if (confirm.armed) LjIcons.Check else LjIcons.Undo,

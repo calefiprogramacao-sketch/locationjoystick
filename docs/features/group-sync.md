@@ -42,13 +42,20 @@ A follower walks toward the leader at the leader's reported speed. It does not s
 
 Rules that must hold:
 
-- The follower walks, never snaps, unless the leader teleported (below), the user asked for "teleport to leader now", or the follower is starting from nothing.
+- The follower walks, never snaps, unless the leader teleported (below), the user asked for a jump to the leader (below), or the follower is starting from nothing.
 - Once the follower arrives, its heading is the leader's heading, not whatever direction its own walk last pointed. Two followers arriving from different paths would otherwise show different headings while nothing moves.
 - Because the walk matches the leader's speed, the gap stays constant while the leader moves. A far-away follower takes a long time to catch up. This is intentional. There is no distance-based auto-teleport.
 - If the follower was not already spoofing when it joined, the first position starts spoofing at the leader's coordinates. Nothing was being reported yet, so there is no anti-cheat risk. If it was already spoofing, the first position is walked to like any other.
 - Followers apply their own jitter to the received position, so two followers never show identical coordinates.
 
-"Teleport to leader now" is the only manual snap. It is a real teleport, so it shares the same cooldown clock as every other teleport in the app. If the leader's position is not yet known, the button says so instead of doing nothing.
+The user can ask for a snap in two places: "Teleport to leader now" on the Group Sync screen, and the Go back button of Classic compact, which turns into a jump to the leader while the follower is away from it. Both are real teleports, so they share the same cooldown clock as every other teleport in the app. If the leader's position is not yet known, the app says so instead of doing nothing.
+
+The overlay jump (`shouldOfferLeaderJump`):
+
+- It is offered after the follower left by hand and waits to return, and while it walks back from far away. A follower that turned Follow leader off, or runs its own walk, route or roam, is away on purpose and keeps the plain Go back.
+- It takes one tap. The target is where the group is, so a stray tap undoes a departure and starts none.
+- A follower that left has stopped polling, so nobody knows the leader's position. The tap joins again and lands on the first position the leader sends.
+- Only the first search may snap. When it finds nothing the user is told, and a leader found later is walked to. A jump long after the tap would come as a surprise.
 
 A distance and cooldown hint sits next to the button. It is advisory: it shows how far away the leader is and how long to wait.
 
@@ -153,7 +160,7 @@ The Control API switch sits under Sharing and is enabled only once the server's 
 - The two device clocks differ: manual time can put them minutes apart. The leader therefore sends the age of its update, measured on its own clock, and the follower judges staleness by that age. An old leader that sends none falls back to comparing timestamps across the two clocks.
 - The leader stops spoofing (not pause): each update carries an active flag. A follower that sees inactive parks itself without stopping its service, so the notification and polling stay alive. When the leader is active again, the follower bootstraps as on first connect. A leader's stop keeps its server alive, so the group survives.
 - The user leaves the group while spoofing is stopped: the service ends, since nothing keeps it alive any more. Leaving while spoofing keeps spoofing.
-- The follower moves its own stick: follow turns off and the stick steers from the current position. The device stays in the group. Follow turns back on by itself after a short idle period, and the follower walks back to the leader. The same applies to any manual departure from follow mode, such as a favorite teleport or a route. A stop of spoofing or leaving the group cancels the return.
+- The follower moves its own stick: follow turns off and the stick steers from the current position. The device stays in the group. Follow turns back on by itself after a short idle period, and the follower walks back to the leader. It asks the saved leader address first and searches the network only when that fails, so the return also works on hotspots that block discovery. The same applies to any manual departure from follow mode, such as a favorite teleport or a route. A stop of spoofing or leaving the group cancels the return.
 - The group no longer exists: a rejected token, or a long run of failed polls, triggers rediscovery first, because the leader may have restarted on a new address. Only after the retries fail does the follower leave the group automatically.
 - The user leaves, or joins another group, during a rediscovery: the rediscovery stops. It never re-enters the old group or wipes the new one, and no group-lost message shows.
 - Discovery timeout: an error appears, and the user can retry.

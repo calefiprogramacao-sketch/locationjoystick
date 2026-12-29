@@ -421,6 +421,9 @@ class LocationRepository
             _activeRouteId.value = id
         }
 
+        /** True while a saved route owns the movement, playing or paused. A chain of added points has no route to return to. */
+        fun isRouteLoaded(): Boolean = currentMode.value == MockMode.ROUTE_REPLAY && activeRouteId.value != null
+
         fun setIsReplayBackward(backward: Boolean) {
             _isReplayBackward.value = backward
         }

@@ -10,6 +10,7 @@ import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.RoamEndReason
 import com.locationjoystick.core.model.RouteEndReason
+import com.locationjoystick.core.model.pausesReplay
 import com.locationjoystick.core.routing.RouteReplayEngine
 import com.locationjoystick.core.routing.TeleportRouteEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,10 +58,12 @@ class TeleportUseCase
          * Fires the teleport intent, persists the new position, and records the timestamp.
          *
          * When [resetMovement] is true (the default for user-initiated jumps from the map,
-         * a favorite, or pasted coordinates), any walk, roam, or route session is cleared
-         * first so the replay/roam engine cannot overwrite the new position on the next tick.
+         * a favorite, or pasted coordinates), a loaded route is paused, so the user can return to
+         * it. Any walk, roam, or replay without a saved route is cleared. Either way the
+         * replay/roam engine cannot overwrite the new position on the next tick.
          * Follow-roads route starts that have not set ROUTE_REPLAY yet are aborted via
          * ACTION_ROUTE_REPLAY_STOP as well, so a late routing result cannot snap GPS back.
+         * To end a loaded route too, call [stopAutomatedMovement] first.
          * Pass false when the jump is only a prelude to starting a saved route.
          */
         suspend fun execute(
@@ -69,7 +72,7 @@ class TeleportUseCase
         ) {
             try {
                 if (resetMovement) {
-                    stopAutomatedMovement()
+                    if (locationRepository.isRouteLoaded()) pauseRoute() else stopAutomatedMovement()
                 }
                 // Read once: Start can reach RUNNING before the post-send check, and Start records the jump itself.
                 val wasIdle = locationRepository.mockLocationState.value == MockLocationState.IDLE
@@ -108,6 +111,18 @@ class TeleportUseCase
             } catch (e: Exception) {
                 Log.e(TAG, "Teleport failed", e)
             }
+        }
+
+        /** Marked here at once, so no replay tick lands after the jump; the service then pauses the engine. */
+        private fun pauseRoute() {
+            if (locationRepository.currentMovement().pausesReplay) return
+            locationRepository.pauseReplay()
+            val pauseReplay =
+                Intent().apply {
+                    setClassName(context, AppConstants.ServiceConstants.MOCK_LOCATION_SERVICE_CLASS)
+                    action = AppConstants.ServiceConstants.ACTION_ROUTE_REPLAY_PAUSE
+                }
+            serviceStarter.start(pauseReplay)
         }
 
         /**

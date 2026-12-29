@@ -417,6 +417,7 @@ object AppConstants {
         const val EXTRA_FOLLOWER_HOST = "extra_follower_host"
         const val EXTRA_FOLLOWER_PORT = "extra_follower_port"
         const val EXTRA_FOLLOWER_GROUP_ID = "extra_follower_group_id"
+        const val EXTRA_SNAP_TO_LEADER = "extra_snap_to_leader"
         const val ACTION_START_LEADER = "com.locationjoystick.core.location.ACTION_START_LEADER"
         const val ACTION_EXIT_LEADER = "com.locationjoystick.core.location.ACTION_EXIT_LEADER"
         const val EXTRA_LEADER_GROUP_ID = "extra_leader_group_id"
@@ -662,6 +663,9 @@ object AppConstants {
 
         /** A follower that took over manually and then stood still this long resumes Follow leader. */
         const val FOLLOWER_RESUME_IDLE_MS = 30_000L
+
+        /** Above the normal gap behind a leader in a fast vehicle, so the overlay offers the jump only to a follower left behind. */
+        const val LEADER_JUMP_MIN_DISTANCE_M = 50.0
     }
 
     object TapToWalkConstants {

@@ -48,11 +48,16 @@ internal class Harness(
         }
     }
 
-    // Mirrors what TeleportUseCase.execute and the service do around a jump: cancel, TELEPORT mode, new position.
+    // Mirrors what TeleportUseCase.execute and the service do around a jump: pause a loaded route, or cancel and
+    // go to TELEPORT mode, then the new position.
     fun stubEntryPoints(routeEnd: LatLng) {
         coEvery { teleportUseCase.execute(any(), any()) } coAnswers {
-            walkCoordinator.cancel()
-            locationRepository.setMockMode(MockMode.TELEPORT)
+            if (locationRepository.isRouteLoaded()) {
+                locationRepository.pauseReplay()
+            } else {
+                walkCoordinator.cancel()
+                locationRepository.setMockMode(MockMode.TELEPORT)
+            }
             locationRepository.setPositionInternal(firstArg())
         }
         coEvery { startRouteReplayUseCase.execute(any(), any(), any()) } coAnswers {

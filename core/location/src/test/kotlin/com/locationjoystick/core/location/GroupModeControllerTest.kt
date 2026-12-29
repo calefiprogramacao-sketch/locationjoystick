@@ -5,6 +5,7 @@ import com.locationjoystick.core.common.util.NsdCodeManager
 import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.LocationRepository
 import com.locationjoystick.core.model.ActiveMode
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MovementState
@@ -37,6 +38,9 @@ import org.junit.Test
 class GroupModeControllerTest {
     private val gate = CompletableDeferred<Pair<String, Int>?>()
     private val reentered = mutableListOf<String>()
+    private val snaps = mutableListOf<Boolean>()
+    private var probe = GroupProbe.UNREACHABLE
+    private var onProbe: suspend () -> Unit = {}
     private var leaderExits = 0
     private val job = SupervisorJob()
     private val groupRepository = mockk<GroupRepository>(relaxed = true)
@@ -57,7 +61,14 @@ class GroupModeControllerTest {
             groupNsdManager = nsd,
             groupRepository = groupRepository,
             locationRepository = locationRepository,
-            enterFollowerMode = { host, _, _ -> reentered += host },
+            probeLeader = {
+                onProbe()
+                probe
+            },
+            enterFollowerMode = { host, _, _, snap ->
+                reentered += host
+                snaps += snap
+            },
             exitFollowerMode = { controller.stopFollowerRestoration() },
             onLeaderExited = { leaderExits++ },
         ).also { controller = it }
@@ -111,6 +122,66 @@ class GroupModeControllerTest {
 
         verify { leaderServer.stop() }
         assertEquals(1, leaderExits)
+    }
+
+    private val saved = GroupInvite(host = "10.0.0.9", port = 8080, groupId = "AAA111")
+
+    @Test
+    fun `a return uses the saved address when the leader still answers there`() {
+        val controller = newController(GroupState.None)
+        probe = GroupProbe.FOUND
+
+        controller.startFollowerRestoration("AAA111", saved, snapToLeader = true)
+        settle()
+
+        assertEquals(listOf("10.0.0.9"), reentered)
+        assertEquals(listOf(true), snaps)
+        coVerify(exactly = 0) { nsd.discoverByCode(any()) }
+    }
+
+    @Test
+    fun `a return searches the network when the saved address is dead or belongs to another group`() {
+        for (dead in listOf(GroupProbe.UNREACHABLE, GroupProbe.REJECTED)) {
+            reentered.clear()
+            snaps.clear()
+            val controller = newController(GroupState.None)
+            probe = dead
+            coEvery { nsd.discoverByCode("AAA111") } returns ("10.0.0.2" to 9090)
+
+            controller.startFollowerRestoration("AAA111", saved, snapToLeader = true)
+            settle()
+
+            assertEquals(listOf("10.0.0.2"), reentered)
+            assertEquals(listOf(true), snaps)
+            verify(exactly = 0) { groupRepository.emitTeleportUnavailable() }
+        }
+    }
+
+    @Test
+    fun `a jump that misses the leader says so, and a leader found later is walked to`() {
+        val controller = newController(GroupState.None)
+        coEvery { nsd.discoverByCode("AAA111") } returnsMany listOf(null, "10.0.0.2" to 9090)
+
+        controller.startFollowerRestoration("AAA111", saved, snapToLeader = true)
+        settle()
+
+        verify(exactly = 1) { groupRepository.emitTeleportUnavailable() }
+        assertEquals(listOf(false), snaps)
+    }
+
+    @Test
+    fun `an exit while the saved address is asked never re-enters`() {
+        val asked = CompletableDeferred<Unit>()
+        val controller = newController(GroupState.None)
+        probe = GroupProbe.FOUND
+        onProbe = { withContext(NonCancellable) { asked.await() } }
+
+        controller.startFollowerRestoration("AAA111", saved)
+        controller.stopFollowerRestoration()
+        asked.complete(Unit)
+        settle()
+
+        assertEquals(emptyList<String>(), reentered)
     }
 
     @Test

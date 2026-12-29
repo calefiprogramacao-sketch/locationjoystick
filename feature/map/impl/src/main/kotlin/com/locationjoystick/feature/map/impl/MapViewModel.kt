@@ -314,8 +314,7 @@ class MapViewModel
                 }
 
                 is MapAction.StopRouteAndTeleport -> {
-                    mapController.stopRouteOnly()
-                    mapController.teleportTo(action.position)
+                    mapController.stopRouteAndTeleport(action.position)
                     launchAfterLinkIfPinned(action.position)
                     _uiState.update { it.copy(pendingTapPosition = null) }
                     sheet(SheetEvent.ClosePendingTap)

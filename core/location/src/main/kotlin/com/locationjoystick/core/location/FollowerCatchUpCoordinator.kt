@@ -25,6 +25,9 @@ internal class FollowerCatchUpCoordinator {
     /** Set when the leader paused (stopped spoofing); consumed by the next BOOTSTRAP to treat stop-move-start as a teleport. */
     private val pausedByLeader = AtomicBoolean(false)
 
+    /** The user asked to land on the leader, whose position is not known yet. */
+    private val snapRequested = AtomicBoolean(false)
+
     @Volatile private var speedMs: Float = 0f
 
     @Volatile private var bearing: Float = 0f
@@ -63,7 +66,13 @@ internal class FollowerCatchUpCoordinator {
         spoofingStarted.set(false)
         lastTeleportSeq.set(null)
         pausedByLeader.set(false)
+        snapRequested.set(false)
     }
+
+    fun requestSnap() = snapRequested.set(true)
+
+    /** True once after [requestSnap]. */
+    fun consumeSnapRequest(): Boolean = snapRequested.getAndSet(false)
 
     /**
      * True when the leader's teleport counter changed since the last call. The first value only

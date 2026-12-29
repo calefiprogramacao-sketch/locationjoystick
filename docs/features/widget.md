@@ -153,5 +153,6 @@ When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `Floatin
   - Going back is a jump too, so a second use returns to where the user was. Only one spot is kept. A longer trail is the History list in Favorites.
   - Hops between route waypoints and follower snaps do not count as jumps here. They would replace the spot the user chose to leave.
   - It fades until there is a spot to go back to, and it is removed while Hide teleport is on.
+  - For a follower away from its leader the button jumps to the leader instead, in one tap. The old spot is rarely where the group is now. See [group-sync.md](group-sync.md), "Follower catch-up".
 - An Overlay size percentage setting scales the joystick, buttons, icons, progress pill, and spacing proportionally.
 - The optional overflow popup and debug stats each live in sibling `WidgetSidePopup` windows on the root overlay so no sub-panel is ever nested inside another sub-panel.

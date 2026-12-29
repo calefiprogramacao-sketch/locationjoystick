@@ -16,6 +16,7 @@ import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.data.TeleportUseCase
 import com.locationjoystick.core.data.WalkCoordinator
+import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
@@ -135,6 +136,21 @@ class MapController
         /** Deduplicates requests to turn Follow leader off while the setting is being persisted. */
         private var followerExitJob: Job? = null
         private val followerResume = FollowerResumeCoordinator(context, locationRepository, groupRepository, appScope)
+
+        /** See [shouldOfferLeaderJump]. */
+        val offersLeaderJump: Flow<Boolean> by lazy {
+            combine(
+                groupRepository.groupState,
+                locationRepository.currentMode,
+                followerResume.isWaiting,
+                groupRepository.leaderPosition,
+                locationRepository.currentPosition,
+                ::shouldOfferLeaderJump,
+            ).distinctUntilChanged()
+        }
+
+        /** A jump to the leader found no leader position. */
+        val leaderUnavailableEvents: SharedFlow<Unit> get() = groupRepository.teleportUnavailableEvent
 
         init {
             observeLocationState()
@@ -452,8 +468,35 @@ class MapController
         }
 
         fun teleportTo(position: LatLng) {
-            cancelAnyActiveMovement()
+            // The use case pauses a loaded route, so a cancel must not reach it.
+            if (!locationRepository.isRouteLoaded()) cancelAnyActiveMovement()
             appScope.launch { teleportUseCase.execute(position) }
+        }
+
+        /** Ends the route first: [teleportTo] alone would only pause it. */
+        fun stopRouteAndTeleport(position: LatLng) {
+            cancelAnyActiveMovement()
+            appScope.launch {
+                teleportUseCase.stopAutomatedMovement()
+                teleportUseCase.execute(position)
+            }
+        }
+
+        /**
+         * Takes a follower to its leader at once. A follower that left Follow leader joins again and lands on the
+         * leader's first position, because nobody tracks the leader in between.
+         */
+        fun jumpToLeader() {
+            if (locationRepository.currentMode.value == MockMode.FOLLOWER) {
+                context.startService(MockLocationIntentBuilder.teleportToLeader(context))
+                return
+            }
+            appScope.launch {
+                if (groupRepository.groupState.first() !is GroupState.Follower) return@launch
+                followerResume.cancel()
+                groupRepository.setFollowerModeEnabled(true)
+                context.startService(MockLocationIntentBuilder.resumeFollower(context, snapToLeader = true))
+            }
         }
 
         private fun cancelAnyActiveMovement() {

@@ -82,4 +82,58 @@ class FollowerUpdateHandlerTest {
 
         assertEquals(emptyList<LatLng>(), snapped)
     }
+
+    @Test
+    fun `a requested jump lands on the first leader position, then the follower walks`() {
+        val h = handler(MockLocationState.RUNNING)
+        catchUp.requestSnap()
+
+        h.onUpdate(update(active = true))
+        h.onUpdate(update(active = true))
+
+        assertEquals(listOf(LatLng(1.0, 2.0)), snapped)
+        verify(exactly = 0) { groupRepository.emitTeleportUnavailable() }
+    }
+
+    @Test
+    fun `a requested jump works with Follow leader teleports off`() {
+        follow = false
+        catchUp.requestSnap()
+
+        handler(MockLocationState.RUNNING).onUpdate(update(active = true))
+
+        assertEquals(listOf(LatLng(1.0, 2.0)), snapped)
+    }
+
+    @Test
+    fun `a requested jump does not snap when teleports are hidden`() {
+        hide = true
+        catchUp.requestSnap()
+
+        handler(MockLocationState.RUNNING).onUpdate(update(active = true))
+
+        assertEquals(emptyList<LatLng>(), snapped)
+    }
+
+    @Test
+    fun `a requested jump to an inactive leader says so and does not jump later`() {
+        val h = handler(MockLocationState.RUNNING)
+        catchUp.requestSnap()
+
+        h.onUpdate(update(active = false))
+        h.onUpdate(update(active = true))
+
+        verify(exactly = 1) { groupRepository.emitTeleportUnavailable() }
+        assertEquals(emptyList<LatLng>(), snapped)
+    }
+
+    @Test
+    fun `leaving follow mode drops a requested jump`() {
+        catchUp.requestSnap()
+        catchUp.clear()
+
+        handler(MockLocationState.RUNNING).onUpdate(update(active = true))
+
+        assertEquals(emptyList<LatLng>(), snapped)
+    }
 }

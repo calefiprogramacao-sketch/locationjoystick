@@ -40,4 +40,17 @@ class MockLocationIntentBuilderTest {
             MockLocationIntentBuilder.exitLeader(context).toServiceCommand(LatLng(0.0, 0.0)),
         )
     }
+
+    @Test
+    fun followerReturnIntents_roundTripToCommands() {
+        val here = LatLng(0.0, 0.0)
+
+        for (snap in listOf(false, true)) {
+            assertEquals(
+                ServiceCommand.ResumeFollower(snapToLeader = snap),
+                MockLocationIntentBuilder.resumeFollower(context, snap).toServiceCommand(here),
+            )
+        }
+        assertEquals(ServiceCommand.FollowerTeleport, MockLocationIntentBuilder.teleportToLeader(context).toServiceCommand(here))
+    }
 }

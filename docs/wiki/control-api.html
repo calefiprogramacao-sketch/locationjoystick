@@ -158,7 +158,8 @@
       <h3 class="endpoint-head" id="ep-post-teleport"><span class="method method-post">POST</span><code class="endpoint-path">/teleport</code></h3>
       <p>Teleport to the given coordinates. Followers follow or walk there, depending on their <strong>Follow leader teleports</strong> setting.
         The cooldown is advisory: inside the suggested cooldown the teleport still runs, and the response adds a <code>warning</code> field (see <a href="#example-teleport-via-curl">the example</a>).
-        The <strong>Hide Teleport</strong> setting does not block this call.</p>
+        The <strong>Hide Teleport</strong> setting does not block this call.
+        A playing route is paused, not ended. Send <a href="#ep-post-route-resume"><code>/route/resume</code></a> to continue it. A roam or a walk ends.</p>
       <dl class="params">
         <div class="param"><dt><code>lat</code></dt><dd><span class="param-type">double</span> <span class="param-flag">required</span> Latitude, -90 to 90.</dd></div>
         <div class="param"><dt><code>lon</code></dt><dd><span class="param-type">double</span> <span class="param-flag">required</span> Longitude, -180 to 180.</dd></div>

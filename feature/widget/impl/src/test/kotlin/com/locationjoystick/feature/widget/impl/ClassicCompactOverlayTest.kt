@@ -123,6 +123,7 @@ class ClassicCompactOverlayTest {
         onExpand: () -> Unit = {},
         onResumeSpoofing: () -> Unit = {},
         onGoBack: (() -> Unit)? = {},
+        onJumpToLeader: (() -> Unit)? = null,
     ) {
         composeRule.setContent {
             hostView = LocalView.current
@@ -162,6 +163,7 @@ class ClassicCompactOverlayTest {
                     onExpand = onExpand,
                     onResumeSpoofing = onResumeSpoofing,
                     onGoBack = onGoBack,
+                    onJumpToLeader = onJumpToLeader,
                     onDragStart = { _, _ -> },
                     onDragMove = { _, _ -> },
                     scalePct = scalePct,
@@ -463,6 +465,41 @@ class ClassicCompactOverlayTest {
         setOverlay(hideTeleportFeatures = true)
 
         composeRule.onNodeWithContentDescription("Go back to the previous location").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a follower away from its leader jumps to the leader on the first tap`() {
+        var wentBack = 0
+        var jumped = 0
+        setOverlay(onGoBack = { wentBack++ }, onJumpToLeader = { jumped++ })
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Teleport to the leader").assertIsDisplayed().performClick()
+        assertEquals(1, jumped)
+        assertEquals(0, wentBack)
+    }
+
+    @Test
+    fun `the jump to the leader is in minimized mode and needs no earlier jump`() {
+        var jumped = 0
+        setOverlay(mode = ClassicCompactMode.MINIMIZED, onGoBack = null, onJumpToLeader = { jumped++ })
+
+        composeRule.onNodeWithContentDescription("Teleport to the leader").assertIsDisplayed().performClick()
+        assertEquals(1, jumped)
+    }
+
+    @Test
+    fun `the jump to the leader is disabled while spoofing is off`() {
+        setOverlay(spoofingActive = false, onJumpToLeader = {})
+
+        composeRule.onNodeWithContentDescription("Teleport to the leader").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the jump to the leader is removed while teleport features are hidden`() {
+        setOverlay(hideTeleportFeatures = true, onJumpToLeader = {})
+
+        composeRule.onNodeWithContentDescription("Teleport to the leader").assertDoesNotExist()
     }
 
     @Test

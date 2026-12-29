@@ -30,6 +30,7 @@ import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.data.SpoofingEvent
 import com.locationjoystick.core.data.WalkCoordinator
 import com.locationjoystick.core.data.WalkToEngine
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.GroupRole
 import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.JoystickStyle
@@ -357,6 +358,7 @@ class MockLocationService : Service() {
                 groupNsdManager = groupNsdManager,
                 groupRepository = groupRepository,
                 locationRepository = locationRepository,
+                probeLeader = followerSyncClient::probeGroup,
                 enterFollowerMode = ::enterFollowerMode,
                 exitFollowerMode = ::exitFollowerMode,
                 onLeaderExited = {
@@ -600,12 +602,16 @@ class MockLocationService : Service() {
                 exitFollowerMode()
             }
 
-            ServiceCommand.ResumeFollower -> {
-                // Same NSD re-resolve as boot restoration: the leader's port may have changed.
+            is ServiceCommand.ResumeFollower -> {
                 serviceScope.launch {
                     val gs = groupRepository.groupState.first()
-                    val id = gs.groupId
-                    if (gs.role == GroupRole.FOLLOWER && gs.followerModeEnabled && id != null) groupMode.startFollowerRestoration(id)
+                    if (gs is GroupState.Follower && gs.followerModeEnabled) {
+                        groupMode.startFollowerRestoration(
+                            groupId = gs.groupId,
+                            lastKnown = GroupInvite(gs.host, gs.port, gs.groupId),
+                            snapToLeader = command.snapToLeader,
+                        )
+                    }
                 }
             }
 
@@ -997,6 +1003,7 @@ class MockLocationService : Service() {
         host: String,
         port: Int,
         groupId: String,
+        snapToLeader: Boolean = false,
     ) {
         groupMode.stopFollowerRestoration()
         groupMode.stopLeading()
@@ -1009,7 +1016,7 @@ class MockLocationService : Service() {
                     launch { roamingRepository.stopRoaming(RoamEndReason.REPLACED) }
                 }
             },
-            start = { startFollowing(host, port, groupId) },
+            start = { startFollowing(host, port, groupId, snapToLeader) },
         )
     }
 
@@ -1017,9 +1024,11 @@ class MockLocationService : Service() {
         host: String,
         port: Int,
         groupId: String,
+        snapToLeader: Boolean,
     ) {
         locationRepository.setMockMode(MockMode.FOLLOWER)
         followerCatchUp.clear()
+        if (snapToLeader) followerCatchUp.requestSnap()
         followerSyncClient.startPolling(
             host,
             port,

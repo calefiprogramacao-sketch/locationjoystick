@@ -1,8 +1,11 @@
 package com.locationjoystick.core.location
 
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.haversineDistance
 import com.locationjoystick.core.model.ActiveMode
+import com.locationjoystick.core.model.GroupState
 import com.locationjoystick.core.model.JoystickStyle
+import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
@@ -152,6 +155,27 @@ internal fun shouldSnapToLeader(
     followTeleports: Boolean,
     hideTeleportFeatures: Boolean,
 ): Boolean = leaderTeleported && followTeleports && !hideTeleportFeatures
+
+/**
+ * Whether the overlay offers the jump to the leader: the follower steered away, or it follows from so far behind
+ * that the walk back takes long. A follower that turned Follow leader off, or runs its own walk, route or roam, is
+ * away on purpose.
+ */
+internal fun shouldOfferLeaderJump(
+    group: GroupState,
+    mode: MockMode,
+    waitsToReturn: Boolean,
+    leader: LatLng?,
+    self: LatLng?,
+): Boolean {
+    if (group !is GroupState.Follower) return false
+    return when (mode) {
+        MockMode.FOLLOWER ->
+            leader != null && self != null && haversineDistance(self, leader) > AppConstants.SyncConstants.LEADER_JUMP_MIN_DISTANCE_M
+        MockMode.JOYSTICK, MockMode.TELEPORT -> waitsToReturn || group.followerModeEnabled
+        MockMode.WALK_TO, MockMode.ROUTE_REPLAY, MockMode.ROAMING -> false
+    }
+}
 
 /** Decision for the "Hide floating widget" live-toggle collector in [MockLocationService.observeLocationState]. */
 internal enum class WidgetOverlayAction {

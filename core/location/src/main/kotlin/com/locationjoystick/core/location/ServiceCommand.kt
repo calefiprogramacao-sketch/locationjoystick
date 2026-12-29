@@ -21,7 +21,9 @@ internal sealed interface ServiceCommand {
 
     data object ExitFollower : ServiceCommand
 
-    data object ResumeFollower : ServiceCommand
+    data class ResumeFollower(
+        val snapToLeader: Boolean = false,
+    ) : ServiceCommand
 
     data class StartLeader(
         val groupId: String,
@@ -108,7 +110,7 @@ internal fun Intent?.toServiceCommand(currentPosition: LatLng): ServiceCommand? 
         }
 
         ServiceConstants.ACTION_RESUME_FOLLOWER -> {
-            ServiceCommand.ResumeFollower
+            ServiceCommand.ResumeFollower(snapToLeader = intent.getBooleanExtra(ServiceConstants.EXTRA_SNAP_TO_LEADER, false))
         }
 
         ServiceConstants.ACTION_START_LEADER -> {

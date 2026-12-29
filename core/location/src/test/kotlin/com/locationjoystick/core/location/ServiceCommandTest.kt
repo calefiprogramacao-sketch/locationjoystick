@@ -68,7 +68,7 @@ class ServiceCommandTest {
     fun noArgActions_mapToObjects() {
         assertEquals(ServiceCommand.Stop, action(MockLocationService.ACTION_STOP).toServiceCommand(here))
         assertEquals(ServiceCommand.ExitFollower, action(MockLocationService.ACTION_EXIT_FOLLOWER).toServiceCommand(here))
-        assertEquals(ServiceCommand.ResumeFollower, action(ServiceConstants.ACTION_RESUME_FOLLOWER).toServiceCommand(here))
+        assertEquals(ServiceCommand.ResumeFollower(), action(ServiceConstants.ACTION_RESUME_FOLLOWER).toServiceCommand(here))
         assertEquals(ServiceCommand.ExitLeader, action(ServiceConstants.ACTION_EXIT_LEADER).toServiceCommand(here))
         assertEquals(ServiceCommand.ReplayJumpNext, action(MockLocationService.ACTION_ROUTE_REPLAY_JUMP_NEXT).toServiceCommand(here))
         assertEquals(ServiceCommand.FollowerTeleport, action(MockLocationService.ACTION_FOLLOWER_TELEPORT).toServiceCommand(here))

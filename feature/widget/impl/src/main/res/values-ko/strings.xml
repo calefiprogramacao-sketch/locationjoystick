@@ -74,6 +74,8 @@
     <string name="classic_compact_expand_cd">"오버레이 복원"</string>
     <string name="classic_compact_go_back_cd">"이전 위치로 돌아가기"</string>
     <string name="classic_compact_go_back_again_cd">"한 번 더 눌러 돌아가기"</string>
+    <string name="classic_compact_jump_to_leader_cd">"리더에게 순간이동"</string>
+    <string name="classic_compact_leader_unavailable">"아직 리더의 위치를 알 수 없습니다. 잠시 후 다시 시도하세요."</string>
     <string name="classic_compact_speed_kmh_cd">"속도 %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"속도 %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

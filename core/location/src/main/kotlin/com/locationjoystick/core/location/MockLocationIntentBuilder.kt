@@ -119,9 +119,19 @@ object MockLocationIntentBuilder {
             action = ServiceConstants.ACTION_EXIT_LEADER
         }
 
-    fun resumeFollower(context: Context): Intent =
+    /** @param snapToLeader land on the leader's first position instead of walking there. */
+    fun resumeFollower(
+        context: Context,
+        snapToLeader: Boolean = false,
+    ): Intent =
         Intent(context, MockLocationService::class.java).apply {
             action = ServiceConstants.ACTION_RESUME_FOLLOWER
+            putExtra(ServiceConstants.EXTRA_SNAP_TO_LEADER, snapToLeader)
+        }
+
+    fun teleportToLeader(context: Context): Intent =
+        Intent(context, MockLocationService::class.java).apply {
+            action = MockLocationService.ACTION_FOLLOWER_TELEPORT
         }
 
     fun appendWaypoint(

@@ -74,6 +74,8 @@
     <string name="classic_compact_expand_cd">"Restore overlay"</string>
     <string name="classic_compact_go_back_cd">"Go back to the previous location"</string>
     <string name="classic_compact_go_back_again_cd">"Tap again to go back"</string>
+    <string name="classic_compact_jump_to_leader_cd">"Teleport to the leader"</string>
+    <string name="classic_compact_leader_unavailable">"Leader position not known yet. Try again in a moment."</string>
     <string name="classic_compact_speed_kmh_cd">"Speed %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"Speed %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

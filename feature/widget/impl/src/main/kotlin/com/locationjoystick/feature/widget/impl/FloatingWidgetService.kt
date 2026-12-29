@@ -298,6 +298,11 @@ class FloatingWidgetService :
             }
         }
         lifecycleScope.launch {
+            mapController.leaderUnavailableEvents.collect {
+                Toast.makeText(this@FloatingWidgetService, R.string.classic_compact_leader_unavailable, Toast.LENGTH_SHORT).show()
+            }
+        }
+        lifecycleScope.launch {
             mapController.completionMessages.collect {
                 pendingCompletionFlow.value = true
             }
@@ -417,6 +422,7 @@ class FloatingWidgetService :
             val isTapToWalkActive by tapToWalk.isActive.collectAsStateWithLifecycle()
             val hideTeleportFeatures by settingsRepository.getHideTeleportFeatures().collectAsStateWithLifecycle(initialValue = false)
             val jumpOrigin by settingsRepository.getJumpOrigin().collectAsStateWithLifecycle(initialValue = null)
+            val offersLeaderJump by mapController.offersLeaderJump.collectAsStateWithLifecycle(initialValue = false)
             val showRouteJumpButtons by settingsRepository.getShowRouteJumpButtons().collectAsStateWithLifecycle(
                 initialValue = AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT,
             )
@@ -600,6 +606,7 @@ class FloatingWidgetService :
                             onExpand = { transitionClassicMode { it.expand() } },
                             onResumeSpoofing = { mapController.startSpoofing() },
                             onGoBack = jumpOrigin?.let { origin -> { mapController.teleportTo(origin) } },
+                            onJumpToLeader = if (offersLeaderJump) ({ mapController.jumpToLeader() }) else null,
                             onDragStart = { rawX, rawY ->
                                 val params = currentParams
                                 classicDragInitialX = params?.x ?: dragOffsetX.toInt()
@@ -940,10 +947,7 @@ class FloatingWidgetService :
 
             override fun walkViaRoads(pos: LatLng) = mapController.walkViaRoads(pos)
 
-            override fun stopRouteAndTeleport(pos: LatLng) {
-                mapController.stopRouteOnly()
-                mapController.teleportTo(pos)
-            }
+            override fun stopRouteAndTeleport(pos: LatLng) = mapController.stopRouteAndTeleport(pos)
 
             override fun stopRouteAndWalkTo(pos: LatLng) {
                 mapController.stopRouteOnly()

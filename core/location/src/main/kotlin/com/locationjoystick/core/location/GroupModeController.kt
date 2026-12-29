@@ -6,6 +6,7 @@ import com.locationjoystick.core.common.util.NetworkUtils
 import com.locationjoystick.core.common.util.NsdCodeManager
 import com.locationjoystick.core.data.GroupRepository
 import com.locationjoystick.core.data.LocationRepository
+import com.locationjoystick.core.model.GroupInvite
 import com.locationjoystick.core.model.GroupRole
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.SyncPositionUpdate
@@ -17,6 +18,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
@@ -71,7 +73,8 @@ internal class GroupModeController(
     private val groupNsdManager: NsdCodeManager,
     private val groupRepository: GroupRepository,
     private val locationRepository: LocationRepository,
-    private val enterFollowerMode: (host: String, port: Int, groupId: String) -> Unit,
+    private val probeLeader: suspend (GroupInvite) -> GroupProbe,
+    private val enterFollowerMode: (host: String, port: Int, groupId: String, snapToLeader: Boolean) -> Unit,
     private val exitFollowerMode: () -> Unit,
     private val onLeaderExited: () -> Unit,
 ) {
@@ -215,7 +218,7 @@ internal class GroupModeController(
                 if (resolved != null) {
                     val (newHost, newPort) = resolved
                     Log.i(TAG, "Re-discovered group $groupId at $newHost:$newPort — reconnecting")
-                    enterFollowerMode(newHost, newPort, groupId)
+                    enterFollowerMode(newHost, newPort, groupId, false)
                 } else {
                     Log.w(TAG, "NSD re-discovery exhausted for group $groupId — leaving group")
                     // exitFollowerMode cancels this job, which would abort the suspending leaveGroup.
@@ -234,10 +237,25 @@ internal class GroupModeController(
      * On device boot (START_STICKY), the leader may not have advertised yet, so this job
      * retries NSD discovery over a ~60-second window rather than giving up immediately.
      * Automatically stops on success, exhaustion, or [stopFollowerRestoration].
+     *
+     * @param lastKnown the saved address, asked first: it answers at once, and it works on networks that block
+     *   discovery. After a reboot the leader's port has changed, so that path leaves it out.
+     * @param snapToLeader land on the leader instead of walking there. Only the first search may do so; a leader
+     *   found later is walked to, because the user was told that it is not reachable.
      */
-    fun startFollowerRestoration(groupId: String) {
+    fun startFollowerRestoration(
+        groupId: String,
+        lastKnown: GroupInvite? = null,
+        snapToLeader: Boolean = false,
+    ) {
         val job =
             scope.launch(start = CoroutineStart.LAZY) {
+                if (lastKnown != null && probeLeader(lastKnown) == GroupProbe.FOUND) {
+                    ensureActive()
+                    Log.i(TAG, "Follower restoration used the saved address for group $groupId")
+                    enterFollowerMode(lastKnown.host, lastKnown.port, groupId, snapToLeader)
+                    return@launch
+                }
                 val maxAttempts = AppConstants.FollowerRestorationConstants.MAX_RETRY_ATTEMPTS
                 var delayMs = AppConstants.FollowerRestorationConstants.INITIAL_RETRY_DELAY_MS
                 val maxDelayMs = AppConstants.FollowerRestorationConstants.MAX_RETRY_DELAY_MS
@@ -250,12 +268,13 @@ internal class GroupModeController(
                         if (resolved != null) {
                             val (host, port) = resolved
                             Log.i(TAG, "Follower restoration succeeded on attempt $attempt for group $groupId at $host:$port")
-                            enterFollowerMode(host, port, groupId)
+                            enterFollowerMode(host, port, groupId, snapToLeader && attempt == 0)
                             return@launch
                         }
                     } catch (e: Exception) {
                         Log.w(TAG, "Follower restoration attempt $attempt failed for group $groupId", e)
                     }
+                    if (snapToLeader && attempt == 0) groupRepository.emitTeleportUnavailable()
 
                     if (attempt < maxAttempts - 1) {
                         val jitterMs = Random.nextLong(-jitterRangeMs, jitterRangeMs)

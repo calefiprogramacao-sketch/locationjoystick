@@ -73,6 +73,12 @@ private class Gate(
     var pending: CompletableDeferred<Unit>? = null,
 )
 
+/** A jump pauses a loaded route and ends everything else. */
+private fun afterJump(
+    prev: Expect,
+    p: LatLng,
+) = if (prev.mode == MockMode.ROUTE_REPLAY && prev.walk !is Walk.Ephemeral) prev.copy(position = p, paused = true) else Expect(position = p)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 private enum class Kind(
     val async: Boolean,
@@ -108,7 +114,7 @@ private enum class Kind(
         override fun next(
             prev: Expect,
             p: LatLng,
-        ) = Expect(position = p)
+        ) = afterJump(prev, p)
     },
     ExternalTeleport(true) {
         override fun run(
@@ -119,7 +125,7 @@ private enum class Kind(
         override fun next(
             prev: Expect,
             p: LatLng,
-        ) = Expect(position = p)
+        ) = afterJump(prev, p)
     },
     AddNextPoint(true) {
         override fun run(
@@ -346,7 +352,7 @@ class PositionChangeMatrixTest(
         }
         e.mode?.let { assertEquals("$cell: mode", it, repo.currentMode.value) }
         e.position?.let { assertEquals("$cell: position", it, repo.currentPosition.value) }
-        if (e.paused) assertTrue("$cell: paused", repo.currentMovement().isPaused(MockMode.WALK_TO))
+        if (e.paused) assertTrue("$cell: paused", repo.currentMovement().isPaused(checkNotNull(e.mode)))
     }
 
     companion object {

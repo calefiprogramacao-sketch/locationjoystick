@@ -27,6 +27,9 @@ internal class FollowerUpdateHandler(
     fun onUpdate(update: FollowerPositionUpdate) {
         val (lat, lon, speedMs, bearing, active) = update
         val leaderTeleported = followerCatchUp.observeTeleportSeq(update.teleportSeq)
+        // Read on every update: a request kept past an inactive leader would jump later, by surprise.
+        val snapRequested = followerCatchUp.consumeSnapRequest()
+        if (snapRequested && !active) groupRepository.emitTeleportUnavailable()
         // An inactive leader's position is stale: keep no target so Teleport to leader
         // reports "position not yet known" instead of silently moving nowhere.
         if (active) {
@@ -58,7 +61,8 @@ internal class FollowerUpdateHandler(
             }
 
             FollowerActiveAction.NO_OP -> {
-                if (shouldSnapToLeader(leaderTeleported, followLeaderTeleports(), hideTeleportFeatures())) {
+                val asked = snapRequested && active && !hideTeleportFeatures()
+                if (asked || shouldSnapToLeader(leaderTeleported, followLeaderTeleports(), hideTeleportFeatures())) {
                     snapToLeader(LatLng(lat, lon))
                 }
             }

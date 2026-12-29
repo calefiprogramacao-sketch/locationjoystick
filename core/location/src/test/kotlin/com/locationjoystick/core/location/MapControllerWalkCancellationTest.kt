@@ -13,6 +13,7 @@ import com.locationjoystick.core.routing.OsrmClient
 import io.mockk.clearMocks
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -155,6 +156,60 @@ class MapControllerWalkCancellationTest {
 
                     verify(exactly = 1) { MockLocationIntentBuilder.cancelRouteReplay(any()) }
                 }
+            }
+        }
+
+    @Test
+    fun `a teleport leaves a saved route to the use case, playing or paused`() =
+        runTest(UnconfinedTestDispatcher()) {
+            for (paused in listOf(false, true)) {
+                clearMocks(MockLocationIntentBuilder, answers = false)
+                val harness = buildHarness(backgroundScope, mockk(relaxed = true))
+                harness.locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+                harness.locationRepository.setActiveRouteId("saved-route")
+                if (paused) harness.locationRepository.pauseReplay()
+                val target = LatLng(48.9000, 2.3522)
+
+                harness.mapController.teleportTo(target)
+
+                verify(exactly = 0) { MockLocationIntentBuilder.cancelRouteReplay(any()) }
+                coVerify(exactly = 1) { harness.teleportUseCase.execute(target) }
+            }
+        }
+
+    @Test
+    fun `a teleport cancels a replay without a saved route and a route that is still planning`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val replays =
+                listOf<(LocationRepository) -> Unit>(
+                    { it.setMockMode(MockMode.ROUTE_REPLAY) },
+                    { it.beginRoadRouteFetch() },
+                )
+            for (startReplay in replays) {
+                clearMocks(MockLocationIntentBuilder, answers = false)
+                val harness = buildHarness(backgroundScope, mockk(relaxed = true))
+                startReplay(harness.locationRepository)
+
+                harness.mapController.teleportTo(LatLng(48.9000, 2.3522))
+
+                verify(exactly = 1) { MockLocationIntentBuilder.cancelRouteReplay(any()) }
+            }
+        }
+
+    @Test
+    fun `stop route and teleport ends a loaded route before it jumps`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val harness = buildHarness(backgroundScope, mockk(relaxed = true))
+            harness.locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+            harness.locationRepository.setActiveRouteId("saved-route")
+            val target = LatLng(48.9000, 2.3522)
+
+            harness.mapController.stopRouteAndTeleport(target)
+
+            verify(exactly = 1) { MockLocationIntentBuilder.cancelRouteReplay(any()) }
+            coVerifyOrder {
+                harness.teleportUseCase.stopAutomatedMovement()
+                harness.teleportUseCase.execute(target)
             }
         }
 
@@ -315,7 +370,7 @@ class MapControllerWalkCancellationTest {
     fun `follower takeover resumes Follow leader after idle window, not while still moving`() =
         runTest(UnconfinedTestDispatcher()) {
             every { MockLocationIntentBuilder.exitFollower(any()) } returns mockk(relaxed = true)
-            every { MockLocationIntentBuilder.resumeFollower(any()) } returns mockk(relaxed = true)
+            every { MockLocationIntentBuilder.resumeFollower(any(), any()) } returns mockk(relaxed = true)
             val harness = buildHarness(backgroundScope, mockk(relaxed = true))
             every { harness.groupRepository.groupState } returns
                 flowOf(GroupState.Follower(groupId = "AB3X9K", host = "10.0.0.9", port = 8080))
@@ -336,13 +391,13 @@ class MapControllerWalkCancellationTest {
             advanceTimeBy(2_000)
             runCurrent()
             coVerify(exactly = 1) { harness.groupRepository.setFollowerModeEnabled(true) }
-            verify(exactly = 1) { MockLocationIntentBuilder.resumeFollower(any()) }
+            verify(exactly = 1) { MockLocationIntentBuilder.resumeFollower(any(), any()) }
         }
 
     @Test
     fun `follower that teleports or plays a route resumes Follow leader once idle again`() =
         runTest(UnconfinedTestDispatcher()) {
-            every { MockLocationIntentBuilder.resumeFollower(any()) } returns mockk(relaxed = true)
+            every { MockLocationIntentBuilder.resumeFollower(any(), any()) } returns mockk(relaxed = true)
             val harness = buildHarness(backgroundScope, mockk(relaxed = true))
             every { harness.groupRepository.groupState } returns
                 flowOf(GroupState.Follower(groupId = "AB3X9K", host = "10.0.0.9", port = 8080, followerModeEnabled = true))
@@ -362,7 +417,7 @@ class MapControllerWalkCancellationTest {
             advanceTimeBy(AppConstants.SyncConstants.FOLLOWER_RESUME_IDLE_MS * 2 + 1_000)
             runCurrent()
             coVerify(exactly = 1) { harness.groupRepository.setFollowerModeEnabled(true) }
-            verify(exactly = 1) { MockLocationIntentBuilder.resumeFollower(any()) }
+            verify(exactly = 1) { MockLocationIntentBuilder.resumeFollower(any(), any()) }
         }
 
     @Test
