@@ -33,7 +33,7 @@
     <string name="settings_hub_roaming">"랜덤 이동"</string>
     <string name="settings_hub_roaming_desc">"랜덤 이동의 기본 범위, 거리, 속도, 이동 방식."</string>
     <string name="settings_hub_capture">"링크 수집"</string>
-    <string name="settings_hub_capture_desc">"지도 링크 설정. 설정을 마치면 켜기/끄기, 브라우저 선택, 링크 처리 후 열 앱을 정할 수 있습니다."</string>
+    <string name="settings_hub_capture_desc">"지도 링크 설정. 설정을 마치면 켜기/끄기, 브라우저 선택, 링크 처리 후 열 앱을 정할 수 있습니다. 다른 앱에서 순간이동도 여기에 있습니다."</string>
     <string name="settings_favorites_routes_title">"즐겨찾기 및 경로"</string>
     <string name="settings_favorites_routes_favorites">"즐겨찾기"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"즐겨찾기 목록 옵션입니다."</string>

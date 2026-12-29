@@ -2,7 +2,9 @@ package com.locationjoystick.feature.settings.impl
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,7 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.designsystem.LjIcons
+import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjScaffold
+import com.locationjoystick.core.designsystem.component.LjSelectionMode
+import com.locationjoystick.core.designsystem.component.LjSelectionRow
 import com.locationjoystick.feature.settings.impl.R
 
 @Composable
@@ -53,9 +58,28 @@ internal fun SettingsCaptureSubScreen(
                                 .padding(settingsScrollPadding()),
                     ) {
                         CaptureSection(screenState.state, onAction, launchableApps)
+                        SettingsSectionDivider()
+                        ExternalAppsSection(screenState.state, onAction)
                     }
                 }
             }
         }
     }
+}
+
+/** Shown with or without the browser setup: an outside teleport command needs no map link and no browser role. */
+@Composable
+private fun ExternalAppsSection(
+    uiState: SettingsUiState,
+    onAction: (SettingsAction) -> Unit,
+) {
+    SettingsSectionHeader(stringResource(R.string.settings_menus_external_apps))
+    Spacer(Modifier.height(LjSpacing.xs))
+    LjSelectionRow(
+        mode = LjSelectionMode.Toggle,
+        checked = uiState.externalTeleportEnabled,
+        onCheckedChange = { onAction(SettingsAction.SetExternalTeleportEnabled(it)) },
+        title = stringResource(R.string.settings_menus_external_teleport),
+        description = stringResource(R.string.settings_menus_external_teleport_desc),
+    )
 }

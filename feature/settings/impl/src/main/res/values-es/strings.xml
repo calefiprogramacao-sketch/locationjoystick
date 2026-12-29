@@ -33,7 +33,7 @@
     <string name="settings_hub_roaming">"Vagar"</string>
     <string name="settings_hub_roaming_desc">"Zona, distancia, velocidad y estilo de ruta predeterminados para los paseos aleatorios."</string>
     <string name="settings_hub_capture">"Captura"</string>
-    <string name="settings_hub_capture_desc">"Configuración de enlaces de mapa. Una vez hecha: el interruptor de activación, el navegador y la app que se abre tras un enlace."</string>
+    <string name="settings_hub_capture_desc">"Configuración de enlaces de mapa. Una vez hecha: el interruptor de activación, el navegador y la app que se abre tras un enlace. También el teletransporte desde otras apps."</string>
     <string name="settings_favorites_routes_title">"Favoritos y rutas"</string>
     <string name="settings_favorites_routes_favorites">"Favoritos"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"Opciones de la lista de favoritos."</string>

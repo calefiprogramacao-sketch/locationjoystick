@@ -120,7 +120,12 @@ class SettingsSmokeTest : BaseSmokeTest() {
 
     @Test
     fun settings_shows_teleport_from_other_apps_off_by_default() {
-        composeRule.onNodeWithText("General").performClick()
+        composeRule
+            .onAllNodesWithText("Capture")
+            .filter(!hasAnyAncestor(hasTestTag("nav_drawer")))
+            .onFirst()
+            .performScrollTo()
+            .performClick()
         composeRule.waitForIdle()
         composeRule
             .onNodeWithText("Teleport from other apps")

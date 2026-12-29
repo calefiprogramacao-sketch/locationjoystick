@@ -33,7 +33,7 @@
     <string name="settings_hub_roaming">"ローミング"</string>
     <string name="settings_hub_roaming_desc">"ランダムウォークの既定のエリア、距離、速度、ルート方式。"</string>
     <string name="settings_hub_capture">"リンク収集"</string>
-    <string name="settings_hub_capture_desc">"マップリンクの設定。完了後は、オン/オフのスイッチ、ブラウザの選択、リンクの後に開くアプリを設定できます。"</string>
+    <string name="settings_hub_capture_desc">"マップリンクの設定。完了後は、オン/オフのスイッチ、ブラウザの選択、リンクの後に開くアプリを設定できます。他のアプリからのテレポートもここにあります。"</string>
     <string name="settings_favorites_routes_title">"お気に入りとルート"</string>
     <string name="settings_favorites_routes_favorites">"お気に入り"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"お気に入りリストのオプションです。"</string>

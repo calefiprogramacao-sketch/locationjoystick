@@ -33,7 +33,7 @@
     <string name="settings_hub_roaming">"Passeio aleatório"</string>
     <string name="settings_hub_roaming_desc">"Área padrão, distância, velocidade e estilo de trajeto para caminhadas aleatórias."</string>
     <string name="settings_hub_capture">"Capturar"</string>
-    <string name="settings_hub_capture_desc">"Configuração de links de mapa. Depois de pronta, controle o liga/desliga, navegador e app a abrir após um link."</string>
+    <string name="settings_hub_capture_desc">"Configuração de links de mapa. Depois de pronta, controle o liga/desliga, navegador e app a abrir após um link. Também o teletransporte por outros apps."</string>
     <string name="settings_favorites_routes_title">"Favoritos e Rotas"</string>
     <string name="settings_favorites_routes_favorites">"Favoritos"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"Opções da lista de favoritos."</string>

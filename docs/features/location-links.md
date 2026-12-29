@@ -72,7 +72,7 @@ Until setup is complete, the Capture screen shows only the setup step. Captured 
 
 Capture settings are per device and are not exported. They reset when this app stops being the default browser. A separate restore action gives back the user's usual browser, while keeping the captured points.
 
-Settings and the Capture screen read and write the same stored choices, so a change in one shows in the other. Setup steps and the restore action live only in settings.
+Settings and the Capture screen read and write the same stored choices, so a change in one shows in the other. Setup steps and the restore action live only in settings. That settings page also holds the switch for [external-teleport.md](external-teleport.md), which works without any of this setup.
 
 ### Intercept behaviour
 

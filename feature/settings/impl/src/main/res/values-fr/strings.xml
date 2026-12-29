@@ -33,7 +33,7 @@
     <string name="settings_hub_roaming">"Balade"</string>
     <string name="settings_hub_roaming_desc">"Zone par défaut, distance, vitesse et style d\'itinéraire pour les marches aléatoires."</string>
     <string name="settings_hub_capture">"Capture"</string>
-    <string name="settings_hub_capture_desc">"Configuration des liens de carte. Une fois faite : l\'interrupteur, le choix du navigateur et l\'application à ouvrir après un lien."</string>
+    <string name="settings_hub_capture_desc">"Configuration des liens de carte. Une fois faite : l\'interrupteur, le choix du navigateur et l\'application à ouvrir après un lien. Aussi la téléportation depuis d\'autres applications."</string>
     <string name="settings_favorites_routes_title">"Favoris &amp; itinéraires"</string>
     <string name="settings_favorites_routes_favorites">"Favoris"</string>
     <string name="settings_favorites_routes_options_for_the_favorites_list">"Options de la liste des favoris."</string>
