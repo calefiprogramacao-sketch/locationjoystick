@@ -54,19 +54,9 @@ class CloneRewriterTest {
         (manifest.applicationElement.getElement("service") as ResXmlElement).listElements("intent-filter").count()
 
     @Test
-    fun `drops the teleport shim intent filters`() {
+    fun `keeps the teleport shim intent filter so the clone can answer the command`() {
         val manifest = manifestWithShim()
-        dropTeleportShimFilters(manifest)
-        assertEquals(0, shimFilterCount(manifest))
-    }
-
-    @Test
-    fun `keeps the filters of other services`() {
-        val manifest = manifestWithShim()
-        (manifest.applicationElement.getElement("service") as ResXmlElement)
-            .searchAttributeByName("name")
-            .setValueAsString("com.example.OtherService")
-        dropTeleportShimFilters(manifest)
+        dropOriginalLinkFilters(manifest)
         assertEquals(1, shimFilterCount(manifest))
     }
 

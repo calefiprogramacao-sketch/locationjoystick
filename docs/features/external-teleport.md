@@ -18,7 +18,13 @@ Key files: `ExternalTeleportService`, `ExternalTeleportDecision` (the pure gatin
 
 - A service has no caller check, and `am` sends no key. There is no way to authenticate the sender.
 - The only gate is whether Android can resolve the action. The manifest ships the service with `enabled=false`, so the action does not resolve until the app enables the component. Play builds carry no live exported entry point by default.
-- The same gate fixes the clash with GPS Joystick: two apps that resolve one action make Android pick one or show a chooser. Off by default means this app never competes unless the user opts in.
+- The same gate limits the clash with GPS Joystick, which answers the same action. Off by default means this app never competes unless the user opts in.
+
+## Why the filter has a priority
+
+The sender names no package. When two services match, Android shows no chooser: it starts the one with the higher filter priority, and on a tie the package name that sorts first. A Privacy Mode clone has a random package name, so a tie would make the winner random too. The switch is the user's choice of target, so the filter outranks an app that sets no priority. Android caps the priority of activity filters, not of service filters.
+
+If the original and its clone both have the switch on, the package name decides again. Turn it on in one of them only.
 
 ## Why both action strings
 

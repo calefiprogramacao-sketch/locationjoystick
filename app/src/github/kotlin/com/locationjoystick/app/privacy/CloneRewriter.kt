@@ -33,7 +33,6 @@ internal fun rewriteApk(
     }
 
     dropOriginalLinkFilters(manifest)
-    dropTeleportShimFilters(manifest)
 
     val table = apk.tableBlock
     table.getResource(manifest.applicationLabelReference).forEach { it.setValueAsString(record.name) }
@@ -53,33 +52,18 @@ private const val ORIGINAL_LINK_HOST = "locationjoystick.shrtcts.fr"
 
 // The host's asset-links file lists the original's signature, so verified links cannot work in a clone.
 internal fun dropOriginalLinkFilters(manifest: AndroidManifestBlock) =
-    dropIntentFilters(manifest, "activity", filter = { filter ->
-        filter.getElements("data").asSequence().any { data ->
-            val element = data as ResXmlElement
-            element.searchAttributeByName("scheme")?.valueAsString == ORIGINAL_SCHEME ||
-                element.searchAttributeByName("host")?.valueAsString == ORIGINAL_LINK_HOST
-        }
-    })
-
-// The service stays so the settings toggle can still address it; without filters no outside command resolves.
-internal fun dropTeleportShimFilters(manifest: AndroidManifestBlock) =
-    dropIntentFilters(manifest, "service", component = {
-        it.searchAttributeByName("name")?.valueAsString?.endsWith(".ExternalTeleportService") == true
-    })
-
-private fun dropIntentFilters(
-    manifest: AndroidManifestBlock,
-    tag: String,
-    component: (ResXmlElement) -> Boolean = { true },
-    filter: (ResXmlElement) -> Boolean = { true },
-) {
-    manifest.applicationElement.getElements(tag).forEach { c ->
-        val element = c as ResXmlElement
-        if (component(element)) {
-            element.removeElementsIf { it is ResXmlElement && it.name == "intent-filter" && filter(it) }
+    manifest.applicationElement.getElements("activity").forEach { activity ->
+        (activity as ResXmlElement).removeElementsIf {
+            it is ResXmlElement && it.name == "intent-filter" && isOriginalLinkFilter(it)
         }
     }
-}
+
+private fun isOriginalLinkFilter(filter: ResXmlElement): Boolean =
+    filter.getElements("data").asSequence().any { data ->
+        val element = data as ResXmlElement
+        element.searchAttributeByName("scheme")?.valueAsString == ORIGINAL_SCHEME ||
+            element.searchAttributeByName("host")?.valueAsString == ORIGINAL_LINK_HOST
+    }
 
 private fun rename(
     element: ResXmlElement,

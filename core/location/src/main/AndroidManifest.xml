@@ -25,7 +25,9 @@
             android:exported="true"
             android:foregroundServiceType="location"
             tools:ignore="ExportedService">
-            <intent-filter>
+            <!-- `am` sends no package, so Android starts the highest priority. On a tie the package name
+                 decides, and GPS Joystick could win while the user has this switch on. -->
+            <intent-filter android:priority="999">
                 <action android:name="com.locationjoystick.app.TELEPORT" />
                 <action android:name="theappninjas.gpsjoystick.TELEPORT" />
             </intent-filter>

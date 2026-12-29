@@ -8,7 +8,7 @@ Installing another app needs `REQUEST_INSTALL_PACKAGES`. Play policy restricts i
 
 ## What it does
 
-It rewrites the installed APK into a clone under a random package ID, a user-chosen name and a shifted icon hue. It hides the package name, the label and the icon colours from other apps. The icon hue shift covers background and glyph with one record hue. The clone drops the `locationjoystick` scheme filter and the verified-link filter, because the host's asset-links file lists the original's signature. It also drops the intent filters of the external teleport shim, so the clone never answers the same teleport command as the original.
+It rewrites the installed APK into a clone under a random package ID, a user-chosen name and a shifted icon hue. It hides the package name, the label and the icon colours from other apps. The icon hue shift covers background and glyph with one record hue. The clone drops the `locationjoystick` scheme filter and the verified-link filter, because the host's asset-links file lists the original's signature. It keeps the filter of the external teleport shim. Without it, the "Teleport from other apps" switch in the clone does nothing. The shim ships disabled, so the clone and the original answer the same command only if the user turns the switch on in both.
 
 ## Remaining leaks
 
@@ -16,6 +16,7 @@ It rewrites the installed APK into a clone under a random package ID, a user-cho
 - The accessibility-service entry in system settings keeps the original service class name.
 - The widget module ships its own unshifted icon image (`ic_app_launcher`) inside the clone.
 - The mock-location setting stays visible to apps that read it.
+- The teleport shim keeps its action names in the manifest, even with its switch off. An app that looks for a handler of that command can find the clone.
 
 The disclosure and the wiki page say so.
 
