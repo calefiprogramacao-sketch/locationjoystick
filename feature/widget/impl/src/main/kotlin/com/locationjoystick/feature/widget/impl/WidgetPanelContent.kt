@@ -71,6 +71,7 @@ import com.locationjoystick.core.model.isActive
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.feature.widget.impl.R
 import com.locationjoystick.core.designsystem.R as DesignR
+import com.locationjoystick.core.map.R as CoreMapR
 
 /** Tint for disabled controls and ignored roam starts, still readable on the black circle. */
 private val WidgetIgnoredTint = Color.White.copy(alpha = 0.42f)
@@ -554,6 +555,7 @@ internal fun featureIcon(
         AppFeature.PASTE_COORDINATES -> LjIcons.ContentPaste
         AppFeature.ROAMING -> LjIcons.Explore
         AppFeature.CAPTURE_COORDINATES -> LjIcons.AddLocationAlt
+        AppFeature.GROUP_SYNC -> LjIcons.Groups
         AppFeature.SEARCH, AppFeature.DRAW_LINE -> {
             error("$feature is map-only and never appears in the widget panel")
         }
@@ -570,6 +572,7 @@ internal fun AppFeature.toContentDescription(): String =
         AppFeature.MAP_FLOATING -> stringResource(R.string.widget_feature_open_map_cd)
         AppFeature.PASTE_COORDINATES -> stringResource(R.string.widget_paste_coordinates)
         AppFeature.CAPTURE_COORDINATES -> stringResource(R.string.widget_panel_content_open_capture)
+        AppFeature.GROUP_SYNC -> stringResource(CoreMapR.string.map_open_group_sync_cd)
         AppFeature.ROAMING, AppFeature.SEARCH, AppFeature.DRAW_LINE ->
             error(
                 "$this is map-only and never appears in the widget panel",

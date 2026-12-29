@@ -379,6 +379,14 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
+    fun `floatingMapOpensExpanded defaults to false and round-trips true`() =
+        runTest {
+            assertFalse(dataSource.getFloatingMapOpensExpanded().first())
+            dataSource.setFloatingMapOpensExpanded(true)
+            assertTrue(dataSource.getFloatingMapOpensExpanded().first())
+        }
+
+    @Test
     fun `floatingMapRect is null until set, round-trips, and clears with null`() =
         runTest {
             assertNull(dataSource.getFloatingMapRect().first())

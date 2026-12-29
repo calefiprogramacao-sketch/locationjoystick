@@ -165,6 +165,8 @@
     <string name="settings_menus_show_floating_map_share_button_desc">"在悬浮地图上添加一个按钮，可复制或分享模拟位置。默认开启。"</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"在悬浮地图上显示锁定正北按钮"</string>
     <string name="settings_menus_show_floating_map_north_lock_button_desc">"在悬浮地图上添加一个按钮，可保持正北朝上。默认开启。"</string>
+    <string name="settings_menus_floating_map_opens_expanded">"全屏打开悬浮地图"</string>
+    <string name="settings_menus_floating_map_opens_expanded_desc">"打开悬浮地图时占满整个屏幕。点缩小按钮可回到小窗口。"</string>
     <string name="settings_menus_capture">"采集"</string>
     <string name="settings_menus_capture_desc">"将其他应用中的地图链接收集到列表、立即跳转，或两者兼有 — 与捕获页面上的设置相同。深层链接（geo:、google.navigation: 以及分享到本应用的链接）始终自动生效，此处无需任何设置。"</string>
     <string name="settings_menus_capture_browser_automatic">"自动"</string>
@@ -202,6 +204,8 @@
     <string name="settings_menus_feature_search_desc">"按名称查找地点并跳转过去。"</string>
     <string name="settings_menus_feature_draw_line">"画线"</string>
     <string name="settings_menus_feature_draw_line_desc">"在地图上拖动手指画线，然后沿线行走或保存为路线。"</string>
+    <string name="settings_menus_feature_group_sync">"群组同步"</string>
+    <string name="settings_menus_feature_group_sync_desc">"打开群组同步页面，可创建、加入或退出群组。"</string>
     <string name="settings_menus_feature_speed_cycle">"速度切换"</string>
     <string name="settings_menus_feature_speed_cycle_desc">"单击即可循环切换所有速度预设。"</string>
     <string name="settings_menus_drag_to_reorder_cd">"拖动以重新排序 %1$s"</string>

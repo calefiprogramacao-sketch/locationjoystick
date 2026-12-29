@@ -136,6 +136,7 @@ internal fun MapFloatingView(
     isRouteControlsExpanded: Boolean,
     onRouteControlsExpandedChange: (Boolean) -> Unit,
     onOpenRoutes: () -> Unit,
+    onOpenGroupSync: () -> Unit = {},
     onDismiss: () -> Unit,
     ephemeralWaypoints: List<LatLng>? = null,
     recentSearches: List<RecentSearch> = emptyList(),
@@ -685,6 +686,15 @@ internal fun MapFloatingView(
                         drawnLineText = ""
                         isDrawingLine = !isDrawingLine
                     },
+                )
+            }
+            if (AppFeature.GROUP_SYNC in enabledMapFabFeatures) {
+                LjMapIconButton(
+                    icon = LjIcons.Groups,
+                    contentDescription = stringResource(CoreMapR.string.map_open_group_sync_cd),
+                    containerColor = ActivityState.IDLE.containerColor(MaterialTheme.colorScheme),
+                    contentColor = ActivityState.IDLE.contentColor(MaterialTheme.colorScheme),
+                    onClick = onOpenGroupSync,
                 )
             }
             val progress = routeProgress

@@ -71,6 +71,7 @@ class ClassicCompactStateTest {
                 AppFeature.SPEED_CYCLE,
                 AppFeature.PASTE_COORDINATES,
                 AppFeature.CAPTURE_COORDINATES,
+                AppFeature.GROUP_SYNC,
             )
         assertEquals(
             listOf(AppFeature.PASTE_COORDINATES, AppFeature.CAPTURE_COORDINATES),

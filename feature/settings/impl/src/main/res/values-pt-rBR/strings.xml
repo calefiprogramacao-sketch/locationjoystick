@@ -165,6 +165,8 @@
     <string name="settings_menus_show_floating_map_share_button_desc">"Adiciona um botão no mapa flutuante para copiar ou compartilhar sua localização fictícia. Ativo por padrão."</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"Mostrar botão de travar norte no mapa flutuante"</string>
     <string name="settings_menus_show_floating_map_north_lock_button_desc">"Adiciona um botão no mapa flutuante que mantém o norte no topo. Ativo por padrão."</string>
+    <string name="settings_menus_floating_map_opens_expanded">"Abrir o mapa flutuante em tela cheia"</string>
+    <string name="settings_menus_floating_map_opens_expanded_desc">"O mapa flutuante ocupa a tela toda ao abrir. O botão de reduzir volta para a janela pequena."</string>
     <string name="settings_menus_capture">"Capturar"</string>
     <string name="settings_menus_capture_desc">"Reúne links de mapa de outros apps em uma lista, salta para eles ou faz ambos. São as mesmas configurações da tela Capturar. Links diretos (geo:, google.navigation: e compartilhar para o app) sempre funcionam sem configuração extra."</string>
     <string name="settings_menus_capture_browser_automatic">"Automático"</string>
@@ -202,6 +204,8 @@
     <string name="settings_menus_feature_search_desc">"Encontre e vá até um local pelo nome."</string>
     <string name="settings_menus_feature_draw_line">"Desenhar linha"</string>
     <string name="settings_menus_feature_draw_line_desc">"Arraste o dedo no mapa para traçar uma linha e depois caminhe ou salve como rota."</string>
+    <string name="settings_menus_feature_group_sync">"Sincronizar grupo"</string>
+    <string name="settings_menus_feature_group_sync_desc">"Abre a tela Sincronizar grupo, para criar, entrar ou sair de um grupo."</string>
     <string name="settings_menus_feature_speed_cycle">"Alternar velocidade"</string>
     <string name="settings_menus_feature_speed_cycle_desc">"Alterna entre os perfis de velocidade com um único toque."</string>
     <string name="settings_menus_drag_to_reorder_cd">"Arraste para reordenar %1$s"</string>

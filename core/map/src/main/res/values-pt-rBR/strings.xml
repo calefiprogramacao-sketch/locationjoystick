@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="map_draw_line_cd">"Desenhar linha no mapa"</string>
+    <string name="map_open_group_sync_cd">"Abrir Sincronizar grupo"</string>
     <string name="map_attribution_osm">"© Colaboradores do OpenStreetMap"</string>
     <string name="map_attribution_amap">"© Amap (AutoNavi) · GCJ-02"</string>
     <string name="map_attribution_satellite">"© EOX · Contém dados modificados Copernicus Sentinel 2016"</string>

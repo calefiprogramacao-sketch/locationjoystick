@@ -560,6 +560,10 @@ class SettingsRepository
 
         suspend fun setFloatingMapQuickWalk(enabled: Boolean) = dataSource.setFloatingMapQuickWalk(enabled)
 
+        fun getFloatingMapOpensExpanded(): Flow<Boolean> = dataSource.getFloatingMapOpensExpanded()
+
+        suspend fun setFloatingMapOpensExpanded(enabled: Boolean) = dataSource.setFloatingMapOpensExpanded(enabled)
+
         fun getFloatingMapRect(): Flow<FloatingMapRect?> = dataSource.getFloatingMapRect()
 
         suspend fun setFloatingMapRect(rect: FloatingMapRect?) = dataSource.setFloatingMapRect(rect)

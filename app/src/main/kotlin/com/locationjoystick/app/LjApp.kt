@@ -32,6 +32,7 @@ import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
 import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
+import com.locationjoystick.feature.group.api.GROUP_ROUTE
 import com.locationjoystick.feature.map.api.CAPTURE_ROUTE
 import com.locationjoystick.feature.map.api.MAP_ROUTE
 import com.locationjoystick.feature.onboarding.api.ONBOARDING_ROUTE
@@ -52,6 +53,7 @@ fun LjApp(
     navigateToFavoritesFlow: Flow<Unit> = emptyFlow(),
     navigateToRoutesFlow: Flow<Unit> = emptyFlow(),
     navigateToCaptureFlow: Flow<Unit> = emptyFlow(),
+    navigateToGroupFlow: Flow<Unit> = emptyFlow(),
     deepLinkFailedFlow: Flow<Unit> = emptyFlow(),
     gpxOpenFailedFlow: Flow<Unit> = emptyFlow(),
 ) {
@@ -120,6 +122,16 @@ fun LjApp(
             navigateToCaptureFlow.collect {
                 drawerState.close()
                 navController.navigate(CAPTURE_ROUTE) {
+                    launchSingleTop = true
+                    popUpTo(IDLE_ROUTE) { saveState = true }
+                    restoreState = true
+                }
+            }
+        }
+        launch {
+            navigateToGroupFlow.collect {
+                drawerState.close()
+                navController.navigate(GROUP_ROUTE) {
                     launchSingleTop = true
                     popUpTo(IDLE_ROUTE) { saveState = true }
                     restoreState = true

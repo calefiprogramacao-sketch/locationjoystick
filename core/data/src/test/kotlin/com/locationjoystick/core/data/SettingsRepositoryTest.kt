@@ -2155,6 +2155,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
         floatingMapQuickWalkFlow.value = enabled
     }
 
+    val floatingMapOpensExpandedFlow = MutableStateFlow(false)
+
+    override fun getFloatingMapOpensExpanded(): Flow<Boolean> = floatingMapOpensExpandedFlow
+
+    override suspend fun setFloatingMapOpensExpanded(enabled: Boolean) {
+        floatingMapOpensExpandedFlow.value = enabled
+    }
+
     val floatingMapRectFlow = MutableStateFlow<FloatingMapRect?>(null)
 
     override fun getFloatingMapRect(): Flow<FloatingMapRect?> = floatingMapRectFlow

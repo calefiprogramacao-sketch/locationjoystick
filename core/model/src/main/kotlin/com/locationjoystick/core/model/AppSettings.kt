@@ -43,6 +43,7 @@ data class AppSettings(
     val debugStatsEnabled: Boolean = false,
     val rememberLastLocation: Boolean = true,
     val floatingMapQuickWalk: Boolean = false,
+    val floatingMapOpensExpanded: Boolean = false,
     val tapToWalkOverlayEnabled: Boolean = false,
     val tapToWalkMoves: Set<TapToWalkMove> = TapToWalkMove.DEFAULT,
     val reconnectTapEnabled: Boolean = false,

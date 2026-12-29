@@ -165,6 +165,8 @@
     <string name="settings_menus_show_floating_map_share_button_desc">"Ajoute à la carte flottante un bouton qui copie ou partage votre position fictive. Activé par défaut."</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"Afficher le bouton de verrouillage du nord sur la carte flottante"</string>
     <string name="settings_menus_show_floating_map_north_lock_button_desc">"Ajoute à la carte flottante un bouton qui garde le nord en haut. Activé par défaut."</string>
+    <string name="settings_menus_floating_map_opens_expanded">"Ouvrir la carte flottante en plein écran"</string>
+    <string name="settings_menus_floating_map_opens_expanded_desc">"La carte flottante remplit l\'écran à l\'ouverture. Son bouton de réduction ramène la petite fenêtre."</string>
     <string name="settings_menus_capture">"Capture"</string>
     <string name="settings_menus_capture_desc">"Collecte les liens de carte d\'autres applications dans une liste, s\'y téléporte, ou les deux. Ce sont les mêmes réglages que la page Capture. Les liens profonds (geo:, google.navigation: et liens de partage vers l\'application) fonctionnent toujours et n\'exigent aucune configuration ici."</string>
     <string name="settings_menus_capture_browser_automatic">"Automatique"</string>
@@ -202,6 +204,8 @@
     <string name="settings_menus_feature_search_desc">"Trouvez un lieu par son nom et allez-y."</string>
     <string name="settings_menus_feature_draw_line">"Tracer une ligne"</string>
     <string name="settings_menus_feature_draw_line_desc">"Faites glisser un doigt sur la carte pour tracer une ligne, puis marchez-la ou enregistrez-la comme itinéraire."</string>
+    <string name="settings_menus_feature_group_sync">"Synchro de groupe"</string>
+    <string name="settings_menus_feature_group_sync_desc">"Ouvre l\'écran Synchro de groupe, pour créer, rejoindre ou quitter un groupe."</string>
     <string name="settings_menus_feature_speed_cycle">"Changer de vitesse"</string>
     <string name="settings_menus_feature_speed_cycle_desc">"Parcourt tous les profils de vitesse d\'une seule touche."</string>
     <string name="settings_menus_drag_to_reorder_cd">"Faire glisser pour réordonner %1$s"</string>

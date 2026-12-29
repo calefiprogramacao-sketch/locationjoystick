@@ -43,6 +43,7 @@ internal fun MapFabColumn(
     lastFollowedPosition: LatLng?,
     onAction: (MapAction) -> Unit,
     onToggleSearch: () -> Unit,
+    onOpenGroupSync: () -> Unit,
     maxHeight: Dp,
 ) {
     Column(
@@ -121,7 +122,7 @@ internal fun MapFabColumn(
                 slots = fabSlotsLeft(maxHeight, uiState),
             )
         shown.filter { it !in folded }.forEach { feature ->
-            FeatureFab(feature, uiState, onAction, onToggleSearch)
+            FeatureFab(feature, uiState, onAction, onToggleSearch, onOpenGroupSync)
         }
         if (folded.isNotEmpty()) {
             var moreOpen by remember { mutableStateOf(false) }
@@ -149,6 +150,10 @@ internal fun MapFabColumn(
                                 {
                                     moreOpen = false
                                     onToggleSearch()
+                                },
+                                {
+                                    moreOpen = false
+                                    onOpenGroupSync()
                                 },
                             )
                         }
@@ -186,7 +191,7 @@ private val MapUiState.hasClearableContent: Boolean
 private fun MapUiState.isFabShown(feature: AppFeature): Boolean {
     val enabled = feature in enabledMapFeatures
     return when (feature) {
-        AppFeature.FAVORITES, AppFeature.SEARCH, AppFeature.PASTE_COORDINATES, AppFeature.DRAW_LINE -> enabled
+        AppFeature.FAVORITES, AppFeature.SEARCH, AppFeature.PASTE_COORDINATES, AppFeature.DRAW_LINE, AppFeature.GROUP_SYNC -> enabled
         AppFeature.ROUTES -> enabled || isRouteReplay
         AppFeature.ROAMING ->
             (enabled || isRoaming || isRoamingSheetMinimized) &&
@@ -240,6 +245,7 @@ private fun FeatureFab(
     uiState: MapUiState,
     onAction: (MapAction) -> Unit,
     onToggleSearch: () -> Unit,
+    onOpenGroupSync: () -> Unit,
 ) {
     val enabled = feature in uiState.enabledMapFeatures
     when (feature) {
@@ -449,6 +455,18 @@ private fun FeatureFab(
                     containerColor = drawState.containerColor(MaterialTheme.colorScheme),
                     contentColor = drawState.contentColor(MaterialTheme.colorScheme),
                     onClick = { onAction(MapAction.ToggleDrawLine) },
+                )
+            }
+        }
+
+        AppFeature.GROUP_SYNC -> {
+            if (enabled) {
+                LjMapIconButton(
+                    icon = LjIcons.Groups,
+                    contentDescription = stringResource(CoreMapR.string.map_open_group_sync_cd),
+                    containerColor = ActivityState.IDLE.containerColor(MaterialTheme.colorScheme),
+                    contentColor = ActivityState.IDLE.contentColor(MaterialTheme.colorScheme),
+                    onClick = onOpenGroupSync,
                 )
             }
         }

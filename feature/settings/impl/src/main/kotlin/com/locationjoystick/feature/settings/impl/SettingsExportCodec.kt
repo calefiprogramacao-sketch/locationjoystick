@@ -122,6 +122,7 @@ internal object SettingsExportCodec {
         settingsObj.put("mapFollowsLocation", data.settings.mapFollowsLocation)
         settingsObj.put("rememberLastLocation", data.settings.rememberLastLocation)
         settingsObj.put("floatingMapQuickWalk", data.settings.floatingMapQuickWalk)
+        settingsObj.put("floatingMapOpensExpanded", data.settings.floatingMapOpensExpanded)
         settingsObj.put("tapToWalkOverlayEnabled", data.settings.tapToWalkOverlayEnabled)
         settingsObj.put("tapToWalkMoves", JSONArray(data.settings.tapToWalkMoves.map { it.name }))
         settingsObj.put("reconnectTapEnabled", data.settings.reconnectTapEnabled)
@@ -441,6 +442,7 @@ internal object SettingsExportCodec {
                 mapFollowsLocation = settingsObj.optBoolean("mapFollowsLocation", defaults.mapFollowsLocation),
                 rememberLastLocation = settingsObj.optBoolean("rememberLastLocation", defaults.rememberLastLocation),
                 floatingMapQuickWalk = settingsObj.optBoolean("floatingMapQuickWalk", defaults.floatingMapQuickWalk),
+                floatingMapOpensExpanded = settingsObj.optBoolean("floatingMapOpensExpanded", defaults.floatingMapOpensExpanded),
                 tapToWalkOverlayEnabled = settingsObj.optBoolean("tapToWalkOverlayEnabled", defaults.tapToWalkOverlayEnabled),
                 tapToWalkMoves = tapToWalkMoves,
                 reconnectTapEnabled = settingsObj.optBoolean("reconnectTapEnabled", defaults.reconnectTapEnabled),

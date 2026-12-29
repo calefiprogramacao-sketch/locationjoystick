@@ -9,6 +9,8 @@
     { "category": "feat", "scope": "Routes", "summary": "Teleporting no longer ends a running route, it only pauses it. Visit a favorite, then tap Resume to walk back to the route and continue. Walking to a favorite still ends the route." },
     { "category": "feat", "scope": "Group Sync", "summary": "When you follow a leader and move away with the joystick, the Go back button in Classic compact turns into a group icon. Tap it once to teleport to the leader and follow again." },
     { "category": "feat", "scope": "Settings", "summary": "You can now choose if the joystick lock is on when you tap Start: always off, always on, or the way you left it. Find Lock when you start in Settings, Menus." },
+    { "category": "feat", "scope": "Overlays", "summary": "The floating map can now open in full screen. Turn on Open floating map in full screen in Settings, Menus. The shrink button still brings back the small map." },
+    { "category": "feat", "scope": "Group Sync", "summary": "You can now add a Group Sync button to the map, the widget and Classic compact. Turn it on under App features in Settings, Menus." },
     { "category": "feat", "scope": "Language", "summary": "Added Brazilian Portuguese (Português (Brasil)) across the app." },
     { "category": "fix", "scope": "Home", "summary": "The Home screen now shows the version you really have installed." },
     { "category": "fix", "scope": "Group Sync", "summary": "A follower that moved away now returns to its leader faster, also on phone hotspots where it could not find the leader before." },

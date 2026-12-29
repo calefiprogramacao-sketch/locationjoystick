@@ -117,6 +117,9 @@ internal class WidgetPanelPresenter(
             plannedWaypoints: List<LatLng>?,
         )
 
+        /** Leaves the overlay for the app's Group Sync screen: joining needs the camera and the keyboard. */
+        fun openGroupSync()
+
         fun saveCurrentLocation(name: String)
 
         fun saveFavorite(
@@ -482,13 +485,13 @@ internal class WidgetPanelPresenter(
                 settingsRepository.getFloatingMapRect().first()?.let {
                     clampFloatingMapRect(it, metrics.widthPixels, metrics.heightPixels, metrics.density)
                 } ?: defaultFloatingMapRect(metrics.widthPixels, metrics.heightPixels, metrics.density)
-            showMapPanel()
+            showMapPanel(openingFloatingMapSize(settingsRepository.getFloatingMapOpensExpanded().first()))
         }
     }
 
-    private fun showMapPanel() {
-        showPanel(params = floatingMapLayoutParams(expanded = false), logTag = "map") {
-            var mapExpanded by remember { mutableStateOf(false) }
+    private fun showMapPanel(openingSize: FloatingMapSize) {
+        showPanel(params = floatingMapLayoutParams(expanded = openingSize.isExpanded), logTag = "map") {
+            var mapSize by remember { mutableStateOf(openingSize) }
             val shared by mapController.sharedState.collectAsStateWithLifecycle()
             val initialPosition = remember { mapController.sharedState.value.currentPosition }
             val quickWalk by settingsRepository.getFloatingMapQuickWalk().collectAsStateWithLifecycle(initialValue = false)
@@ -516,11 +519,11 @@ internal class WidgetPanelPresenter(
             var captureOptimizeProximity by remember { mutableStateOf(true) }
             val captureInvalidRouteMessage = stringResource(R.string.widget_panel_presenter_capture_invalid_route)
             MapFloatingView(
-                compact = !mapExpanded,
+                compact = !mapSize.isExpanded,
                 onToggleExpanded = {
-                    mapExpanded = !mapExpanded
-                    if (!mapExpanded) resetCompactMapRect()
-                    updateFloatingMapLayout(expanded = mapExpanded)
+                    if (mapSize.shrinkResetsWindow) resetCompactMapRect()
+                    mapSize = mapSize.toggled()
+                    updateFloatingMapLayout(expanded = mapSize.isExpanded)
                 },
                 onMoveCompact = { x, y -> updateFloatingMapLayout(expanded = false, dragX = x, dragY = y) },
                 onMoveCompactEnd = ::persistCompactMapRect,
@@ -568,6 +571,7 @@ internal class WidgetPanelPresenter(
                 isRouteControlsExpanded = routeControlsExpanded,
                 onRouteControlsExpandedChange = { expanded -> mapRouteControlsExpanded.value = expanded },
                 onOpenRoutes = { showRoutesFloatingView() },
+                onOpenGroupSync = { callbacks.openGroupSync() },
                 onDismiss = { hidePanelView() },
                 onSearchCommitted = { name, lat, lon -> mapController.addRecentSearch(name, lat, lon) },
                 cooldownForPosition = { pos -> mapController.cooldownForPosition(pos) },

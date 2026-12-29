@@ -88,6 +88,18 @@ class MainActivityIntentTest {
     }
 
     @Test
+    fun intent_navigate_to_group_lands_on_group_sync_screen() {
+        composeRule.activityRule.scenario.onActivity { activity ->
+            activity.handleIntent(
+                Intent(activity, MainActivity::class.java)
+                    .putExtra(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_GROUP, true),
+            )
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Create group: I'm the leader").assertIsDisplayed()
+    }
+
+    @Test
     fun existing_navigate_to_map_still_works_after_constant_migration() {
         composeRule.activityRule.scenario.onActivity { activity ->
             activity.handleIntent(

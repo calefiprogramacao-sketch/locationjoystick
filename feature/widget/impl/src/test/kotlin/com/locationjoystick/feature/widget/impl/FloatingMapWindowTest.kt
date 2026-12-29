@@ -18,6 +18,24 @@ class FloatingMapWindowTest {
         assertTrue(floatingMapWindowFlags() and WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL != 0)
     }
 
+    @Test
+    fun `the setting decides the size the map opens in`() {
+        assertEquals(FloatingMapSize.COMPACT, openingFloatingMapSize(opensExpanded = false))
+        assertEquals(FloatingMapSize.OPENED_EXPANDED, openingFloatingMapSize(opensExpanded = true))
+    }
+
+    @Test
+    fun `the toggle leaves full screen from either state and enters it from the small window`() {
+        assertEquals(FloatingMapSize.EXPANDED, FloatingMapSize.COMPACT.toggled())
+        assertEquals(FloatingMapSize.COMPACT, FloatingMapSize.EXPANDED.toggled())
+        assertEquals(FloatingMapSize.COMPACT, FloatingMapSize.OPENED_EXPANDED.toggled())
+    }
+
+    @Test
+    fun `only leaving a full screen the user asked for resets the small window`() {
+        assertEquals(listOf(FloatingMapSize.EXPANDED), FloatingMapSize.entries.filter { it.shrinkResetsWindow })
+    }
+
     private val screenW = 1080
     private val screenH = 2400
     private val density = 3f

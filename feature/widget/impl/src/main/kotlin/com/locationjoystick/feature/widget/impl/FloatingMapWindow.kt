@@ -18,6 +18,31 @@ internal fun compactFloatingMapHeight(
     minOf((screenHeightPx * 0.58f).roundToInt(), (560f * density).roundToInt())
         .coerceAtLeast(minOf(screenHeightPx, (360f * density).roundToInt()))
 
+/** Size of the floating map window while it is open. */
+internal enum class FloatingMapSize {
+    /** The small window the user can move and resize. */
+    COMPACT,
+
+    /** Full screen because the setting opens it that way. */
+    OPENED_EXPANDED,
+
+    /** Full screen because the user tapped expand. */
+    EXPANDED,
+}
+
+internal fun openingFloatingMapSize(opensExpanded: Boolean): FloatingMapSize =
+    if (opensExpanded) FloatingMapSize.OPENED_EXPANDED else FloatingMapSize.COMPACT
+
+internal val FloatingMapSize.isExpanded: Boolean get() = this != FloatingMapSize.COMPACT
+
+internal fun FloatingMapSize.toggled(): FloatingMapSize = if (isExpanded) FloatingMapSize.COMPACT else FloatingMapSize.EXPANDED
+
+/**
+ * Leaving a full screen that the user asked for puts the small window back to its default size. A map that
+ * only opened large goes back to the size the user saved, or that size would be lost on every use.
+ */
+internal val FloatingMapSize.shrinkResetsWindow: Boolean get() = this == FloatingMapSize.EXPANDED
+
 internal fun floatingMapWindowFlags(): Int = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 
 private const val MIN_FLOATING_MAP_DP = 160f

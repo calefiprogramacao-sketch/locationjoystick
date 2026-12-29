@@ -409,6 +409,7 @@ object AppConstants {
         const val EXTRA_NAVIGATE_TO_ROUTES = "navigate_to_routes"
         const val EXTRA_NAVIGATE_TO_ROUTE_CREATOR = "navigate_to_route_creator"
         const val EXTRA_NAVIGATE_TO_CAPTURE = "navigate_to_capture"
+        const val EXTRA_NAVIGATE_TO_GROUP = "navigate_to_group"
         const val EXTRA_SHOW_ACCESSIBILITY_DISCLOSURE = "show_accessibility_disclosure"
         const val ACTION_ENTER_FOLLOWER = "com.locationjoystick.core.location.ACTION_ENTER_FOLLOWER"
         const val ACTION_EXIT_FOLLOWER = "com.locationjoystick.core.location.ACTION_EXIT_FOLLOWER"

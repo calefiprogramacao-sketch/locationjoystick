@@ -441,6 +441,12 @@ interface PreferencesDataSource :
     /** Sets whether the floating map skips the confirmation panel and walks immediately on tap. */
     suspend fun setFloatingMapQuickWalk(enabled: Boolean)
 
+    /** Gets whether the floating map opens in full screen instead of the small window. */
+    fun getFloatingMapOpensExpanded(): Flow<Boolean>
+
+    /** Sets whether the floating map opens in full screen instead of the small window. */
+    suspend fun setFloatingMapOpensExpanded(enabled: Boolean)
+
     /** Gets the last compact floating map position and size, or null when none is stored. */
     fun getFloatingMapRect(): Flow<FloatingMapRect?>
 
@@ -971,6 +977,10 @@ class AppPreferencesDataSource
         override fun getFloatingMapQuickWalk(): Flow<Boolean> = pref(Keys.FLOATING_MAP_QUICK_WALK, false)
 
         override suspend fun setFloatingMapQuickWalk(enabled: Boolean) = setPref(Keys.FLOATING_MAP_QUICK_WALK, enabled)
+
+        override fun getFloatingMapOpensExpanded(): Flow<Boolean> = pref(Keys.FLOATING_MAP_OPENS_EXPANDED, false)
+
+        override suspend fun setFloatingMapOpensExpanded(enabled: Boolean) = setPref(Keys.FLOATING_MAP_OPENS_EXPANDED, enabled)
 
         override fun getFloatingMapRect(): Flow<FloatingMapRect?> =
             dataStore.data

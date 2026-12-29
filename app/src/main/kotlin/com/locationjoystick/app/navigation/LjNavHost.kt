@@ -226,6 +226,7 @@ fun LjNavHost(
         mapScreen(
             onOpenDrawer = onOpenDrawer,
             onNavigateToRoutes = { navController.navigate(ROUTES_GRAPH) { launchSingleTop = true } },
+            onNavigateToGroup = { navController.navigate(GROUP_ROUTE) { launchSingleTop = true } },
         )
 
         composable(

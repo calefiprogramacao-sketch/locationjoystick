@@ -344,6 +344,10 @@ fun SettingsRoute(
                     viewModel.setFloatingMapQuickWalk(action.enabled)
                 }
 
+                is SettingsAction.SetFloatingMapOpensExpanded -> {
+                    viewModel.setFloatingMapOpensExpanded(action.enabled)
+                }
+
                 is SettingsAction.SetHideTeleportFeatures -> {
                     viewModel.setHideTeleportFeatures(action.enabled)
                 }

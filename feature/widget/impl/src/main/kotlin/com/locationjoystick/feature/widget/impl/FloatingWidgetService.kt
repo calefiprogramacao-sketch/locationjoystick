@@ -688,7 +688,11 @@ class FloatingWidgetService :
             }
 
             AppFeature.CAPTURE_COORDINATES -> {
-                openCaptureScreen()
+                openAppScreen(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_CAPTURE)
+            }
+
+            AppFeature.GROUP_SYNC -> {
+                openAppScreen(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_GROUP)
             }
 
             AppFeature.SEARCH, AppFeature.DRAW_LINE -> {}
@@ -728,7 +732,7 @@ class FloatingWidgetService :
         }
     }
 
-    private fun openCaptureScreen() {
+    private fun openAppScreen(navigateExtra: String) {
         isPanelExpandedFlow.value = false
         transitionClassicMode { it.closeMenu() }
         panelPresenter.hidePanelView()
@@ -736,12 +740,12 @@ class FloatingWidgetService :
             startActivity(
                 Intent().apply {
                     setClassName(packageName, "com.locationjoystick.app.MainActivity")
-                    putExtra(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_CAPTURE, true)
+                    putExtra(navigateExtra, true)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 },
             )
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to open Capture", e)
+            Log.e(TAG, "Failed to open the app with $navigateExtra", e)
         }
     }
 
@@ -972,6 +976,8 @@ class FloatingWidgetService :
                     }
                 mapController.startRoaming(defaults, pos, plannedWaypoints)
             }
+
+            override fun openGroupSync() = openAppScreen(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_GROUP)
 
             override fun saveCurrentLocation(name: String) = mapController.saveCurrentLocation(name)
 

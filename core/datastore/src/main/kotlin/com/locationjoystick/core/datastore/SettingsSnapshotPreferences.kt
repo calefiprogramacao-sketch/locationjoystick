@@ -157,6 +157,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.HOT_ROUTE_SELECTED_IDS] = snapshot.selectedHotRouteIds
             prefs[Keys.HOT_AUTO_ADD_NEW] = snapshot.autoAddHotEntries
             prefs[Keys.FLOATING_MAP_QUICK_WALK] = settings.floatingMapQuickWalk
+            prefs[Keys.FLOATING_MAP_OPENS_EXPANDED] = settings.floatingMapOpensExpanded
             prefs.writeRoamingDefaults(settings.roamingDefaults)
         }
     }
@@ -219,6 +220,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                 rememberLastLocation =
                     prefs[Keys.REMEMBER_LAST_LOCATION] ?: AppConstants.DataStoreConstants.DEFAULT_REMEMBER_LAST_LOCATION,
                 floatingMapQuickWalk = prefs[Keys.FLOATING_MAP_QUICK_WALK] ?: false,
+                floatingMapOpensExpanded = prefs[Keys.FLOATING_MAP_OPENS_EXPANDED] ?: false,
                 tapToWalkOverlayEnabled = prefs[Keys.TAP_TO_WALK_OVERLAY_ENABLED] ?: false,
                 tapToWalkMoves = prefs.toTapToWalkMoves(),
                 reconnectTapEnabled = prefs[Keys.RECONNECT_TAP_ENABLED] ?: false,

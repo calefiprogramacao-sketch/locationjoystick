@@ -143,7 +143,7 @@ internal data class ClassicCompactJoystickCallbacks(
  * - Active activity strip (above top bar, shown while a route, walk, or roam is active):
  *   Stop | progress pill (`current/total` or ETA) | Pause/Resume, or a two-row compact strip with
  *   `« current/total »` above `Stop | Pause` when route jump buttons are enabled.
- * - Top bar: 3 centered icons — Map, Routes, Favorites (+ optional overflow if opt-in extras are on)
+ * - Top bar: 3 centered icons — Map, Routes, Favorites (+ opt-in Group Sync, + overflow if opt-in extras are on)
  * - Center: embedded analog [JoystickView] with its native 6-dot move grip at top-left, optional
  *   mini Lock button at top-right (or center padlock tap on the knob), a mini minimize button at
  *   bottom-right, and a two-tap mini Go back button at bottom-left.
@@ -235,6 +235,7 @@ internal fun ClassicCompactOverlay(
                 showMapShortcut = AppFeature.MAP_FLOATING in features,
                 showFavoritesShortcut = AppFeature.FAVORITES in features,
                 showRoutesShortcut = AppFeature.ROUTES in features,
+                showGroupShortcut = AppFeature.GROUP_SYNC in features,
                 showOverflowButton = showOverflowButton,
                 activeProfileId = activeProfileId,
                 activeSpeedMps = activeSpeedMps,
@@ -291,6 +292,7 @@ private fun ClassicCompactBody(
     showMapShortcut: Boolean,
     showFavoritesShortcut: Boolean,
     showRoutesShortcut: Boolean,
+    showGroupShortcut: Boolean,
     showOverflowButton: Boolean,
     activeProfileId: String,
     activeSpeedMps: Double,
@@ -355,7 +357,7 @@ private fun ClassicCompactBody(
             )
         }
 
-        // Top bar: 3 centered icons — Map, Routes, Favorites (+ optional overflow)
+        // Top bar: 3 centered icons — Map, Routes, Favorites (+ opt-in Group Sync, + optional overflow)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(metrics.rowSpacing),
@@ -405,6 +407,17 @@ private fun ClassicCompactBody(
                     metrics = metrics,
                     enabled = spoofingActive,
                     onClick = { onFeatureClicked(AppFeature.FAVORITES) },
+                )
+            }
+
+            if (showGroupShortcut) {
+                CompactBarIconButton(
+                    icon = LjIcons.Groups,
+                    contentDescription = AppFeature.GROUP_SYNC.toContentDescription(),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    metrics = metrics,
+                    enabled = spoofingActive,
+                    onClick = { onFeatureClicked(AppFeature.GROUP_SYNC) },
                 )
             }
 

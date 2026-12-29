@@ -59,7 +59,7 @@ internal fun ClassicCompactMode.expand(): ClassicCompactMode? =
 /**
  * Optional features hosted in the Classic Compact overflow popup.
  *
- * Map, Routes, and Favorites sit directly on the top bar; Lock and the two dual-speed toggles sit
+ * Map, Routes, Favorites, and the opt-in Group Sync sit directly on the top bar; Lock and the two dual-speed toggles sit
  * on the bottom bar; Roaming is reachable from the floating Map shortcut. Only opt-in extras
  * appear here.
  */

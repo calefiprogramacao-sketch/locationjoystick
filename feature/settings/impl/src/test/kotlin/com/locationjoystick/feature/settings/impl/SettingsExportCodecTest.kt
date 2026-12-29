@@ -89,6 +89,8 @@ class SettingsExportCodecTest {
                         mapFollowsLocation = false,
                         rememberLastLocation = false,
                         floatingMapQuickWalk = true,
+                        floatingMapOpensExpanded = true,
+                        enabledMapFeatures = setOf(AppFeature.GROUP_SYNC),
                         tapToWalkOverlayEnabled = true,
                         reconnectTapEnabled = true,
                         keepWidgetOnIdle = true,
@@ -102,6 +104,8 @@ class SettingsExportCodecTest {
         assertFalse(settings.mapFollowsLocation)
         assertFalse(settings.rememberLastLocation)
         assertEquals(true, settings.floatingMapQuickWalk)
+        assertEquals(true, settings.floatingMapOpensExpanded)
+        assertEquals(setOf(AppFeature.GROUP_SYNC), settings.enabledMapFeatures)
         assertEquals(true, settings.tapToWalkOverlayEnabled)
         assertEquals(true, settings.reconnectTapEnabled)
         assertEquals(true, settings.keepWidgetOnIdle)

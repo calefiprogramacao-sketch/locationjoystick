@@ -220,6 +220,14 @@ class SettingsViewModelSaveTest {
         }
 
     @Test
+    fun `setFloatingMapOpensExpanded reaches its setter`() =
+        runTest(testDispatcher) {
+            viewModel.setFloatingMapOpensExpanded(true)
+
+            assertTrue(fakeDataSource.written.settings.floatingMapOpensExpanded)
+        }
+
+    @Test
     fun `setFloatingMapQuickWalk reaches its setter`() =
         runTest(testDispatcher) {
             viewModel.setFloatingMapQuickWalk(true)
@@ -1091,6 +1099,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
     override fun getFloatingMapQuickWalk(): Flow<Boolean> = flowOf(false)
 
     override suspend fun setFloatingMapQuickWalk(enabled: Boolean) = editSettings { copy(floatingMapQuickWalk = enabled) }
+
+    override fun getFloatingMapOpensExpanded(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun setFloatingMapOpensExpanded(enabled: Boolean) = editSettings { copy(floatingMapOpensExpanded = enabled) }
 
     override fun getFloatingMapRect(): Flow<FloatingMapRect?> = flowOf(null)
 

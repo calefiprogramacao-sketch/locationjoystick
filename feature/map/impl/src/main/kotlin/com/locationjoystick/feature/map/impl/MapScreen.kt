@@ -120,6 +120,7 @@ private fun fadeOutScale(): ExitTransition =
 fun NavGraphBuilder.mapScreen(
     onOpenDrawer: () -> Unit,
     onNavigateToRoutes: () -> Unit = {},
+    onNavigateToGroup: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
 ) {
     composable(
@@ -129,7 +130,12 @@ fun NavGraphBuilder.mapScreen(
         popEnterTransition = { fadeInScale() },
         popExitTransition = { fadeOutScale() },
     ) {
-        MapRoute(onOpenDrawer = onOpenDrawer, onNavigateToRoutes = onNavigateToRoutes, bottomBar = bottomBar)
+        MapRoute(
+            onOpenDrawer = onOpenDrawer,
+            onNavigateToRoutes = onNavigateToRoutes,
+            onNavigateToGroup = onNavigateToGroup,
+            bottomBar = bottomBar,
+        )
     }
 }
 
@@ -140,6 +146,7 @@ private val FAB_EDGE_MARGIN = 16.dp
 fun MapRoute(
     onOpenDrawer: () -> Unit,
     onNavigateToRoutes: () -> Unit = {},
+    onNavigateToGroup: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     viewModel: MapViewModel = hiltViewModel(),
 ) {
@@ -179,6 +186,7 @@ fun MapRoute(
         onSavePastedRoute = viewModel::savePastedRoute,
         onStartPastedRoute = viewModel::startPastedRoute,
         onNavigateToRoutes = onNavigateToRoutes,
+        onNavigateToGroup = onNavigateToGroup,
         bottomBar = bottomBar,
         snackbarHostState = snackbarHostState,
     )
@@ -199,6 +207,7 @@ internal fun MapScreen(
     onSavePastedRoute: (String, List<LatLng>) -> Unit = { _, _ -> },
     onStartPastedRoute: (List<LatLng>, RouteStartConfig) -> Unit = { _, _ -> },
     onNavigateToRoutes: () -> Unit = {},
+    onNavigateToGroup: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -338,6 +347,7 @@ internal fun MapScreen(
                     lastFollowedPosition = lastFollowedPosition.value,
                     onAction = onAction,
                     onToggleSearch = { showSearch.value = !showSearch.value },
+                    onOpenGroupSync = onNavigateToGroup,
                     maxHeight = fabMaxHeight,
                 )
             }

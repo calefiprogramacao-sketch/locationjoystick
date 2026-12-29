@@ -106,6 +106,7 @@ internal object Keys {
     val FEATURE_ORDER = stringPreferencesKey("feature_order")
     val ENABLED_SPEED_PROFILE_IDS = stringSetPreferencesKey("enabled_speed_profile_ids")
     val FLOATING_MAP_QUICK_WALK = booleanPreferencesKey("floating_map_quick_walk")
+    val FLOATING_MAP_OPENS_EXPANDED = booleanPreferencesKey("floating_map_opens_expanded")
     val FLOATING_MAP_X = intPreferencesKey("floating_map_x")
     val FLOATING_MAP_Y = intPreferencesKey("floating_map_y")
     val FLOATING_MAP_WIDTH = intPreferencesKey("floating_map_width")

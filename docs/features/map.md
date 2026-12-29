@@ -69,6 +69,7 @@ The library's own attribution button is hidden on every map. Each surface shows 
 - One sheet is open at a time. Opening a sheet replaces the open one, because a hand-written reset per flag once left two open. Draw line is a map mode, not a sheet.
 - The column never scrolls, because a scroll gesture on it would fight the map pan. When the height runs out, feature buttons fold into a More menu from the end of the user's order. A running feature never folds, so its controls stay one tap away.
 - The whole button column hides while a modal sheet is open. The buttons sit under the dimmed map, so they could not act behind the sheet. A minimized roaming sheet is not modal, so the column stays.
+- Group Sync is off by default. Its button leaves the map for the Group Sync screen, and Back returns to the map.
 - Paste coordinates is off by default. It is a bottom sheet that accepts decimal or degree-minute-second text. Lines with prose are ignored whole, so a note with numbers in it is not misread as coordinates.
 - With one valid point, the sheet offers teleport, walk and walk via roads, and the buttons act at once. With several points, the single-point actions are replaced by route actions. This stops input from silently acting on only the first point.
 - Invalid text does nothing. Saving a favorite from several points saves the first, and the label says so.

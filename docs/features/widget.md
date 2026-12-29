@@ -75,18 +75,18 @@ The side popups stay attached to the parent when the widget is dragged. They fli
 The floating map is a map view inside an overlay window ([map.md](map.md), [map-tiles.md](map-tiles.md)). Rules that cannot be changed without breaking it:
 
 - It renders in texture mode. The default surface view punches a transparent hole, so the map shows no streets over the game.
-- It opens compact, so taps outside its window reach the game. Expand switches the same window to a larger layout without recreating the map.
+- It opens compact by default, so taps outside its window reach the game. A Menus switch opens it in full screen instead, for users who come to the map to look around and not to keep playing. Expand switches the same window to a larger layout without recreating the map.
 - North lock starts on: bearing is held at zero and rotation gestures are disabled, while panning still works. Unlocking restores the normal gestures and does not force a saved bearing. Hiding the north lock button therefore leaves the map locked north.
 - The share and north lock buttons have their own Menus switches, not `AppFeature` entries: the main map has neither button, so a map checkbox would be wrong there.
 - A drag on the resize button beside the close button resizes the compact window at once. The window's left and bottom edges stay fixed and the top-right corner follows the finger. The gesture reads raw screen coordinates (`floatingMapResizeGesture`): the button sits on the moving corner, so local deltas would under-count. The expand button is a plain button that toggles expanded.
-- Size and position persist in DataStore (`FloatingMapRect`) and are clamped on every read and after rotation. Leaving fullscreen resets the window to the app default and clears the stored value. The rect is device-specific pixels, so it is not part of export or import.
+- Size and position persist in DataStore (`FloatingMapRect`) and are clamped on every read and after rotation. Leaving a fullscreen that the user asked for resets the window to the app default and clears the stored value. When the switch opened the map in fullscreen, the first shrink keeps the stored value (`FloatingMapSize`), or the user would lose their window size on every use. The rect is device-specific pixels, so it is not part of export or import.
 - The icon column scrolls when the window is too short. The move, expand and close controls sit outside the scroll area so they stay reachable at the minimum size.
 - Draw line mode works here too, through the same layer as the main map ([draw-line.md](draw-line.md)). Its state is local to the composable, so closing the window ends it.
 - Its centre button follows the spoofed position while spoofing. When idle, it falls back to the last point the map camera was moved to.
 
 ### Route controls on the floating map
 
-The floating map's button column shows a route button when the routes feature is enabled on the map, or when a route is playing. Favorites, roaming, search, paste and draw line follow the same map toggles, so one setting governs both maps. Roaming stays shown while a roam runs, so it can be stopped.
+The floating map's button column shows a route button when the routes feature is enabled on the map, or when a route is playing. Favorites, roaming, search, paste, draw line and Group Sync follow the same map toggles, so one setting governs both maps. Roaming stays shown while a roam runs, so it can be stopped.
 
 - Tapping it while a route plays expands Pause/Resume and Stop beside it.
 - Tapping it while idle opens the routes picker.
@@ -95,6 +95,8 @@ The floating map's button column shows a route button when the routes feature is
 ### Feature gates
 
 Paste coordinates is off by default and must be enabled in settings. Roaming is on by default on the widget. Capture is on by default on the map. Each has its own merge rule for existing installs, so a feature is added once and never silently re-enabled.
+
+Group Sync is off by default on both surfaces, because most users are in no group. It opens the app's Group Sync screen, not a panel over the game: joining needs the camera for the QR code and the keyboard for the group code.
 
 Roaming on the widget: a tap while idle opens the roaming panel. A tap while roaming expands pause and stop. A playing route blocks a roam start, and the roam icon fades when that is the case. Generate in the panel shows the path on a read-only map, and Start walks that path.
 
@@ -142,7 +144,7 @@ A red dot on the widget button marks a route, walk or roam that ended on its own
 
 When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `FloatingWidgetService` replaces the side icon column with a transparent compact overlay (`ClassicCompactOverlay`) and suppresses the standalone joystick window:
 
-- The top bar holds 3 centered shortcuts (Map, Routes, Favorites). An overflow button appears beside them only when opt-in extras (Paste, Capture, Tap to Walk, Altitude override, or Pause spoofing) are enabled, tracked by `ClassicCompactMode` (`COMPACT`, `MENU_OPEN`, `MINIMIZED`).
+- The top bar holds 3 centered shortcuts (Map, Routes, Favorites). Group Sync joins them when it is enabled, not the overflow, because the point of the shortcut is one tap. An overflow button appears beside them only when other opt-in extras (Paste, Capture, Tap to Walk, Altitude override, or Pause spoofing) are enabled, tracked by `ClassicCompactMode` (`COMPACT`, `MENU_OPEN`, `MINIMIZED`).
 - While a route, walk-to, or roam is active, the strip above the top bar shows Stop, the progress pill, and Pause/Resume. When `showRouteJumpButtons` is on and `hideTeleportFeatures` is off during route replay, the strip stacks Previous/Next waypoint buttons beside the counter above Stop and Pause/Resume so the card does not widen. While walking to a route's first stop before the replay engine starts emitting ticks, the stop counter falls back to `1/total` from the active route or trace so the counter is visible right away.
 - The center embeds `JoystickView` with its native 6-dot corner drag grip attached snugly to the circle rim (`onDragHandleDown`/`onDragHandleMoved` read raw screen coordinates so dragging tracks the finger 1:1) and a matching bottom-right mini minimize button. While parked, a Resume control sits at the center of the faded pad so the user is never stranded.
 - Lock placement is configurable (`ClassicCompactLockPosition`): on the bottom bar (`BOTTOM_BAR`, default), on the top-right edge of the joystick circle (`JOYSTICK_CORNER`), or integrated into the center knob (`JOYSTICK_CENTER`, where a quick tap below touch slop toggles lock while dragging steers). Moving Lock off the bottom bar shows the active speed readout (`km/h` or `mph`) centered between the Walk/Slow Walk and Bike/Drive dual buttons.

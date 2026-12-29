@@ -165,6 +165,8 @@
     <string name="settings_menus_show_floating_map_share_button_desc">"Adds a button to the floating map that copies or shares your fake location. On by default."</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"Show lock north button on floating map"</string>
     <string name="settings_menus_show_floating_map_north_lock_button_desc">"Adds a button to the floating map that keeps north at the top. On by default."</string>
+    <string name="settings_menus_floating_map_opens_expanded">"Open floating map in full screen"</string>
+    <string name="settings_menus_floating_map_opens_expanded_desc">"The floating map fills the screen when you open it. Its shrink button brings back the small window."</string>
     <string name="settings_menus_capture">"Capture"</string>
     <string name="settings_menus_capture_desc">"Collects map links from other apps into a list, jumps to them, or both. These are the same settings as the Capture page. Deep links (geo:, google.navigation:, and share-to-app links) always work and need no setup here."</string>
     <string name="settings_menus_capture_browser_automatic">"Automatic"</string>
@@ -202,6 +204,8 @@
     <string name="settings_menus_feature_search_desc">"Find and jump to a place by name."</string>
     <string name="settings_menus_feature_draw_line">"Draw line"</string>
     <string name="settings_menus_feature_draw_line_desc">"Drag a finger on the map to draw a line, then walk it or save it as a route."</string>
+    <string name="settings_menus_feature_group_sync">"Group Sync"</string>
+    <string name="settings_menus_feature_group_sync_desc">"Opens the Group Sync screen, to create, join or leave a group."</string>
     <string name="settings_menus_feature_speed_cycle">"Speed cycle"</string>
     <string name="settings_menus_feature_speed_cycle_desc">"Cycles through all speed profiles with a single tap."</string>
     <string name="settings_menus_drag_to_reorder_cd">"Drag to reorder %1$s"</string>

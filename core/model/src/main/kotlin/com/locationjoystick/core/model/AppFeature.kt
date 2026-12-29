@@ -26,6 +26,7 @@ enum class AppFeature(
     CAPTURE_COORDINATES(setOf(FeatureSurface.WIDGET, FeatureSurface.MAP)),
     DRAW_LINE(setOf(FeatureSurface.MAP)),
     SPEED_CYCLE(setOf(FeatureSurface.WIDGET)),
+    GROUP_SYNC(setOf(FeatureSurface.WIDGET, FeatureSurface.MAP)),
     ;
 
     companion object {

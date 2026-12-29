@@ -64,7 +64,7 @@ class MovementSmokeTest : BaseSmokeTest() {
         recorder.start()
         // The stale position from the last class passes a position wait at once; a Start landing after the teleport snaps back to it.
         recorder.waitUntil(what = "spoofing") { locationRepository.mockLocationState.value == MockLocationState.RUNNING }
-        // The teleport stops any replay when it runs, so a route started before it finishes would be cancelled.
+        // The teleport pauses or stops any replay when it runs, so a route started before it finishes would not play.
         val teleportStart = System.currentTimeMillis()
         mapController.teleportTo(ORIGIN)
         // The history entry is the teleport's last write and carries the request time; the teleport clock now carries an older time.

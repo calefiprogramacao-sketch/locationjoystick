@@ -426,6 +426,14 @@ private fun featureMeta(feature: AppFeature): FeatureMeta =
             )
         }
 
+        AppFeature.GROUP_SYNC -> {
+            FeatureMeta(
+                stringResource(R.string.settings_menus_feature_group_sync),
+                stringResource(R.string.settings_menus_feature_group_sync_desc),
+                LjIcons.Groups,
+            )
+        }
+
         AppFeature.SPEED_CYCLE -> {
             FeatureMeta(
                 stringResource(R.string.settings_menus_feature_speed_cycle),
@@ -557,6 +565,14 @@ private fun AppFeaturesSection(
             description = stringResource(R.string.settings_menus_resume_spoofing_on_teleport_desc),
         )
     }
+    Spacer(modifier = Modifier.height(LjSpacing.sm))
+    LjSelectionRow(
+        mode = LjSelectionMode.Multi,
+        checked = uiState.settings.floatingMapOpensExpanded,
+        onCheckedChange = { onAction(SettingsAction.SetFloatingMapOpensExpanded(it)) },
+        title = stringResource(R.string.settings_menus_floating_map_opens_expanded),
+        description = stringResource(R.string.settings_menus_floating_map_opens_expanded_desc),
+    )
     Spacer(modifier = Modifier.height(LjSpacing.sm))
     LjSelectionRow(
         mode = LjSelectionMode.Multi,

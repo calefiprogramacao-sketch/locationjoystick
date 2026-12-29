@@ -64,6 +64,8 @@ class MainActivity : ComponentActivity() {
     internal val navigateToRoutesFlow = navigateToRoutesMutableFlow.asSharedFlow()
     private val navigateToCaptureMutableFlow = MutableSharedFlow<Unit>(replay = 1)
     internal val navigateToCaptureFlow = navigateToCaptureMutableFlow.asSharedFlow()
+    private val navigateToGroupMutableFlow = MutableSharedFlow<Unit>(replay = 1)
+    internal val navigateToGroupFlow = navigateToGroupMutableFlow.asSharedFlow()
     private val deepLinkFailedMutableFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     internal val deepLinkFailedFlow = deepLinkFailedMutableFlow.asSharedFlow()
     private val gpxOpenFailedMutableFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -136,6 +138,7 @@ class MainActivity : ComponentActivity() {
                     navigateToFavoritesFlow = navigateToFavoritesFlow,
                     navigateToRoutesFlow = navigateToRoutesFlow,
                     navigateToCaptureFlow = navigateToCaptureFlow,
+                    navigateToGroupFlow = navigateToGroupFlow,
                     deepLinkFailedFlow = deepLinkFailedFlow,
                     gpxOpenFailedFlow = gpxOpenFailedFlow,
                 )
@@ -167,6 +170,9 @@ class MainActivity : ComponentActivity() {
         }
         if (intent?.getBooleanExtra(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_CAPTURE, false) == true) {
             navigateToCaptureMutableFlow.tryEmit(Unit)
+        }
+        if (intent?.getBooleanExtra(AppConstants.ServiceConstants.EXTRA_NAVIGATE_TO_GROUP, false) == true) {
+            navigateToGroupMutableFlow.tryEmit(Unit)
         }
         if (intent?.getBooleanExtra(AppConstants.ServiceConstants.EXTRA_SHOW_ACCESSIBILITY_DISCLOSURE, false) == true) {
             showAccessibilityDisclosureFlow.value = true

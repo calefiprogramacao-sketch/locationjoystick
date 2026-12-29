@@ -48,6 +48,9 @@ class ModelDomainTest {
         assertEquals(setOf(FeatureSurface.MAP), AppFeature.DRAW_LINE.surfaces)
         assertFalse(AppFeature.DEFAULT_MAP_ENABLED.contains(AppFeature.DRAW_LINE))
         assertFalse(AppFeature.DEFAULT_WIDGET_ENABLED.contains(AppFeature.DRAW_LINE))
+        assertEquals(setOf(FeatureSurface.WIDGET, FeatureSurface.MAP), AppFeature.GROUP_SYNC.surfaces)
+        assertFalse(AppFeature.DEFAULT_MAP_ENABLED.contains(AppFeature.GROUP_SYNC))
+        assertFalse(AppFeature.DEFAULT_WIDGET_ENABLED.contains(AppFeature.GROUP_SYNC))
         assertTrue(AppFeature.DEFAULT_MAP_ENABLED.contains(AppFeature.SEARCH))
     }
 

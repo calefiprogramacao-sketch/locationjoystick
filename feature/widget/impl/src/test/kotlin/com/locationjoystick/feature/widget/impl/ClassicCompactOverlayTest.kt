@@ -98,6 +98,7 @@ class ClassicCompactOverlayTest {
                 AppFeature.ROAMING,
                 AppFeature.SPEED_CYCLE,
             ),
+        currentFeatures: () -> List<AppFeature> = { features },
         activeProfileId: String = AppConstants.ProfileConstants.PROFILE_ID_WALK,
         activeSpeedMps: Double = AppConstants.ProfileConstants.WALK_SPEED_MPS,
         speedUnit: SpeedUnit = SpeedUnit.KMH,
@@ -130,7 +131,7 @@ class ClassicCompactOverlayTest {
             LjTheme(guidedPath = GuidedPath.DEFAULT, darkTheme = true) {
                 ClassicCompactOverlay(
                     mode = currentMode(),
-                    features = features,
+                    features = currentFeatures(),
                     activeProfileId = activeProfileId,
                     activeSpeedMps = activeSpeedMps,
                     speedUnit = speedUnit,
@@ -227,6 +228,20 @@ class ClassicCompactOverlayTest {
             listOf(AppConstants.ProfileConstants.PROFILE_ID_SLOW_WALK, AppConstants.ProfileConstants.PROFILE_ID_BIKE),
             selectedProfiles,
         )
+    }
+
+    @Test
+    fun `Group Sync shows on the top bar only when it is enabled`() {
+        var features by mutableStateOf(listOf(AppFeature.MAP_FLOATING))
+        val clicked = mutableListOf<AppFeature>()
+        setOverlay(currentFeatures = { features }, onFeatureClicked = { clicked += it })
+        composeRule.onNodeWithContentDescription("Open Group Sync").assertDoesNotExist()
+
+        features = listOf(AppFeature.MAP_FLOATING, AppFeature.GROUP_SYNC)
+        composeRule.onNodeWithContentDescription("Open Group Sync").assertIsDisplayed().performClick()
+
+        assertEquals(listOf(AppFeature.GROUP_SYNC), clicked)
+        composeRule.onNodeWithContentDescription("Open quick menu").assertDoesNotExist()
     }
 
     @Test

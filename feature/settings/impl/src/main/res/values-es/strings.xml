@@ -165,6 +165,8 @@
     <string name="settings_menus_show_floating_map_share_button_desc">"Añade al mapa flotante un botón que copia o comparte tu ubicación falsa. Activado de forma predeterminada."</string>
     <string name="settings_menus_show_floating_map_north_lock_button">"Mostrar el botón de fijar el norte en el mapa flotante"</string>
     <string name="settings_menus_show_floating_map_north_lock_button_desc">"Añade al mapa flotante un botón que mantiene el norte arriba. Activado de forma predeterminada."</string>
+    <string name="settings_menus_floating_map_opens_expanded">"Abrir el mapa flotante a pantalla completa"</string>
+    <string name="settings_menus_floating_map_opens_expanded_desc">"El mapa flotante ocupa toda la pantalla al abrirlo. Su botón de reducir vuelve a la ventana pequeña."</string>
     <string name="settings_menus_capture">"Captura"</string>
     <string name="settings_menus_capture_desc">"Reúne en una lista los enlaces de mapa de otras apps, salta a ellos, o ambas cosas. Son los mismos ajustes que la página de Captura. Los enlaces profundos (geo:, google.navigation: y los enlaces de compartir con la app) siempre funcionan y no necesitan configuración aquí."</string>
     <string name="settings_menus_capture_browser_automatic">"Automático"</string>
@@ -202,6 +204,8 @@
     <string name="settings_menus_feature_search_desc">"Encuentra un lugar por nombre y salta a él."</string>
     <string name="settings_menus_feature_draw_line">"Dibujar línea"</string>
     <string name="settings_menus_feature_draw_line_desc">"Arrastra un dedo por el mapa para dibujar una línea, y luego camínala o guárdala como ruta."</string>
+    <string name="settings_menus_feature_group_sync">"Sincronización en grupo"</string>
+    <string name="settings_menus_feature_group_sync_desc">"Abre la pantalla de sincronización en grupo, para crear un grupo, unirte o salir."</string>
     <string name="settings_menus_feature_speed_cycle">"Cambio de velocidad"</string>
     <string name="settings_menus_feature_speed_cycle_desc">"Recorre todos los perfiles de velocidad con un solo toque."</string>
     <string name="settings_menus_drag_to_reorder_cd">"Arrastra para reordenar %1$s"</string>

@@ -518,6 +518,10 @@ class SettingsViewModel
             save { settingsRepository.setFloatingMapQuickWalk(enabled) }
         }
 
+        fun setFloatingMapOpensExpanded(enabled: Boolean) {
+            save { settingsRepository.setFloatingMapOpensExpanded(enabled) }
+        }
+
         fun setHideTeleportFeatures(enabled: Boolean) {
             save { settingsRepository.setHideTeleportFeatures(enabled) }
         }

@@ -140,6 +140,10 @@ internal sealed class SettingsAction {
         val enabled: Boolean,
     ) : SettingsAction()
 
+    data class SetFloatingMapOpensExpanded(
+        val enabled: Boolean,
+    ) : SettingsAction()
+
     data class SetHideTeleportFeatures(
         val enabled: Boolean,
     ) : SettingsAction()
