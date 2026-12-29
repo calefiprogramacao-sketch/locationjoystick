@@ -3,6 +3,7 @@ package com.locationjoystick.core.data
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import com.locationjoystick.core.common.util.HOME_SCREEN_TARGET
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -13,8 +14,11 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class LaunchAfterStartUseCaseTest {
     private val intent = mockk<Intent>(relaxed = true) { every { addFlags(any()) } returns this@mockk }
     private val pm = mockk<PackageManager> { every { getLaunchIntentForPackage("game") } returns intent }
@@ -73,6 +77,32 @@ class LaunchAfterStartUseCaseTest {
             location.setMockProviderReady(true)
             advanceUntilIdle()
             verifyLaunches(0)
+        }
+
+    @Test
+    fun `just close shows the Home screen once the mock provider is accepted`() =
+        runTest {
+            settings.setLaunchAfterStartPackage(HOME_SCREEN_TARGET)
+            tapStart()
+            location.sendSpoofingEvent(SpoofingEvent.START)
+            runCurrent()
+            verify(exactly = 0) { context.startActivity(any()) }
+            location.setMockProviderReady(true)
+            runCurrent()
+            verify(exactly = 1) {
+                context.startActivity(match { it.action == Intent.ACTION_MAIN && it.hasCategory(Intent.CATEGORY_HOME) })
+            }
+        }
+
+    @Test
+    fun `just close keeps this app open when the start fails`() =
+        runTest {
+            settings.setLaunchAfterStartPackage(HOME_SCREEN_TARGET)
+            val tap = launch { useCase.launch() }
+            location.sendSpoofingEvent(SpoofingEvent.START)
+            location.sendSpoofingEvent(SpoofingEvent.FAIL)
+            tap.join()
+            verify(exactly = 0) { context.startActivity(any()) }
         }
 
     @Test

@@ -36,7 +36,7 @@ import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjTheme
 import com.locationjoystick.core.designsystem.UiConstants
 import com.locationjoystick.core.designsystem.component.AccessibilityDisclosureDialog
-import com.locationjoystick.core.designsystem.component.LaunchAppPicker
+import com.locationjoystick.core.designsystem.component.LaunchAfterStartPicker
 import com.locationjoystick.core.designsystem.component.LjGuidedStepCard
 import com.locationjoystick.core.designsystem.component.LjLanguageDropdown
 import com.locationjoystick.core.designsystem.component.LjPrimaryButton
@@ -167,10 +167,9 @@ internal fun PathPickerStep(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(LjSpacing.xs))
-            LaunchAppPicker(
-                title = stringResource(DesignR.string.launch_after_start_title),
+            LaunchAfterStartPicker(
                 apps = launchableApps,
-                selected = launchableApps.find { it.packageName == uiState.launchAfterStartPackage },
+                selectedPackage = uiState.launchAfterStartPackage,
                 onSelect = onSelectLaunchApp,
             )
             Spacer(modifier = Modifier.height(LjSpacing.xs))

@@ -1,6 +1,7 @@
 package com.locationjoystick.core.data
 
 import android.content.Context
+import com.locationjoystick.core.common.util.HOME_SCREEN_TARGET
 import com.locationjoystick.core.model.MockLocationState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.combine
@@ -12,7 +13,7 @@ import javax.inject.Singleton
 // Long enough for a slow provider setup, short enough that the app never opens long after the tap.
 private const val START_TIMEOUT_MS = 5_000L
 
-/** Opens the app the user picked in Settings once the in-app Start works. A failed start opens nothing, so its error stays visible. */
+/** Opens the app the user picked in Settings, or the Home screen, once the in-app Start works. A failed start opens nothing, so its error stays visible. */
 @Singleton
 class LaunchAfterStartUseCase
     @Inject
@@ -29,6 +30,6 @@ class LaunchAfterStartUseCase
                     state == MockLocationState.RUNNING && ready
                 }.first { it }
             } ?: return
-            context.launchPackage(pkg)
+            if (pkg == HOME_SCREEN_TARGET) context.showHomeScreen() else context.launchPackage(pkg)
         }
     }

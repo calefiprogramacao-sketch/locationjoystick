@@ -4,6 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 
+/** Stored in place of a package name to mean the Home screen. It has no dot, so no real package can match it. */
+const val HOME_SCREEN_TARGET = "home"
+
 data class InstalledApp(
     val packageName: String,
     val label: String,

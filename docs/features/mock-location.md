@@ -93,6 +93,7 @@ Altitude is anchored to the real ground elevation at the spoofed position, from 
 
 The user can pick an installed app to open when they tap Start, so the game comes up with the spoofed location ready. The picker is the one that Capture uses. It is on the last onboarding screen and in General settings.
 
+- **Home screen as a choice.** A user who opens the game by hand, or plays in another profile, only wants this app out of the way. The choice shows the Home screen and does not finish the app, so the overlays and the service keep running. It is stored as `HOME_SCREEN_TARGET` in the same setting, because "open an app" and "only close" exclude each other. Capture does not offer it: a link already comes from the app the user returns to.
 - **Off until chosen.** The guided path's game is not preselected, unlike the after-link launch. Otherwise Start would send existing users out of the app without asking.
 - **Its own setting.** A user may want the game after a link but not after Start, or the reverse. The choice is per device and not exported, because the app may not exist on another phone.
 - **In-app Start button only.** Widget resume, routes, teleports, Group Sync and the Control API start while the user is elsewhere or needs the map, so they open nothing.

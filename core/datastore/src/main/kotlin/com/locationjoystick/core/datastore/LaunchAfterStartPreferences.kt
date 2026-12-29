@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 interface LaunchAfterStartPreferences {
-    /** App to open after the in-app Start; null means none. */
+    /** App to open after the in-app Start, or `HOME_SCREEN_TARGET`; null means none. */
     fun getLaunchAfterStartPackage(): Flow<String?>
 
     suspend fun setLaunchAfterStartPackage(packageName: String?)

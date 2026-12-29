@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.locationjoystick.core.common.util.HOME_SCREEN_TARGET
 import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
@@ -38,6 +39,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val LAUNCH_ICON_PX = 96
+
+/** [LaunchAppPicker] for the app to open after Start. Its first choice only closes this app, onto the Home screen. */
+@Composable
+fun LaunchAfterStartPicker(
+    apps: List<InstalledApp>,
+    selectedPackage: String?,
+    onSelect: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val choices = listOf(InstalledApp(HOME_SCREEN_TARGET, stringResource(R.string.launch_app_home))) + apps
+    LaunchAppPicker(
+        title = stringResource(R.string.launch_after_start_title),
+        apps = choices,
+        selected = choices.find { it.packageName == selectedPackage },
+        onSelect = onSelect,
+        modifier = modifier,
+    )
+}
 
 /** Card that shows the picked app and opens the list of installed apps; null means None. */
 @Composable
@@ -106,7 +125,7 @@ private fun AppIcon(packageName: String?) {
         Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(40.dp))
     } else {
         Icon(
-            LjIcons.OpenInNew,
+            if (packageName == HOME_SCREEN_TARGET) LjIcons.Home else LjIcons.OpenInNew,
             contentDescription = null,
             modifier = Modifier.size(40.dp).padding(LjSpacing.sm),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

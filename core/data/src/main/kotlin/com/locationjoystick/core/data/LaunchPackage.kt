@@ -7,6 +7,20 @@ import android.util.Log
 
 private const val TAG = "LaunchPackage"
 
+/** Shows the Home screen, so this app leaves the front while its overlays and service keep running. */
+internal fun Context.showHomeScreen() {
+    val intent =
+        Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Log.w(TAG, "No Home screen to show", e)
+    }
+}
+
 /** Opens [pkg] in its own task. Does nothing for this app or for an app that cannot be opened. */
 internal fun Context.launchPackage(pkg: String) {
     if (pkg == packageName) return

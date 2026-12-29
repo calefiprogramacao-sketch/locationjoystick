@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import com.locationjoystick.core.common.util.InstalledApp
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
-import com.locationjoystick.core.designsystem.component.LaunchAppPicker
+import com.locationjoystick.core.designsystem.component.LaunchAfterStartPicker
 import com.locationjoystick.core.designsystem.component.LjLanguageDropdown
 import com.locationjoystick.core.designsystem.component.LjOutlinedButton
 import com.locationjoystick.core.designsystem.component.LjScaffold
@@ -168,10 +168,9 @@ private fun LaunchAfterStartSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(LjSpacing.sm))
-    LaunchAppPicker(
-        title = stringResource(DesignR.string.launch_after_start_title),
+    LaunchAfterStartPicker(
         apps = launchableApps,
-        selected = launchableApps.find { it.packageName == uiState.launchAfterStartPackage },
+        selectedPackage = uiState.launchAfterStartPackage,
         onSelect = { onAction(SettingsAction.SetLaunchAfterStartPackage(it)) },
     )
 }

@@ -108,7 +108,8 @@
     <string name="roaming_sheet_area_clear">"Limpar"</string>
     <string name="roaming_sheet_area_replaces_radius">"A área substitui o raio."</string>
     <string name="launch_after_start_section">"Abrir um app ao Iniciar"</string>
-    <string name="launch_after_start_desc">"Abre o app escolhido sempre que você tocar em Iniciar neste app."</string>
+    <string name="launch_after_start_desc">"Abre o app escolhido, ou só fecha este, sempre que você tocar em Iniciar neste app."</string>
     <string name="launch_after_start_title">"Após Iniciar, abrir"</string>
     <string name="launch_app_none">"Nenhum"</string>
+    <string name="launch_app_home">"Só fechar (ir para a tela inicial)"</string>
 </resources>
