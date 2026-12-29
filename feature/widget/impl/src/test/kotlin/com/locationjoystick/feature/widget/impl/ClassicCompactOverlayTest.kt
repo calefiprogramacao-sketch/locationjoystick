@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -76,6 +77,7 @@ class ClassicCompactOverlayTest {
         onMinimize: () -> Unit = {},
         onExpand: () -> Unit = {},
         onResumeSpoofing: () -> Unit = {},
+        onGoBack: (() -> Unit)? = {},
     ) {
         composeRule.setContent {
             LjTheme(guidedPath = GuidedPath.DEFAULT, darkTheme = true) {
@@ -113,6 +115,7 @@ class ClassicCompactOverlayTest {
                     onMinimize = onMinimize,
                     onExpand = onExpand,
                     onResumeSpoofing = onResumeSpoofing,
+                    onGoBack = onGoBack,
                     onDragStart = { _, _ -> },
                     onDragMove = { _, _ -> },
                     scalePct = scalePct,
@@ -359,6 +362,71 @@ class ClassicCompactOverlayTest {
         setOverlay(onMinimize = { minimized++ })
         composeRule.onNodeWithContentDescription("Minimize overlay").assertIsDisplayed().performClick()
         assertEquals(1, minimized)
+    }
+
+    @Test
+    fun `go back jumps on the second tap only`() {
+        var wentBack = 0
+        setOverlay(onGoBack = { wentBack++ })
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertIsDisplayed().performClick()
+        assertEquals(0, wentBack)
+        composeRule.onNodeWithContentDescription("Tap again to go back").assertIsDisplayed().performClick()
+        assertEquals(1, wentBack)
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertIsDisplayed()
+    }
+
+    @Test
+    fun `go back disarms by itself when the second tap never comes`() {
+        var wentBack = 0
+        setOverlay(onGoBack = { wentBack++ })
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").performClick()
+        composeRule.onNodeWithContentDescription("Tap again to go back").assertExists()
+        composeRule.mainClock.advanceTimeBy(3_500)
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertExists()
+        assertEquals(0, wentBack)
+    }
+
+    @Test
+    fun `go back sits at the bottom left of the pad`() {
+        setOverlay()
+
+        val pad = composeRule.onNodeWithTag("compact_pad").fetchSemanticsNode().boundsInRoot
+        val back = composeRule.onNodeWithContentDescription("Go back to the previous location").fetchSemanticsNode().boundsInRoot
+        assertEquals(pad.left, back.left, 1f)
+        assertEquals(pad.bottom, back.bottom, 1f)
+    }
+
+    @Test
+    fun `go back is disabled before the first jump`() {
+        setOverlay(onGoBack = null)
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `go back is disabled while spoofing is off`() {
+        setOverlay(spoofingActive = false)
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `go back is removed while teleport features are hidden`() {
+        setOverlay(hideTeleportFeatures = true)
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertDoesNotExist()
+    }
+
+    @Test
+    fun `minimized mode keeps go back`() {
+        var wentBack = 0
+        setOverlay(mode = ClassicCompactMode.MINIMIZED, onGoBack = { wentBack++ })
+
+        composeRule.onNodeWithContentDescription("Go back to the previous location").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Tap again to go back").performClick()
+        assertEquals(1, wentBack)
     }
 
     @Test

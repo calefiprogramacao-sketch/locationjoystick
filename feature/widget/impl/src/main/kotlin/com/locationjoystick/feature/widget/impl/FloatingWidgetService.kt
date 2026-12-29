@@ -416,6 +416,7 @@ class FloatingWidgetService :
             val isTapToWalkEnabled by tapToWalk.visible.collectAsStateWithLifecycle(initialValue = false)
             val isTapToWalkActive by tapToWalk.isActive.collectAsStateWithLifecycle()
             val hideTeleportFeatures by settingsRepository.getHideTeleportFeatures().collectAsStateWithLifecycle(initialValue = false)
+            val jumpOrigin by settingsRepository.getJumpOrigin().collectAsStateWithLifecycle(initialValue = null)
             val showRouteJumpButtons by settingsRepository.getShowRouteJumpButtons().collectAsStateWithLifecycle(
                 initialValue = AppConstants.ProfileConstants.SHOW_ROUTE_JUMP_BUTTONS_DEFAULT,
             )
@@ -597,6 +598,7 @@ class FloatingWidgetService :
                             },
                             onExpand = { transitionClassicMode { it.expand() } },
                             onResumeSpoofing = { mapController.startSpoofing() },
+                            onGoBack = jumpOrigin?.let { origin -> { mapController.teleportTo(origin) } },
                             onDragStart = { rawX, rawY ->
                                 val params = currentParams
                                 classicDragInitialX = params?.x ?: dragOffsetX.toInt()

@@ -147,5 +147,11 @@ When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `Floatin
 - The center embeds `JoystickView` with its native 6-dot corner drag grip attached snugly to the circle rim (`onDragHandleDown`/`onDragHandleMoved` read raw screen coordinates so dragging tracks the finger 1:1) and a matching bottom-right mini minimize button. While parked, a Resume control sits at the center of the faded pad so the user is never stranded.
 - Lock placement is configurable (`ClassicCompactLockPosition`): on the bottom bar (`BOTTOM_BAR`, default), on the top-right edge of the joystick circle (`JOYSTICK_CORNER`), or integrated into the center knob (`JOYSTICK_CENTER`, where a quick tap below touch slop toggles lock while dragging steers). Moving Lock off the bottom bar shows the active speed readout (`km/h` or `mph`) centered between the Walk/Slow Walk and Bike/Drive dual buttons.
 - Tapping the mini minimize button switches `ClassicCompactMode` to `MINIMIZED`, keeping the transparent circular joystick (with its 6-dot move grip, Lock control, and Restore corner button) and hiding the bottom bar and extra shortcuts so only Map, a Walk/Bike speed toggle, and (when a route or roam is active) Pause/Play remain above the circle.
+- A mini Go back button at the bottom left of the pad, in both modes, jumps to the spot the last jump left from (`SpoofHistoryPreferences.getJumpOrigin`).
+  - It takes two taps, like the route Stop. It sits next to the stick, and a stray jump costs a teleport wait.
+  - The spoof history cannot serve it: that list holds where jumps landed, and a user who walked after landing wants the spot they left.
+  - Going back is a jump too, so a second use returns to where the user was. Only one spot is kept. A longer trail is the History list in Favorites.
+  - Hops between route waypoints and follower snaps do not count as jumps here. They would replace the spot the user chose to leave.
+  - It fades until there is a spot to go back to, and it is removed while Hide teleport is on.
 - An Overlay size percentage setting scales the joystick, buttons, icons, progress pill, and spacing proportionally.
 - The optional overflow popup and debug stats each live in sibling `WidgetSidePopup` windows on the root overlay so no sub-panel is ever nested inside another sub-panel.

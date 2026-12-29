@@ -468,6 +468,25 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
+    fun `jump origin is null by default, keeps the last departure, and clearing the history removes it`() =
+        runTest {
+            assertNull(dataSource.getJumpOrigin().first())
+            dataSource.recordJumpOrigin(LatLng(1.0, 2.0), LatLng(3.0, 4.0))
+            dataSource.recordJumpOrigin(LatLng(3.0, 4.0), LatLng(5.0, 6.0))
+            assertEquals(LatLng(3.0, 4.0), dataSource.getJumpOrigin().first())
+            dataSource.clearSpoofHistory()
+            assertNull(dataSource.getJumpOrigin().first())
+        }
+
+    @Test
+    fun `a jump to the same spot keeps the older jump origin`() =
+        runTest {
+            dataSource.recordJumpOrigin(LatLng(1.0, 2.0), LatLng(3.0, 4.0))
+            dataSource.recordJumpOrigin(LatLng(3.000001, 4.000001), LatLng(3.0, 4.0))
+            assertEquals(LatLng(1.0, 2.0), dataSource.getJumpOrigin().first())
+        }
+
+    @Test
     fun `spoof history reads a corrupt value as empty`() =
         runTest {
             fakeDataStore.edit { it[stringPreferencesKey("spoof_history")] = "not json" }

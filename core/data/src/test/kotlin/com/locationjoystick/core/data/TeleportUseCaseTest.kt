@@ -316,6 +316,21 @@ class TeleportUseCaseTest {
 
             coVerify(exactly = 0) { settingsRepository.recordTeleport(any(), any(), any()) }
             coVerify(exactly = 0) { settingsRepository.setLastLocation(any()) }
+            coVerify(exactly = 0) { settingsRepository.recordJumpOrigin(any(), any()) }
+        }
+
+    @Test
+    fun `execute records the live position as the jump origin, also for a route-start prelude`() =
+        runTest {
+            val live = LatLng(1.0, 2.0)
+            locationRepository.updatePosition(live.latitude, live.longitude)
+            locationRepository.sendSpoofingEvent(SpoofingEvent.START)
+
+            useCase.execute(LatLng(10.0, 20.0))
+            useCase.execute(LatLng(30.0, 40.0), resetMovement = false)
+
+            coVerify(exactly = 1) { settingsRepository.recordJumpOrigin(live, LatLng(10.0, 20.0)) }
+            coVerify(exactly = 1) { settingsRepository.recordJumpOrigin(live, LatLng(30.0, 40.0)) }
         }
 
     @Test

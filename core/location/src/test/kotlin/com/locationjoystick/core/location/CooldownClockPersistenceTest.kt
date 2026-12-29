@@ -34,6 +34,7 @@ class CooldownClockPersistenceTest {
         coVerify(timeout = 2_000) { settings.setLastMovedTime(service.locationRepository.lastMovedAtMs) }
         // The Start jump itself still counts from the Stop time.
         coVerify(timeout = 2_000) { settings.recordTeleport(LatLng(0.0, 0.0), LatLng(10.0, 10.0), 1_000L) }
+        coVerify(timeout = 2_000) { settings.recordJumpOrigin(LatLng(0.0, 0.0), LatLng(10.0, 10.0)) }
     }
 
     @Test

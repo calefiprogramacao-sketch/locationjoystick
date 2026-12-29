@@ -490,6 +490,13 @@ class SettingsRepository
 
         suspend fun clearSpoofHistory() = dataSource.clearSpoofHistory()
 
+        fun getJumpOrigin(): Flow<LatLng?> = dataSource.getJumpOrigin()
+
+        suspend fun recordJumpOrigin(
+            from: LatLng,
+            to: LatLng,
+        ) = dataSource.recordJumpOrigin(from, to)
+
         fun getBypassMockLocationCheck(): Flow<Boolean> = dataSource.getBypassMockLocationCheck()
 
         suspend fun setBypassMockLocationCheck(enabled: Boolean) = dataSource.setBypassMockLocationCheck(enabled)

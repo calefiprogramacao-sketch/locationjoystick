@@ -32,8 +32,9 @@ private const val TAG = "TeleportUseCase"
  *    A user jump while the widget is parked fires ACTION_START instead when the resume setting is on.
  * 2. Persist [SettingsRepository.setLastLocation] so the last position is remembered.
  * 3. Persist [SettingsRepository.recordTeleport] for cooldown tracking and the standing countdown.
- *    Steps 2 and 3 run only while spoofing is on; an idle tap moves the marker, not the game.
+ *    Steps 2, 3 and 5 run only while spoofing is on; an idle tap moves the marker, not the game.
  * 4. Record [SettingsRepository.addSpoofHistory] for user-initiated jumps (not route-start preludes).
+ * 5. Record [SettingsRepository.recordJumpOrigin] so the overlay can go back to the spot before the jump.
  *
  * Both [com.locationjoystick.feature.map.impl.MapViewModel] and
  * [com.locationjoystick.feature.favorites.impl.FavoritesViewModel] inject this use case so all
@@ -98,6 +99,7 @@ class TeleportUseCase
                 if (!wasIdle) {
                     settingsRepository.setLastLocation(position)
                     settingsRepository.recordTeleport(previous, position)
+                    previous?.let { settingsRepository.recordJumpOrigin(it, position) }
                 }
                 if (resetMovement) {
                     settingsRepository.addSpoofHistory(position.latitude, position.longitude, System.currentTimeMillis())

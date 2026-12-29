@@ -14,6 +14,7 @@ private const val STOP_CONFIRM_WINDOW_MS = 3_000L
 /**
  * Two-tap guard for a Stop that cannot be undone. The first tap arms it, the second within
  * the window stops. Every surface that stops a route replay shares it, so the gesture is the same.
+ * The Go back button of the Classic compact overlay uses it too.
  */
 @Stable
 class StopConfirm {

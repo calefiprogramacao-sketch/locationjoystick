@@ -72,6 +72,8 @@
     <string name="classic_compact_speed_selected">"선택됨"</string>
     <string name="classic_compact_minimize_cd">"오버레이 최소화"</string>
     <string name="classic_compact_expand_cd">"오버레이 복원"</string>
+    <string name="classic_compact_go_back_cd">"이전 위치로 돌아가기"</string>
+    <string name="classic_compact_go_back_again_cd">"한 번 더 눌러 돌아가기"</string>
     <string name="classic_compact_speed_kmh_cd">"속도 %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"속도 %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

@@ -78,6 +78,8 @@ internal object Keys {
     val BYPASS_MOCK_LOCATION_CHECK = booleanPreferencesKey("bypass_mock_location_check")
     val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
     val SPOOF_HISTORY = stringPreferencesKey("spoof_history")
+    val JUMP_ORIGIN_LATITUDE = doublePreferencesKey("jump_origin_latitude")
+    val JUMP_ORIGIN_LONGITUDE = doublePreferencesKey("jump_origin_longitude")
     val ROUTES_SORT_NEWEST_FIRST = booleanPreferencesKey("routes_sort_newest_first")
     val FAVORITES_SORT_NEWEST_FIRST = booleanPreferencesKey("favorites_sort_newest_first")
     val ROUTES_SORT_MODE = stringPreferencesKey("routes_sort_mode")

@@ -817,6 +817,13 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun clearSpoofHistory() = Unit
 
+    override fun getJumpOrigin(): Flow<LatLng?> = flowOf(null)
+
+    override suspend fun recordJumpOrigin(
+        from: LatLng,
+        to: LatLng,
+    ) = Unit
+
     override suspend fun setLastLocation(location: LatLng) = Unit
 
     val favoritesManualOrderFlow = MutableStateFlow<List<String>>(emptyList())

@@ -787,6 +787,7 @@ class MockLocationService : Service() {
             settingsRepository.setLastMovedTime(locationRepository.lastMovedAtMs)
             val from = settingsRepository.getLastLocation().first()
             val stoppedAt = settingsRepository.getLastStopTime().first()
+            from?.let { settingsRepository.recordJumpOrigin(it, to) }
             if (from == null || stoppedAt == 0L || CooldownEngine.endMs(stoppedAt, from, to) == 0L) return@launch
             settingsRepository.recordTeleport(from, to, stoppedAt)
         }

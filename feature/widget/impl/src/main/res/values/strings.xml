@@ -72,6 +72,8 @@
     <string name="classic_compact_speed_selected">"Selected"</string>
     <string name="classic_compact_minimize_cd">"Minimize overlay"</string>
     <string name="classic_compact_expand_cd">"Restore overlay"</string>
+    <string name="classic_compact_go_back_cd">"Go back to the previous location"</string>
+    <string name="classic_compact_go_back_again_cd">"Tap again to go back"</string>
     <string name="classic_compact_speed_kmh_cd">"Speed %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"Speed %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

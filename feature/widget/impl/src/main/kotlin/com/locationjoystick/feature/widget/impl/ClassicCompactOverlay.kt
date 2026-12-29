@@ -143,8 +143,8 @@ internal data class ClassicCompactJoystickCallbacks(
  *   `« current/total »` above `Stop | Pause` when route jump buttons are enabled.
  * - Top bar: 3 centered icons — Map, Routes, Favorites (+ optional overflow if opt-in extras are on)
  * - Center: embedded analog [JoystickView] with its native 6-dot move grip at top-left, optional
- *   mini Lock button at top-right (or center padlock tap on the knob), and a mini minimize button
- *   at bottom-right.
+ *   mini Lock button at top-right (or center padlock tap on the knob), a mini minimize button at
+ *   bottom-right, and a two-tap mini Go back button at bottom-left.
  * - Bottom bar: Lock + Walk/Slow Walk + Bike/Drive, or Walk/Slow Walk + live speed readout +
  *   Bike/Drive when Lock is placed on the joystick corner or center.
  * - Minimized mode: transparent minimal overlay keeping the circular joystick with its 6-dot move
@@ -175,6 +175,7 @@ internal fun ClassicCompactOverlay(
     onMinimize: () -> Unit = {},
     onExpand: () -> Unit = {},
     onResumeSpoofing: () -> Unit,
+    onGoBack: (() -> Unit)? = null,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
     scalePct: Int = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
@@ -207,6 +208,7 @@ internal fun ClassicCompactOverlay(
                 onSelectSpeedProfile = onSelectSpeedProfile,
                 onOpenMap = { onFeatureClicked(AppFeature.MAP_FLOATING) },
                 onResumeSpoofing = onResumeSpoofing,
+                onGoBack = onGoBack,
                 onExpand = onExpand,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
@@ -248,6 +250,7 @@ internal fun ClassicCompactOverlay(
                 onToggleMenu = onToggleMenu,
                 onMinimize = onMinimize,
                 onResumeSpoofing = onResumeSpoofing,
+                onGoBack = onGoBack,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
                 routeProgress = routeProgress,
@@ -302,6 +305,7 @@ private fun ClassicCompactBody(
     onToggleMenu: () -> Unit,
     onMinimize: () -> Unit,
     onResumeSpoofing: () -> Unit,
+    onGoBack: (() -> Unit)?,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
     routeProgress: RouteProgress?,
@@ -452,6 +456,14 @@ private fun ClassicCompactBody(
                 onClick = onMinimize,
                 modifier = Modifier.align(Alignment.BottomEnd),
             )
+            if (!routeControls.hideTeleportFeatures) {
+                CompactGoBackButton(
+                    metrics = metrics,
+                    spoofingActive = spoofingActive,
+                    onGoBack = onGoBack,
+                    modifier = Modifier.align(Alignment.BottomStart),
+                )
+            }
             if (!spoofingActive) {
                 val resumeSize = (UiConstants.FAB_CONTAINER_SIZE.value * metrics.scale).dp
                 val resumeIconSize = (UiConstants.FAB_ICON_SIZE.value * metrics.scale).dp
@@ -623,6 +635,7 @@ private fun ClassicCompactMinimizedBody(
     onSelectSpeedProfile: (String) -> Unit,
     onOpenMap: () -> Unit,
     onResumeSpoofing: () -> Unit,
+    onGoBack: (() -> Unit)?,
     onExpand: () -> Unit,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
@@ -728,6 +741,14 @@ private fun ClassicCompactMinimizedBody(
                 onClick = onExpand,
                 modifier = Modifier.align(Alignment.BottomEnd),
             )
+            if (!routeControls.hideTeleportFeatures) {
+                CompactGoBackButton(
+                    metrics = metrics,
+                    spoofingActive = spoofingActive,
+                    onGoBack = onGoBack,
+                    modifier = Modifier.align(Alignment.BottomStart),
+                )
+            }
             if (!spoofingActive) {
                 val resumeSize = (UiConstants.FAB_CONTAINER_SIZE.value * metrics.scale).dp
                 val resumeIconSize = (UiConstants.FAB_ICON_SIZE.value * metrics.scale).dp
@@ -996,6 +1017,30 @@ private fun EmbeddedJoystickPad(
     )
 }
 
+/** Jumps to the spot before the last jump. Faded until there is one. Two taps, because a stray jump costs a wait. */
+@Composable
+private fun CompactGoBackButton(
+    metrics: CompactScaleMetrics,
+    spoofingActive: Boolean,
+    onGoBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val confirm = rememberStopConfirm()
+    CompactCornerMiniButton(
+        icon = if (confirm.armed) LjIcons.Check else LjIcons.Undo,
+        contentDescription =
+            stringResource(
+                if (confirm.armed) R.string.classic_compact_go_back_again_cd else R.string.classic_compact_go_back_cd,
+            ),
+        tint = if (confirm.armed) MaterialTheme.colorScheme.onPrimary else CornerGripDotColor,
+        metrics = metrics,
+        containerColor = if (confirm.armed) MaterialTheme.colorScheme.primary else Color.Transparent,
+        enabled = spoofingActive && onGoBack != null,
+        onClick = { onGoBack?.let(confirm::tap) },
+        modifier = modifier,
+    )
+}
+
 @Composable
 private fun CompactCornerMiniButton(
     icon: ImageVector,
@@ -1006,13 +1051,14 @@ private fun CompactCornerMiniButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     selected: Boolean = false,
+    containerColor: Color = Color.Transparent,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val resolvedContainer =
-        if (selected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = COMPACT_SELECTED_BG_ALPHA)
-        } else {
-            CornerGripBgColor
+        when {
+            containerColor != Color.Transparent -> containerColor
+            selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = COMPACT_SELECTED_BG_ALPHA)
+            else -> CornerGripBgColor
         }
     val resolvedBorder =
         if (selected) {

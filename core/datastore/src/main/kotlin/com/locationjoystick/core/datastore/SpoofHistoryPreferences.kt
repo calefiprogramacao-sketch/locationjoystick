@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.SpoofHistoryEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -22,8 +23,17 @@ interface SpoofHistoryPreferences {
         atMs: Long,
     )
 
-    /** Removes every history entry. */
+    /** Removes every history entry and the jump origin. */
     suspend fun clearSpoofHistory()
+
+    /** Gets the spot the last jump left from, or null before the first jump. */
+    fun getJumpOrigin(): Flow<LatLng?>
+
+    /** Records where a jump left from. A jump to the same spot, within about 1 m, keeps the older origin. */
+    suspend fun recordJumpOrigin(
+        from: LatLng,
+        to: LatLng,
+    )
 }
 
 internal class SpoofHistoryStore(
@@ -47,9 +57,33 @@ internal class SpoofHistoryStore(
     }
 
     override suspend fun clearSpoofHistory() {
-        dataStore.edit { prefs -> prefs.remove(Keys.SPOOF_HISTORY) }
+        dataStore.edit { prefs ->
+            prefs.remove(Keys.SPOOF_HISTORY)
+            prefs.remove(Keys.JUMP_ORIGIN_LATITUDE)
+            prefs.remove(Keys.JUMP_ORIGIN_LONGITUDE)
+        }
+    }
+
+    override fun getJumpOrigin(): Flow<LatLng?> =
+        dataStore.safeData("jump origin").map { prefs ->
+            val lat = prefs[Keys.JUMP_ORIGIN_LATITUDE]
+            val lon = prefs[Keys.JUMP_ORIGIN_LONGITUDE]
+            if (lat != null && lon != null) LatLng(lat, lon) else null
+        }
+
+    override suspend fun recordJumpOrigin(
+        from: LatLng,
+        to: LatLng,
+    ) {
+        if (from.toMicroDegrees() == to.toMicroDegrees()) return
+        dataStore.edit { prefs ->
+            prefs[Keys.JUMP_ORIGIN_LATITUDE] = from.latitude
+            prefs[Keys.JUMP_ORIGIN_LONGITUDE] = from.longitude
+        }
     }
 }
+
+private fun LatLng.toMicroDegrees(): Pair<Long, Long> = latitude.toMicroDegrees() to longitude.toMicroDegrees()
 
 // 1e5 degrees is about 1 m: pasted links differ in trailing digits for the same spot.
 private fun Double.toMicroDegrees(): Long = (this * 1e5).roundToLong()

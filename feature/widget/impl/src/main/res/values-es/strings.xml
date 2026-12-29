@@ -72,6 +72,8 @@
     <string name="classic_compact_speed_selected">"Seleccionado"</string>
     <string name="classic_compact_minimize_cd">"Minimizar superposición"</string>
     <string name="classic_compact_expand_cd">"Restaurar superposición"</string>
+    <string name="classic_compact_go_back_cd">"Volver a la ubicación anterior"</string>
+    <string name="classic_compact_go_back_again_cd">"Toca de nuevo para volver"</string>
     <string name="classic_compact_speed_kmh_cd">"Velocidad %1$s km/h"</string>
     <string name="classic_compact_speed_mph_cd">"Velocidad %1$s mph"</string>
     <string name="classic_compact_unit_kmh">"km/h"</string>

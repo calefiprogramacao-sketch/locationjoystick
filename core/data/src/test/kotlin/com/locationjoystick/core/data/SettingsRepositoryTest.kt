@@ -1974,6 +1974,18 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun clearSpoofHistory() {
         spoofHistoryFlow.value = emptyList()
+        jumpOriginFlow.value = null
+    }
+
+    private val jumpOriginFlow = MutableStateFlow<LatLng?>(null)
+
+    override fun getJumpOrigin(): Flow<LatLng?> = jumpOriginFlow
+
+    override suspend fun recordJumpOrigin(
+        from: LatLng,
+        to: LatLng,
+    ) {
+        jumpOriginFlow.value = from
     }
 
     private val bypassMockLocationCheckFlow = MutableStateFlow(false)
