@@ -239,6 +239,54 @@ class JoystickLockBehaviorTest {
         verify(exactly = 1) { mockLocationService.clearMotionVector() }
     }
 
+    @Test
+    fun `a stick view created while a locked stick moves shows the same knob position`() {
+        service.setIsLocked(true)
+        // Full force sideways, then part force on a diagonal.
+        for ((x, y) in listOf(290f to 150f, 215f to 90f)) {
+            touch(MotionEvent.ACTION_DOWN, x, y)
+            touch(MotionEvent.ACTION_UP, x, y)
+
+            val reported = mutableListOf<JoystickInput>()
+            val next = JoystickView(service)
+            next.onInputChanged = { reported += it }
+            next.showInput(service.heldInput!!)
+            next.isLocked = true
+            next.layout(0, 0, 300, 300)
+
+            assertEquals(knob(view).first, knob(next).first, 0.5f)
+            assertEquals(knob(view).second, knob(next).second, 0.5f)
+            assertTrue(reported.isEmpty())
+
+            next.isLocked = false
+            assertEquals(0f to 0f, knob(next))
+        }
+    }
+
+    @Test
+    fun `only a locked stick holds a direction`() {
+        touch(MotionEvent.ACTION_DOWN, 270f, 150f)
+        assertNull(service.heldInput)
+        touch(MotionEvent.ACTION_UP, 270f, 150f)
+
+        service.setIsLocked(true)
+        assertNull(service.heldInput)
+    }
+
+    @Test
+    fun `the standalone stick shows a direction set from the embedded one`() {
+        service.setIsLocked(true)
+        service.handleJoystickInput(JoystickInput(angleDegrees = 0f, force = 1f))
+        assertEquals(0f to 0f, knob(view))
+
+        service.showJoystick()
+
+        assertTrue(knob(view).first > 0f)
+    }
+
+    private fun knob(of: JoystickView): Pair<Float, Float> =
+        ReflectionHelpers.getField<Float>(of, "knobOffsetX") to ReflectionHelpers.getField<Float>(of, "knobOffsetY")
+
     private fun releaseAfterUnlockAndRestart(mode: MockMode) {
         service.setIsLocked(true)
         touch(MotionEvent.ACTION_DOWN, 270f, 150f)

@@ -1,6 +1,12 @@
 package com.locationjoystick.feature.widget.impl
 
+import android.view.View
+import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -17,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.core.view.children
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjTheme
 import com.locationjoystick.core.model.ActiveMode
@@ -27,13 +34,17 @@ import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
 import com.locationjoystick.core.model.RouteProgress
 import com.locationjoystick.core.model.SpeedUnit
+import com.locationjoystick.feature.joystick.impl.JoystickInput
+import com.locationjoystick.feature.joystick.impl.JoystickView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -41,8 +52,42 @@ class ClassicCompactOverlayTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private lateinit var hostView: View
+
+    /** The pads on screen. Compact and minimized each have their own. */
+    private fun pads(view: View = hostView): List<JoystickView> =
+        when (view) {
+            is JoystickView -> listOf(view)
+            is ViewGroup -> view.children.flatMap { pads(it) }.toList()
+            else -> emptyList()
+        }
+
+    @Test
+    fun `a locked stick keeps its position when the overlay shrinks and grows`() {
+        var mode by mutableStateOf(ClassicCompactMode.COMPACT)
+        setOverlay(
+            currentMode = { mode },
+            realPad = true,
+            joystickLocked = true,
+            heldInput = JoystickInput(angleDegrees = 0f, force = 1f),
+        )
+        val compact = pads().single()
+
+        for (next in listOf(ClassicCompactMode.MINIMIZED, ClassicCompactMode.COMPACT)) {
+            mode = next
+            composeRule.waitForIdle()
+
+            val pad = pads().single()
+            assertNotSame(compact, pad)
+            assertTrue(ReflectionHelpers.getField<Float>(pad, "knobOffsetX") > 0f)
+        }
+    }
+
     private fun setOverlay(
         mode: ClassicCompactMode = ClassicCompactMode.COMPACT,
+        currentMode: () -> ClassicCompactMode = { mode },
+        realPad: Boolean = false,
+        heldInput: JoystickInput? = null,
         features: List<AppFeature> =
             listOf(
                 AppFeature.MAP_FLOATING,
@@ -80,9 +125,10 @@ class ClassicCompactOverlayTest {
         onGoBack: (() -> Unit)? = {},
     ) {
         composeRule.setContent {
+            hostView = LocalView.current
             LjTheme(guidedPath = GuidedPath.DEFAULT, darkTheme = true) {
                 ClassicCompactOverlay(
-                    mode = mode,
+                    mode = currentMode(),
                     features = features,
                     activeProfileId = activeProfileId,
                     activeSpeedMps = activeSpeedMps,
@@ -107,7 +153,7 @@ class ClassicCompactOverlayTest {
                     roamingControls = RoamingControlsState(false, MovementState.Manual(MockMode.TELEPORT), {}, {}, {}),
                     hasPendingCompletion = hasPendingCompletion,
                     sections = emptyList(),
-                    joystickCallbacks = ClassicCompactJoystickCallbacks({}, {}, { true }, onToggleLock),
+                    joystickCallbacks = ClassicCompactJoystickCallbacks({}, {}, { true }, onToggleLock, { heldInput }),
                     onSelectSpeedProfile = onSelectSpeedProfile,
                     onOpenRoutesPicker = onOpenRoutesPicker,
                     onFeatureClicked = onFeatureClicked,
@@ -120,7 +166,7 @@ class ClassicCompactOverlayTest {
                     onDragMove = { _, _ -> },
                     scalePct = scalePct,
                     routeProgress = routeProgress,
-                    padContent = { mod -> Box(modifier = mod.testTag("compact_pad")) },
+                    padContent = if (realPad) null else ({ mod -> Box(modifier = mod.testTag("compact_pad")) }),
                 )
             }
         }

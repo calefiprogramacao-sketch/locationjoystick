@@ -134,6 +134,9 @@ class JoystickOverlayService : OverlayService() {
             }
         }
 
+    /** Direction a locked stick keeps. A stick view created meanwhile must show it, not a centred knob. */
+    val heldInput: JoystickInput? get() = (state.value as? JoystickInputState.Locked)?.input
+
     override fun onCreate() {
         super.onCreate()
         overlayHelper.registerOverlayVisibilityReceiver(this, this)
@@ -230,6 +233,8 @@ class JoystickOverlayService : OverlayService() {
     fun showJoystick() {
         if (joystickStyle == JoystickStyle.CLASSIC_COMPACT) return
         showOverlay()
+        // The stick embedded in Classic compact may have set the direction before a style change.
+        heldInput?.let { (overlayView as? JoystickView)?.showInput(it) }
     }
 
     /** Processes live joystick input from either the standalone view or an embedded overlay pad. */

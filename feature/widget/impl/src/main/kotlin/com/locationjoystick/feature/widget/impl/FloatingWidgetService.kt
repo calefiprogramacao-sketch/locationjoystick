@@ -575,6 +575,7 @@ class FloatingWidgetService :
                                     onReleased = { joystickService?.handleJoystickReleased() },
                                     shouldResetOnRelease = { !joystickLockedFlow.value },
                                     onToggleLock = { toggleClassicCompactLock() },
+                                    heldInput = { joystickService?.heldInput },
                                 ),
                             onSelectSpeedProfile = { profileId -> selectSpeedProfile(profileId) },
                             onOpenRoutesPicker = {

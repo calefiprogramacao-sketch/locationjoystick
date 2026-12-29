@@ -134,6 +134,8 @@ internal data class ClassicCompactJoystickCallbacks(
     val onReleased: () -> Unit,
     val shouldResetOnRelease: () -> Boolean,
     val onToggleLock: () -> Unit,
+    /** Direction a locked stick keeps while no finger is on it. */
+    val heldInput: () -> JoystickInput? = { null },
 )
 
 /**
@@ -998,8 +1000,10 @@ private fun EmbeddedJoystickPad(
     AndroidView(
         modifier = modifier,
         factory = { context ->
+            // Compact and minimized each build their own pad, so a new one must pick up a locked direction.
             JoystickView(context).apply {
                 showMoveHandle = true
+                callbacks.heldInput()?.let(::showInput)
             }
         },
         update = { view ->

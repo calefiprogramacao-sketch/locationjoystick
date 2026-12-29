@@ -112,6 +112,7 @@ class JoystickView
                 field = value
                 // Transitioning locked → unlocked: snap knob back to centre
                 if (wasLocked && !value) {
+                    shownInput = null
                     knobOffsetX = 0f
                     knobOffsetY = 0f
                     onInputChanged?.invoke(JoystickInput(angleDegrees = 0f, force = 0f))
@@ -199,6 +200,9 @@ class JoystickView
         private var knobOffsetX = 0f
         private var knobOffsetY = 0f
 
+        /** Set by [showInput] until a touch or an unlock moves the knob. The first layout comes after it. */
+        private var shownInput: JoystickInput? = null
+
         /** Which pointer is controlling the drag handle (-1 = none). */
         private var dragPointerId = -1
 
@@ -259,6 +263,24 @@ class JoystickView
             handleCx = handleRadius * 1.1f
             handleCy = handleRadius * 1.1f
             handleHitRadius = max(handleRadius, MIN_HANDLE_TOUCH_TARGET_DP / 2f * resources.displayMetrics.density)
+
+            shownInput?.let(::placeKnob)
+        }
+
+        /** Puts the knob where [input] came from, without reporting it: the movement already runs. */
+        fun showInput(input: JoystickInput) {
+            shownInput = input
+            placeKnob(input)
+            invalidate()
+        }
+
+        /** Inverse of the touch mapping in [handleJoystickXY]. */
+        private fun placeKnob(input: JoystickInput) {
+            val distance = if (input.force > 0f) deadzoneRadius + input.force * (outerRadius - deadzoneRadius) else 0f
+            val visualDistance = min(distance, outerRadius - knobRadius)
+            val angle = Math.toRadians(input.angleDegrees.toDouble()).toFloat()
+            knobOffsetX = visualDistance * kotlin.math.cos(angle)
+            knobOffsetY = visualDistance * kotlin.math.sin(angle)
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -539,6 +561,7 @@ class JoystickView
         ): Boolean {
             snapBackAnimator?.cancel()
             snapBackAnimator = null
+            shownInput = null
 
             val dx = x - centerX
             val dy = y - centerY
