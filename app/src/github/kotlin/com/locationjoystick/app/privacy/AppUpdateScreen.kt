@@ -26,12 +26,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.app.R
 import com.locationjoystick.app.WhatsNewGroups
 import com.locationjoystick.app.groupWhatsNewEntries
-import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjButton
 import com.locationjoystick.core.designsystem.component.LjOutlinedButton
 import com.locationjoystick.core.designsystem.component.LjScaffold
+import com.locationjoystick.core.designsystem.component.installedVersionName
 
 @Composable
 fun AppUpdateScreen(
@@ -63,7 +63,7 @@ fun AppUpdateScreen(
             verticalArrangement = Arrangement.spacedBy(LjSpacing.md),
         ) {
             Text(
-                stringResource(R.string.app_update_current, AppConstants.AppInfo.MOD_VERSION_NAME),
+                stringResource(R.string.app_update_current, installedVersionName()),
                 style = MaterialTheme.typography.bodyMedium,
             )
             LjButton(onClick = viewModel::update, enabled = !op.isBusy) { Text(stringResource(R.string.app_update_button)) }

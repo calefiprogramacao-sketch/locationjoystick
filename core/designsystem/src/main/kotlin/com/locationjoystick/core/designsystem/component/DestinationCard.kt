@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.R
 
@@ -185,7 +184,7 @@ private fun DestinationHubHeaderText() {
     )
     Spacer(modifier = Modifier.height(LjSpacing.xs))
     Text(
-        text = stringResource(R.string.destination_card_version, AppConstants.AppInfo.MOD_VERSION_NAME),
+        text = stringResource(R.string.destination_card_version, installedVersionName()),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,

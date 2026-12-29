@@ -55,6 +55,7 @@ import com.locationjoystick.core.designsystem.component.LjPrimaryButton
 import com.locationjoystick.core.designsystem.component.LjScaffold
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.WideContentClamp
+import com.locationjoystick.core.designsystem.component.installedVersionName
 import com.locationjoystick.core.location.rememberSpoofToggleState
 import com.locationjoystick.core.model.AppLanguage
 import com.locationjoystick.core.model.GuidedPath
@@ -216,7 +217,7 @@ internal fun OnboardingScreen(
             Spacer(modifier = Modifier.height(LjSpacing.xs))
 
             Text(
-                text = stringResource(R.string.onboarding_version, AppConstants.AppInfo.MOD_VERSION_NAME),
+                text = stringResource(R.string.onboarding_version, installedVersionName()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

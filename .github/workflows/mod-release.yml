@@ -7,17 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag (e.g. v1.9.0-mod-ddf-v04)'
+        description: 'Release tag, e.g. v1.9.0-mod-ddf-v07. The APK version comes from it.'
         required: true
-        default: 'v1.9.0-mod-ddf-v04'
-      mod_version_name:
-        description: 'Android versionName (e.g. 1.9.0_MOD_by_DDF_v04)'
-        required: true
-        default: '1.9.0_MOD_by_DDF_v04'
-      mod_version_code:
-        description: 'Android versionCode (e.g. 11005)'
-        required: true
-        default: '11005'
 
 permissions:
   contents: write
@@ -52,19 +43,21 @@ jobs:
 
       - name: Resolve release metadata
         id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag_name }}"
-            VNAME="${{ inputs.mod_version_name }}"
-            VCODE="${{ inputs.mod_version_code }}"
+            TAG="$INPUT_TAG"
           else
             TAG="${GITHUB_REF_NAME}"
-            VNAME=$(grep -oP '(?<=MOD_VERSION_NAME = ")[^"]+' core/common/src/main/kotlin/com/locationjoystick/core/common/constants/AppConstants.kt | sed 's/\${VERSION_NAME}/1.9.0/')
-            if [ -z "$VNAME" ]; then
-              VNAME="${TAG#v}"
-            fi
-            VCODE=11005
           fi
+          # The tag is the only place that names the version. v04 shipped as code 11005, so code = 11001 + mod number.
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-mod-ddf-v([0-9]+)$ ]]; then
+            echo "Tag '$TAG' is not like v1.9.0-mod-ddf-v07" >&2
+            exit 1
+          fi
+          VNAME="${BASH_REMATCH[1]}_MOD_by_DDF_v${BASH_REMATCH[2]}"
+          VCODE=$((11001 + 10#${BASH_REMATCH[2]}))
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version_name=${VNAME}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VCODE}" >> "$GITHUB_OUTPUT"

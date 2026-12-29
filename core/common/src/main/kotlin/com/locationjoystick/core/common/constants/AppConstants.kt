@@ -535,8 +535,6 @@ object AppConstants {
 
     object AppInfo {
         const val VERSION_NAME = "1.9.0" // x-release-please-version
-        const val MOD_VERSION_NAME = "${VERSION_NAME}_MOD_by_DDF_v04"
-        const val MOD_DISPLAY_VERSION = "v$MOD_VERSION_NAME"
         const val GITHUB_REPO_SLUG = "calefiprogramacao-sketch/locationjoystick"
         const val GITHUB_ISSUES_URL = "https://github.com/$GITHUB_REPO_SLUG/issues/new?template=bug_report.yml"
         const val DOCS_URL = "https://locationjoystick.shrtcts.fr/"
