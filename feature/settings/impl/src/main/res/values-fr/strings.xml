@@ -261,4 +261,9 @@
     <string name="settings_menus_classic_compact_lock_corner_desc">"Mini bouton de verrouillage en haut à droite du cercle du joystick."</string>
     <string name="settings_menus_classic_compact_lock_center">"Centre du joystick"</string>
     <string name="settings_menus_classic_compact_lock_center_desc">"Appuyez brièvement au centre pour verrouiller ; glissez pour vous déplacer."</string>
+    <string name="settings_menus_lock_on_start">"Verrouillage au démarrage"</string>
+    <string name="settings_menus_lock_on_start_desc">"Choisissez si le verrouillage du joystick est déjà actif quand vous touchez Démarrer. Vous ne bougez pas avant de tirer le joystick."</string>
+    <string name="settings_menus_lock_on_start_off">"Toujours désactivé"</string>
+    <string name="settings_menus_lock_on_start_on">"Toujours activé"</string>
+    <string name="settings_menus_lock_on_start_last">"Garder le dernier état"</string>
 </resources>

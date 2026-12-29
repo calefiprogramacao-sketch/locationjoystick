@@ -31,6 +31,7 @@ import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.ExportData
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RoamingDefaults
@@ -676,6 +677,10 @@ class SettingsViewModel
 
         fun setClassicCompactLockPosition(position: ClassicCompactLockPosition) {
             save { settingsRepository.setClassicCompactLockPosition(position) }
+        }
+
+        fun setJoystickLockOnStart(mode: JoystickLockOnStart) {
+            save { settingsRepository.setJoystickLockOnStart(mode) }
         }
 
         fun checkScreenServiceGranted() {

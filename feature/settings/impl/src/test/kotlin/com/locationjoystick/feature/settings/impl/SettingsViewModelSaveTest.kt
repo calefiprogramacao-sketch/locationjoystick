@@ -24,6 +24,7 @@ import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GroupedListKind
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
@@ -792,6 +793,14 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
                         .fromName(position),
             )
         }
+
+    override fun getJoystickLockOnStart(): Flow<JoystickLockOnStart> = flowOf(edited.settings.joystickLockOnStart)
+
+    override suspend fun setJoystickLockOnStart(mode: JoystickLockOnStart) = editSettings { copy(joystickLockOnStart = mode) }
+
+    override fun getJoystickLastLocked(): Flow<Boolean> = flowOf(false)
+
+    override suspend fun setJoystickLastLocked(locked: Boolean) = Unit
 
     override fun getWhatsNewLastSeenVersion(): Flow<String> = flowOf("")
 

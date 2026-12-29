@@ -261,4 +261,9 @@
     <string name="settings_menus_classic_compact_lock_corner_desc">"在搖桿圓環右上角顯示迷你鎖定按鈕。"</string>
     <string name="settings_menus_classic_compact_lock_center">"搖桿中心"</string>
     <string name="settings_menus_classic_compact_lock_center_desc">"輕觸中心搖桿切換鎖定，拖曳照常移動。"</string>
+    <string name="settings_menus_lock_on_start">"開始時鎖定"</string>
+    <string name="settings_menus_lock_on_start_desc">"選擇點按「開始」時搖桿鎖定是否已開啟。拉動搖桿之前不會移動。"</string>
+    <string name="settings_menus_lock_on_start_off">"一律關閉"</string>
+    <string name="settings_menus_lock_on_start_on">"一律開啟"</string>
+    <string name="settings_menus_lock_on_start_last">"記住上次狀態"</string>
 </resources>

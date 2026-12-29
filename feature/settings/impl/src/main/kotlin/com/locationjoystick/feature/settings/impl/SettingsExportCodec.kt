@@ -9,6 +9,7 @@ import com.locationjoystick.core.model.ExportData
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
@@ -89,6 +90,7 @@ internal object SettingsExportCodec {
         settingsObj.put("joystickStyle", data.settings.joystickStyle.name)
         settingsObj.put("classicCompactScalePct", data.settings.classicCompactScalePct)
         settingsObj.put("classicCompactLockPosition", data.settings.classicCompactLockPosition.name)
+        settingsObj.put("joystickLockOnStart", data.settings.joystickLockOnStart.name)
         settingsObj.put("realismBearingHoldIdle", data.settings.bearingHoldOnIdle)
         settingsObj.put("realismAltitudeEnabled", data.settings.altitudeEnabled)
         settingsObj.put("realismWarmupEnabled", data.settings.warmupEnabled)
@@ -297,6 +299,7 @@ internal object SettingsExportCodec {
                 )
         val classicCompactLockPosition =
             ClassicCompactLockPosition.fromName(settingsObj.optString("classicCompactLockPosition"))
+        val joystickLockOnStart = JoystickLockOnStart.fromName(settingsObj.optString("joystickLockOnStart"))
         val guidedPath = GuidedPath.fromName(settingsObj.optString("guidedPath"))
         val disabledGeocodingProviders =
             settingsObj
@@ -405,6 +408,7 @@ internal object SettingsExportCodec {
                 joystickStyle = joystickStyle,
                 classicCompactScalePct = classicCompactScalePct,
                 classicCompactLockPosition = classicCompactLockPosition,
+                joystickLockOnStart = joystickLockOnStart,
                 bearingHoldOnIdle = bearingHoldOnIdle,
                 altitudeEnabled = altitudeEnabled,
                 warmupEnabled = warmupEnabled,

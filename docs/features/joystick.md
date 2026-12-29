@@ -36,6 +36,10 @@ Lock keeps the stick's direction after release.
 - The move handle is hit-tested as a circle, at least 48 dp wide, that never reaches onto the stick ring. A square corner zone let a diagonal push near the ring edge pick up the overlay.
 - Only the lock button in the widget (or, in Classic compact `JOYSTICK_CENTER` mode, a quick tap on the center knob below touch slop) toggles lock. Dragging the overlay handle does not change lock or pause anything.
 - A stick view created while a locked stick moves starts with its knob on that direction. The two sizes of Classic compact each build their own view, and a centred knob would say that nothing moves.
+- Lock on start (`JoystickLockOnStart`) is a setting for both overlay styles: off, on, or as the last session left it.
+  - Off is the default. A stick that keeps walking after release surprises a user who did not choose it.
+  - Only the lock returns, never the direction. A start must not walk by itself.
+  - A session is the life of the joystick service, so parking the widget ends it too.
 - A retained locked direction is ignored while a route, roam, walk or follower owns the position. It is also ignored while those sessions are paused, so a paused session does not move by itself.
 
 ## Cleanup

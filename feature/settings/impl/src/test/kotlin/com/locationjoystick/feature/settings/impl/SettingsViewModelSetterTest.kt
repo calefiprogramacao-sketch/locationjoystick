@@ -10,6 +10,7 @@ import com.locationjoystick.core.data.RouteRepository
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.TapToWalkMove
@@ -193,6 +194,14 @@ class SettingsViewModelSetterTest {
                 com.locationjoystick.core.model.ClassicCompactLockPosition.JOYSTICK_CORNER,
                 viewModel.loaded.settings.classicCompactLockPosition,
             )
+        }
+
+    @Test
+    fun `setJoystickLockOnStart`() =
+        runTest(testDispatcher) {
+            backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
+            viewModel.setJoystickLockOnStart(JoystickLockOnStart.LAST)
+            assertEquals(JoystickLockOnStart.LAST, viewModel.loaded.settings.joystickLockOnStart)
         }
 
     @Test

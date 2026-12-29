@@ -490,6 +490,10 @@ fun SettingsRoute(
                     viewModel.setClassicCompactLockPosition(action.position)
                 }
 
+                is SettingsAction.SetJoystickLockOnStart -> {
+                    viewModel.setJoystickLockOnStart(action.mode)
+                }
+
                 is SettingsAction.SetLanguage -> {
                     viewModel.setLanguage(action.tag)
                     (context as? Activity)?.recreate()

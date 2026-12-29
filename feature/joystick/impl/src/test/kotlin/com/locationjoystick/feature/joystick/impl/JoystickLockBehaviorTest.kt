@@ -3,6 +3,7 @@ package com.locationjoystick.feature.joystick.impl
 import android.os.SystemClock
 import android.view.MotionEvent
 import com.locationjoystick.core.data.LocationRepository
+import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.data.SpoofingEvent
 import com.locationjoystick.core.location.MapController
 import com.locationjoystick.core.location.MockLocationService
@@ -11,10 +12,16 @@ import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.isPaused
 import io.mockk.clearMocks
+import io.mockk.coEvery
+import io.mockk.coVerifyOrder
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -282,6 +289,39 @@ class JoystickLockBehaviorTest {
         service.showJoystick()
 
         assertTrue(knob(view).first > 0f)
+    }
+
+    @Test
+    fun `a session that starts locked does not move and saves later changes in order`() {
+        val settings = mockk<SettingsRepository>(relaxed = true)
+        coEvery { settings.isJoystickLockedOnStart() } returns true
+        service.settingsRepository = settings
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        scope.launch { service.restoreAndRememberLock() }
+
+        assertTrue(service.isLocked.value)
+        assertTrue(view.isLocked)
+        assertNull(service.inputState.input)
+        assertNull(service.inputState.job)
+
+        service.setIsLocked(false)
+        scope.cancel()
+        coVerifyOrder {
+            settings.setJoystickLastLocked(true)
+            settings.setJoystickLastLocked(false)
+        }
+    }
+
+    @Test
+    fun `a session starts unlocked when the setting says so`() {
+        val settings = mockk<SettingsRepository>(relaxed = true)
+        coEvery { settings.isJoystickLockedOnStart() } returns false
+        service.settingsRepository = settings
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        scope.launch { service.restoreAndRememberLock() }
+
+        assertFalse(service.isLocked.value)
+        scope.cancel()
     }
 
     private fun knob(of: JoystickView): Pair<Float, Float> =

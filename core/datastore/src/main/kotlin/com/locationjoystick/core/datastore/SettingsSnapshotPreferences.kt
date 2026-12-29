@@ -39,6 +39,7 @@ import com.locationjoystick.core.model.AppSettings
 import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
@@ -112,6 +113,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.JOYSTICK_STYLE] = settings.joystickStyle.name
             prefs[Keys.CLASSIC_COMPACT_SCALE_PCT] = settings.classicCompactScalePct.coerceClassicCompactScalePct()
             prefs[Keys.CLASSIC_COMPACT_LOCK_POSITION] = settings.classicCompactLockPosition.name
+            prefs[Keys.JOYSTICK_LOCK_ON_START] = settings.joystickLockOnStart.name
             prefs[Keys.REMEMBER_LAST_LOCATION] = settings.rememberLastLocation
             prefs[Keys.MAP_FOLLOWS_LOCATION] = settings.mapFollowsLocation
             prefs[Keys.MAP_TILE_SOURCE] = settings.mapTileSource.name
@@ -174,6 +176,7 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                             ?: AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT
                     ).coerceClassicCompactScalePct(),
                 classicCompactLockPosition = ClassicCompactLockPosition.fromName(prefs[Keys.CLASSIC_COMPACT_LOCK_POSITION]),
+                joystickLockOnStart = JoystickLockOnStart.fromName(prefs[Keys.JOYSTICK_LOCK_ON_START]),
                 featureOrder = parseFeatureOrder(prefs[Keys.FEATURE_ORDER]),
                 enabledWidgetFeatures = resolveWidgetItems(prefs).mapNotNull { it.toAppFeature() }.toSet(),
                 enabledMapFeatures = resolveMapFabItems(prefs).mapNotNull { it.toAppFeature() }.toSet(),

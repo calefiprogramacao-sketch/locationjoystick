@@ -142,6 +142,7 @@ class JoystickOverlayService : OverlayService() {
         overlayHelper.registerOverlayVisibilityReceiver(this, this)
         val bound = overlayHelper.bindTrackedService(this, Intent(this, MockLocationService::class.java), serviceConnection)
         if (!bound) Log.e(TAG, "Failed to bind MockLocationService — position vector updates will be skipped")
+        serviceScope.launch { restoreAndRememberLock() }
         serviceScope.launch {
             settingsRepository.getActiveSpeedProfile().collect { profile ->
                 _cachedProfile.value = profile
@@ -201,6 +202,17 @@ class JoystickOverlayService : OverlayService() {
         transition { if (value) it.locked() else JoystickInputState.Idle }
         if (!value) resetEngineAfterStick()
         Log.d(TAG, "Joystick locked: $value")
+    }
+
+    /**
+     * This service lives as long as a session, so its creation is the start. Only the lock returns, never a
+     * direction: a start must not walk by itself. One collector writes, so quick taps are saved in order.
+     */
+    internal suspend fun restoreAndRememberLock() {
+        if (settingsRepository.isJoystickLockedOnStart()) {
+            withContext(Dispatchers.Main.immediate) { transition { it.locked() } }
+        }
+        isLocked.collect { settingsRepository.setJoystickLastLocked(it) }
     }
 
     @Synchronized

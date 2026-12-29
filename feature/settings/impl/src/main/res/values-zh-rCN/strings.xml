@@ -261,4 +261,9 @@
     <string name="settings_menus_classic_compact_lock_corner_desc">"在摇杆圆环右上角显示迷你锁定按钮。"</string>
     <string name="settings_menus_classic_compact_lock_center">"摇杆中心"</string>
     <string name="settings_menus_classic_compact_lock_center_desc">"轻点中心摇杆切换锁定，拖动照常移动。"</string>
+    <string name="settings_menus_lock_on_start">"开始时锁定"</string>
+    <string name="settings_menus_lock_on_start_desc">"选择点按“开始”时摇杆锁定是否已开启。拉动摇杆之前不会移动。"</string>
+    <string name="settings_menus_lock_on_start_off">"始终关闭"</string>
+    <string name="settings_menus_lock_on_start_on">"始终开启"</string>
+    <string name="settings_menus_lock_on_start_last">"记住上次状态"</string>
 </resources>

@@ -13,6 +13,7 @@ import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
@@ -214,6 +215,18 @@ class SettingsRepository
 
         fun getClassicCompactLockPosition(): Flow<ClassicCompactLockPosition> =
             dataSource.getClassicCompactLockPosition().map(ClassicCompactLockPosition::fromName)
+
+        suspend fun setJoystickLockOnStart(mode: JoystickLockOnStart) = dataSource.setJoystickLockOnStart(mode)
+
+        suspend fun setJoystickLastLocked(locked: Boolean) = dataSource.setJoystickLastLocked(locked)
+
+        /** Whether a starting session begins with the joystick locked. */
+        suspend fun isJoystickLockedOnStart(): Boolean =
+            when (dataSource.getJoystickLockOnStart().first()) {
+                JoystickLockOnStart.OFF -> false
+                JoystickLockOnStart.ON -> true
+                JoystickLockOnStart.LAST -> dataSource.getJoystickLastLocked().first()
+            }
 
         fun getWhatsNewLastSeenVersion(): Flow<String> = dataSource.getWhatsNewLastSeenVersion()
 

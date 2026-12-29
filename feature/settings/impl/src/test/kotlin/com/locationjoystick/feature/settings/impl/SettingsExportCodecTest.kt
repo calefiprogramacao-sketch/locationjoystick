@@ -5,6 +5,7 @@ import com.locationjoystick.core.model.AppSettings
 import com.locationjoystick.core.model.ExportData
 import com.locationjoystick.core.model.FavoriteLocation
 import com.locationjoystick.core.model.GeocodingProviderId
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.Route
 import com.locationjoystick.core.model.RouteType
@@ -614,5 +615,15 @@ class SettingsExportCodecTest {
             com.locationjoystick.core.model.ClassicCompactLockPosition.BOTTOM_BAR,
             SettingsExportCodec.parseExportData(legacy).settings.classicCompactLockPosition,
         )
+    }
+
+    @Test
+    fun `round-trip preserves joystickLockOnStart and defaults legacy exports to OFF`() {
+        val data = minimalExportData().let { it.copy(settings = it.settings.copy(joystickLockOnStart = JoystickLockOnStart.LAST)) }
+        val json = SettingsExportCodec.serializeExportData(data)
+        assertEquals(JoystickLockOnStart.LAST, SettingsExportCodec.parseExportData(json).settings.joystickLockOnStart)
+
+        val legacy = JSONObject(json).apply { getJSONObject("settings").remove("joystickLockOnStart") }.toString()
+        assertEquals(JoystickLockOnStart.OFF, SettingsExportCodec.parseExportData(legacy).settings.joystickLockOnStart)
     }
 }

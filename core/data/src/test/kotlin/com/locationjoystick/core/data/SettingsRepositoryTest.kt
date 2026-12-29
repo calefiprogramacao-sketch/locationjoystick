@@ -12,6 +12,7 @@ import com.locationjoystick.core.model.AppSettings
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RealPositionSnapshot
@@ -47,6 +48,23 @@ class SettingsRepositoryTest {
         fakeDataSource = FakeAppPreferencesDataSource()
         repository = SettingsRepository(fakeDataSource)
     }
+
+    // joystick lock on start
+
+    @Test
+    fun `the lock on start follows the setting and the last session`() =
+        runTest {
+            repository.setJoystickLastLocked(true)
+            assertFalse(repository.isJoystickLockedOnStart())
+
+            repository.setJoystickLockOnStart(JoystickLockOnStart.LAST)
+            assertTrue(repository.isJoystickLockedOnStart())
+            repository.setJoystickLastLocked(false)
+            assertFalse(repository.isJoystickLockedOnStart())
+
+            repository.setJoystickLockOnStart(JoystickLockOnStart.ON)
+            assertTrue(repository.isJoystickLockedOnStart())
+        }
 
     // adoptNewHotLocations
 
@@ -1634,6 +1652,21 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setClassicCompactLockPosition(position: String) {
         classicCompactLockPositionFlow.value = position
+    }
+
+    val joystickLockOnStartFlow = MutableStateFlow(JoystickLockOnStart.OFF)
+    val joystickLastLockedFlow = MutableStateFlow(false)
+
+    override fun getJoystickLockOnStart(): Flow<JoystickLockOnStart> = joystickLockOnStartFlow
+
+    override suspend fun setJoystickLockOnStart(mode: JoystickLockOnStart) {
+        joystickLockOnStartFlow.value = mode
+    }
+
+    override fun getJoystickLastLocked(): Flow<Boolean> = joystickLastLockedFlow
+
+    override suspend fun setJoystickLastLocked(locked: Boolean) {
+        joystickLastLockedFlow.value = locked
     }
 
     override fun getWhatsNewLastSeenVersion(): Flow<String> = whatsNewLastSeenVersionFlow

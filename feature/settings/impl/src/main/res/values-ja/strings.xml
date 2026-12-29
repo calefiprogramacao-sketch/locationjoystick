@@ -261,4 +261,9 @@
     <string name="settings_menus_classic_compact_lock_corner_desc">"ジョイスティックの右上にミニロックボタンを配置します。"</string>
     <string name="settings_menus_classic_compact_lock_center">"ジョイスティックの中央"</string>
     <string name="settings_menus_classic_compact_lock_center_desc">"中央ノブを軽くタップしてロック切替、ドラッグで通常移動します。"</string>
+    <string name="settings_menus_lock_on_start">"開始時のロック"</string>
+    <string name="settings_menus_lock_on_start_desc">"開始をタップしたときに、ジョイスティックのロックを最初からオンにするか選びます。スティックを倒すまで移動しません。"</string>
+    <string name="settings_menus_lock_on_start_off">"常にオフ"</string>
+    <string name="settings_menus_lock_on_start_on">"常にオン"</string>
+    <string name="settings_menus_lock_on_start_last">"前回の状態を記憶"</string>
 </resources>

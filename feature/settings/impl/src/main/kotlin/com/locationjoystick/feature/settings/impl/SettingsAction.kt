@@ -4,6 +4,7 @@ import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.GeocodingProviderId
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.MapTileSource
 import com.locationjoystick.core.model.RoamingDefaults
@@ -283,6 +284,10 @@ internal sealed class SettingsAction {
 
     data class SetClassicCompactLockPosition(
         val position: ClassicCompactLockPosition,
+    ) : SettingsAction()
+
+    data class SetJoystickLockOnStart(
+        val mode: JoystickLockOnStart,
     ) : SettingsAction()
 
     data class SetLanguage(

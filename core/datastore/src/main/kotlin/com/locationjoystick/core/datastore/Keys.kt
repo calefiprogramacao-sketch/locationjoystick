@@ -37,6 +37,8 @@ internal object Keys {
     val JOYSTICK_STYLE = stringPreferencesKey("joystick_style")
     val CLASSIC_COMPACT_SCALE_PCT = intPreferencesKey("classic_compact_scale_pct")
     val CLASSIC_COMPACT_LOCK_POSITION = stringPreferencesKey("classic_compact_lock_position")
+    val JOYSTICK_LOCK_ON_START = stringPreferencesKey("joystick_lock_on_start")
+    val JOYSTICK_LAST_LOCKED = booleanPreferencesKey("joystick_last_locked")
     val MAP_TILE_SOURCE = stringPreferencesKey("map_tile_source")
     val GUIDED_PATH = stringPreferencesKey("guided_path")
     val ROUTE_START_CONFIG = stringPreferencesKey("route_start_config")

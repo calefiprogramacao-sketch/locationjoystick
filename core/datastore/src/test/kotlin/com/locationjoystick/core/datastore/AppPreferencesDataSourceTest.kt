@@ -11,6 +11,7 @@ import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GroundCalibration
 import com.locationjoystick.core.model.GroupedListKind
 import com.locationjoystick.core.model.GuidedPath
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
 import com.locationjoystick.core.model.RealPositionSnapshot
@@ -331,6 +332,26 @@ class AppPreferencesDataSourceTest {
             assertEquals(
                 AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
                 dataSource.getClassicCompactScalePct().first(),
+            )
+        }
+
+    @Test
+    fun `joystick lock on start defaults to OFF and round-trips apart from the last lock`() =
+        runTest {
+            assertEquals(JoystickLockOnStart.OFF, dataSource.getJoystickLockOnStart().first())
+            assertFalse(dataSource.getJoystickLastLocked().first())
+
+            dataSource.setJoystickLockOnStart(JoystickLockOnStart.LAST)
+            dataSource.setJoystickLastLocked(true)
+
+            assertEquals(JoystickLockOnStart.LAST, dataSource.getJoystickLockOnStart().first())
+            assertTrue(dataSource.getJoystickLastLocked().first())
+            assertEquals(
+                JoystickLockOnStart.LAST,
+                dataSource
+                    .getSettingsSnapshot()
+                    .first()
+                    .settings.joystickLockOnStart,
             )
         }
 

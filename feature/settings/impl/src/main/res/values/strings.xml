@@ -261,4 +261,9 @@
     <string name="settings_menus_classic_compact_lock_corner_desc">"Mini lock button on the top-right edge of the joystick circle."</string>
     <string name="settings_menus_classic_compact_lock_center">"Joystick center"</string>
     <string name="settings_menus_classic_compact_lock_center_desc">"Tap the center knob quickly to toggle lock; drag to move as usual."</string>
+    <string name="settings_menus_lock_on_start">"Lock when you start"</string>
+    <string name="settings_menus_lock_on_start_desc">"Choose if the joystick lock is already on when you tap Start. You do not move until you pull the stick."</string>
+    <string name="settings_menus_lock_on_start_off">"Always off"</string>
+    <string name="settings_menus_lock_on_start_on">"Always on"</string>
+    <string name="settings_menus_lock_on_start_last">"Remember last"</string>
 </resources>

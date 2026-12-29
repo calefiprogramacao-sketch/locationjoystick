@@ -40,6 +40,7 @@ interface PreferencesDataSource :
     ReconnectPreferences,
     ExternalTeleportPreferences,
     LaunchAfterStartPreferences,
+    JoystickLockPreferences,
     CollapsedGroupsPreferences,
     SettingsSnapshotPreferences {
     /** Gets the current speed profiles (slow walk/walk/run/bike/drive speeds and active profile ID). */
@@ -487,6 +488,7 @@ class AppPreferencesDataSource
         ReconnectPreferences by ReconnectStore(dataStore),
         ExternalTeleportPreferences by ExternalTeleportStore(dataStore),
         LaunchAfterStartPreferences by LaunchAfterStartStore(dataStore),
+        JoystickLockPreferences by JoystickLockStore(dataStore),
         CollapsedGroupsPreferences by CollapsedGroupsStore(dataStore),
         SettingsSnapshotPreferences by SettingsSnapshotStore(dataStore) {
         override fun getSpeedProfiles(): Flow<SpeedProfilePreferences> =

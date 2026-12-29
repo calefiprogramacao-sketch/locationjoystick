@@ -261,4 +261,9 @@
     <string name="settings_menus_classic_compact_lock_corner_desc">"Mini botão de bloqueio na borda superior direita do círculo do joystick."</string>
     <string name="settings_menus_classic_compact_lock_center">"Centro do joystick"</string>
     <string name="settings_menus_classic_compact_lock_center_desc">"Toque rápido no centro do analógico para bloquear/desbloquear; arraste normalmente para andar."</string>
+    <string name="settings_menus_lock_on_start">"Bloqueio ao iniciar"</string>
+    <string name="settings_menus_lock_on_start_desc">"Escolha se o bloqueio do joystick já vem ligado quando você toca em Iniciar. Você só anda depois de puxar o analógico."</string>
+    <string name="settings_menus_lock_on_start_off">"Sempre desligado"</string>
+    <string name="settings_menus_lock_on_start_on">"Sempre ligado"</string>
+    <string name="settings_menus_lock_on_start_last">"Lembrar o último"</string>
 </resources>

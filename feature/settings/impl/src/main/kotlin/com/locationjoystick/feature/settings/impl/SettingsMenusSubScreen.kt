@@ -57,6 +57,7 @@ import com.locationjoystick.core.designsystem.component.speedProfileLabel
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.ClassicCompactLockPosition
 import com.locationjoystick.core.model.FeatureSurface
+import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.JoystickStyle
 import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.feature.settings.impl.R
@@ -132,6 +133,11 @@ private fun OverlayStyleSection(
             onSelect = { onAction(SettingsAction.SetClassicCompactLockPosition(it)) },
         )
     }
+    Spacer(modifier = Modifier.height(LjSpacing.md))
+    JoystickLockOnStartControl(
+        selected = uiState.settings.joystickLockOnStart,
+        onSelect = { onAction(SettingsAction.SetJoystickLockOnStart(it)) },
+    )
     Spacer(modifier = Modifier.height(LjSpacing.sm))
     LjSelectionRow(
         mode = LjSelectionMode.Multi,
@@ -180,6 +186,41 @@ private fun ClassicCompactLockPositionControl(
             title = stringResource(R.string.settings_menus_classic_compact_lock_center),
             description = stringResource(R.string.settings_menus_classic_compact_lock_center_desc),
         )
+    }
+}
+
+@Composable
+internal fun JoystickLockOnStartControl(
+    selected: JoystickLockOnStart,
+    onSelect: (JoystickLockOnStart) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.settings_menus_lock_on_start),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Spacer(modifier = Modifier.height(LjSpacing.xs))
+        Text(
+            text = stringResource(R.string.settings_menus_lock_on_start_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(LjSpacing.xs))
+        JoystickLockOnStart.entries.forEach { mode ->
+            LjSelectionRow(
+                mode = LjSelectionMode.Single,
+                checked = selected == mode,
+                onCheckedChange = { onSelect(mode) },
+                title =
+                    stringResource(
+                        when (mode) {
+                            JoystickLockOnStart.OFF -> R.string.settings_menus_lock_on_start_off
+                            JoystickLockOnStart.ON -> R.string.settings_menus_lock_on_start_on
+                            JoystickLockOnStart.LAST -> R.string.settings_menus_lock_on_start_last
+                        },
+                    ),
+            )
+        }
     }
 }
 

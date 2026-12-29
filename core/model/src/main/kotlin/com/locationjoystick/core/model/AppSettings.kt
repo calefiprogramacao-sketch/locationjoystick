@@ -6,6 +6,7 @@ data class AppSettings(
     val joystickStyle: JoystickStyle = JoystickStyle.FLOATING,
     val classicCompactScalePct: Int = 100,
     val classicCompactLockPosition: ClassicCompactLockPosition = ClassicCompactLockPosition.BOTTOM_BAR,
+    val joystickLockOnStart: JoystickLockOnStart = JoystickLockOnStart.OFF,
     val featureOrder: List<AppFeature> = AppFeature.DEFAULT_ORDER,
     val enabledWidgetFeatures: Set<AppFeature> = AppFeature.DEFAULT_WIDGET_ENABLED,
     val enabledMapFeatures: Set<AppFeature> = AppFeature.DEFAULT_MAP_ENABLED,
