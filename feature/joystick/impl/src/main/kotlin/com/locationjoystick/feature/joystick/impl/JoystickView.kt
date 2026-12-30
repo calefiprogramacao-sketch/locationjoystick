@@ -93,6 +93,31 @@ data class JoystickInput(
     val force: Float,
 )
 
+/**
+ * Ring and move handle radii in px, for a host that keeps its corner buttons outside the ring.
+ * The handle then sits flush in the top-left corner of the view.
+ */
+data class JoystickPadMetrics(
+    val ringRadius: Float,
+    val handleRadius: Float,
+)
+
+/** What the finger on the stick is doing. The move handle is a separate finger and not part of this. */
+private sealed interface StickTouch {
+    data object None : StickTouch
+
+    /** A touch on the center lock icon: a lock tap until it moves past the touch slop. */
+    data class CenterTap(
+        val pointerId: Int,
+        val downX: Float,
+        val downY: Float,
+    ) : StickTouch
+
+    data class Steering(
+        val pointerId: Int,
+    ) : StickTouch
+}
+
 @SuppressLint("ClickableViewAccessibility")
 class JoystickView
     @JvmOverloads
@@ -133,13 +158,22 @@ class JoystickView
             }
 
         /**
-         * When false, the top-left corner move grip is omitted and all touches steer the stick.
+         * When false, the top-left corner move grip is omitted and its corner does nothing.
          * Used when the pad is embedded inside an overlay card with its own drag handle.
          */
         var showMoveHandle: Boolean = true
             set(value) {
                 if (field == value) return
                 field = value
+                invalidate()
+            }
+
+        /** Null keeps the standalone layout, where both sizes follow the view size. */
+        var padMetrics: JoystickPadMetrics? = null
+            set(value) {
+                if (field == value) return
+                field = value
+                if (width > 0 && height > 0) layoutPad(width, height)
                 invalidate()
             }
 
@@ -206,10 +240,7 @@ class JoystickView
         /** Which pointer is controlling the drag handle (-1 = none). */
         private var dragPointerId = -1
 
-        /** Pointer currently testing whether a center touch is a quick lock tap or a drag (-1 = none). */
-        private var centerTapPointerId = -1
-        private var centerTapDownX = 0f
-        private var centerTapDownY = 0f
+        private var stickTouch: StickTouch = StickTouch.None
 
         private var snapBackAnimator: ValueAnimator? = null
 
@@ -224,9 +255,17 @@ class JoystickView
             oldh: Int,
         ) {
             super.onSizeChanged(w, h, oldw, oldh)
+            layoutPad(w, h)
+        }
+
+        private fun layoutPad(
+            w: Int,
+            h: Int,
+        ) {
+            val metrics = padMetrics
             centerX = w / 2f
             centerY = h / 2f
-            outerRadius = min(w, h) / 2f * 0.9f
+            outerRadius = metrics?.ringRadius ?: (min(w, h) / 2f * joystickConstants.RING_RADIUS_FRACTION)
             knobRadius = outerRadius * joystickConstants.KNOB_RADIUS_FRACTION
             deadzoneRadius = outerRadius * joystickConstants.DEADZONE_FRACTION
 
@@ -258,10 +297,10 @@ class JoystickView
                     Shader.TileMode.CLAMP,
                 )
 
-            // Drag handle sits at top-left; radius is ~13% of the view width
-            handleRadius = w * 0.13f
-            handleCx = handleRadius * 1.1f
-            handleCy = handleRadius * 1.1f
+            // Drag handle sits at top-left; standalone, its radius is ~13% of the view width
+            handleRadius = metrics?.handleRadius ?: (w * 0.13f)
+            handleCx = if (metrics != null) handleRadius else handleRadius * 1.1f
+            handleCy = handleCx
             handleHitRadius = max(handleRadius, MIN_HANDLE_TOUCH_TARGET_DP / 2f * resources.displayMetrics.density)
 
             shownInput?.let(::placeKnob)
@@ -416,6 +455,12 @@ class JoystickView
             y: Float,
         ): Boolean = showMoveHandle && isOnMoveHandle(x, y, handleCx, handleCy, handleHitRadius, centerX, centerY, outerRadius)
 
+        /** A touch that starts outside the ring does nothing, so a missed corner button cannot pause a route. */
+        private fun isOnRing(
+            x: Float,
+            y: Float,
+        ): Boolean = hypot(x - centerX, y - centerY) <= outerRadius
+
         // MotionEvent#getRawX(int)/getRawY(int) (per-pointer overload) require API 29 — below
         // that, derive raw coords from this view's screen offset instead.
         private fun rawXY(
@@ -437,6 +482,7 @@ class JoystickView
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     parent?.requestDisallowInterceptTouchEvent(true)
+                    stickTouch = StickTouch.None
                     val x = event.x
                     val y = event.y
                     if (isDragTouch(x, y)) {
@@ -445,12 +491,14 @@ class JoystickView
                         return true
                     }
                     if (shouldCaptureCenterLockTap(x, y)) {
-                        centerTapPointerId = pointerId
-                        centerTapDownX = x
-                        centerTapDownY = y
+                        stickTouch = StickTouch.CenterTap(pointerId, x, y)
                         return true
                     }
-                    return handleJoystickDown(event)
+                    if (isOnRing(x, y)) {
+                        stickTouch = StickTouch.Steering(pointerId)
+                        handleJoystickXY(x, y)
+                    }
+                    return true
                 }
 
                 MotionEvent.ACTION_POINTER_DOWN -> {
@@ -462,34 +510,36 @@ class JoystickView
                         onDragHandleDown?.invoke(rx, ry)
                         return true
                     }
+                    if (stickTouch == StickTouch.None && isOnRing(x, y)) {
+                        stickTouch = StickTouch.Steering(pointerId)
+                        return true
+                    }
                     return false
                 }
 
                 MotionEvent.ACTION_MOVE -> {
-                    var consumed = false
                     // Handle drag pointer
                     if (dragPointerId != -1) {
                         val idx = event.findPointerIndex(dragPointerId)
                         if (idx != -1) {
                             val (rx, ry) = rawXY(event, idx)
                             onDragHandleMoved?.invoke(rx, ry)
-                            consumed = true
                         }
                     }
-                    if (centerTapPointerId != -1) {
-                        val idx = event.findPointerIndex(centerTapPointerId)
+                    val tap = stickTouch as? StickTouch.CenterTap
+                    if (tap != null) {
+                        val idx = event.findPointerIndex(tap.pointerId)
                         if (idx != -1) {
-                            val dist = hypot(event.getX(idx) - centerTapDownX, event.getY(idx) - centerTapDownY)
+                            val dist = hypot(event.getX(idx) - tap.downX, event.getY(idx) - tap.downY)
                             if (dist <= touchSlop) {
                                 return true
                             }
                             // Finger moved beyond touchSlop — promote to normal joystick drag.
-                            centerTapPointerId = -1
+                            stickTouch = StickTouch.Steering(tap.pointerId)
                         }
                     }
-                    // Handle joystick pointer (pointer 0 if not taken by drag)
-                    consumed = handleJoystickMove(event) || consumed
-                    return consumed
+                    handleJoystickMove(event)
+                    return true
                 }
 
                 MotionEvent.ACTION_POINTER_UP -> {
@@ -497,34 +547,36 @@ class JoystickView
                         dragPointerId = -1
                         return true
                     }
-                    if (pointerId == centerTapPointerId) {
-                        centerTapPointerId = -1
-                        onCenterTap?.invoke()
-                        return true
+                    return when (val touch = stickTouch) {
+                        is StickTouch.CenterTap -> pointerId == touch.pointerId && endStickTouch(cancelled = false)
+                        is StickTouch.Steering -> pointerId == touch.pointerId && endStickTouch(cancelled = false)
+                        StickTouch.None -> false
                     }
-                    return false
                 }
 
                 MotionEvent.ACTION_UP -> {
                     dragPointerId = -1
-                    if (centerTapPointerId != -1) {
-                        centerTapPointerId = -1
-                        onCenterTap?.invoke()
-                        return true
-                    }
-                    return handleJoystickUp()
+                    return endStickTouch(cancelled = false)
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
                     dragPointerId = -1
-                    if (centerTapPointerId != -1) {
-                        centerTapPointerId = -1
-                        return true
-                    }
-                    return handleJoystickUp()
+                    return endStickTouch(cancelled = true)
                 }
             }
             return false
+        }
+
+        /** Ends the stick's touch. One that never steered, such as a handle drag, has nothing to release. */
+        private fun endStickTouch(cancelled: Boolean): Boolean {
+            val ended = stickTouch
+            stickTouch = StickTouch.None
+            when (ended) {
+                is StickTouch.CenterTap -> if (!cancelled) onCenterTap?.invoke()
+                is StickTouch.Steering -> handleJoystickUp()
+                StickTouch.None -> Unit
+            }
+            return true
         }
 
         private fun shouldCaptureCenterLockTap(
@@ -544,21 +596,16 @@ class JoystickView
             )
         }
 
-        private fun handleJoystickDown(event: MotionEvent): Boolean = handleJoystickXY(event.x, event.y)
-
-        private fun handleJoystickMove(event: MotionEvent): Boolean {
-            // Use pointer 0 for joystick (if that pointer isn't the drag handle)
-            val joystickPointerIdx =
-                (0 until event.pointerCount).firstOrNull {
-                    event.getPointerId(it) != dragPointerId
-                } ?: return false
-            return handleJoystickXY(event.getX(joystickPointerIdx), event.getY(joystickPointerIdx))
+        private fun handleJoystickMove(event: MotionEvent) {
+            val steering = stickTouch as? StickTouch.Steering ?: return
+            val idx = event.findPointerIndex(steering.pointerId)
+            if (idx != -1) handleJoystickXY(event.getX(idx), event.getY(idx))
         }
 
         private fun handleJoystickXY(
             x: Float,
             y: Float,
-        ): Boolean {
+        ) {
             snapBackAnimator?.cancel()
             snapBackAnimator = null
             shownInput = null
@@ -584,10 +631,9 @@ class JoystickView
             val angleDegrees = ((angle.toDouble().toDegrees() + 360.0) % 360.0).toFloat()
             onInputChanged?.invoke(JoystickInput(angleDegrees = angleDegrees, force = force))
             invalidate()
-            return true
         }
 
-        private fun handleJoystickUp(): Boolean {
+        private fun handleJoystickUp() {
             val lockedNearCentre =
                 isLocked && hypot(knobOffsetX, knobOffsetY) <= outerRadius * joystickConstants.LOCK_SNAP_FRACTION
             if (lockedNearCentre || shouldResetOnRelease?.invoke() != false) {
@@ -596,7 +642,6 @@ class JoystickView
             }
             onReleased?.invoke()
             invalidate()
-            return true
         }
 
         private fun animateKnobToCenter() {

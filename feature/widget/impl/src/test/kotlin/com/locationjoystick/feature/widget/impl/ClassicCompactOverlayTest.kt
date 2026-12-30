@@ -45,6 +45,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
+import kotlin.math.hypot
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -457,8 +458,39 @@ class ClassicCompactOverlayTest {
 
         val pad = composeRule.onNodeWithTag("compact_pad").fetchSemanticsNode().boundsInRoot
         val back = composeRule.onNodeWithContentDescription("Go back to the previous location").fetchSemanticsNode().boundsInRoot
-        assertEquals(pad.left, back.left, 1f)
-        assertEquals(pad.bottom, back.bottom, 1f)
+        assertTrue(back.center.x < pad.left + pad.width / 4)
+        assertTrue(back.center.y > pad.bottom - pad.height / 4)
+    }
+
+    @Test
+    fun `corner buttons match the bar buttons and stay off the ring in both sizes`() {
+        var mode by mutableStateOf(ClassicCompactMode.COMPACT)
+        setOverlay(currentMode = { mode }, realPad = true, lockPosition = ClassicCompactLockPosition.JOYSTICK_CORNER)
+
+        for ((next, resize) in listOf(
+            ClassicCompactMode.COMPACT to "Minimize overlay",
+            ClassicCompactMode.MINIMIZED to "Restore overlay",
+        )) {
+            mode = next
+            composeRule.waitForIdle()
+
+            fun bounds(description: String) = composeRule.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
+            val bar = bounds("Open map")
+            val corners = listOf("Lock joystick position", resize, "Go back to the previous location").map(::bounds)
+            // The three buttons are the corners of the pad's square, so their extremes give its centre.
+            val centerX = (corners.minOf { it.left } + corners.maxOf { it.right }) / 2
+            val centerY = (corners.minOf { it.top } + corners.maxOf { it.bottom }) / 2
+            val pad = pads().single()
+            val ring = ReflectionHelpers.getField<Float>(pad, "outerRadius")
+            val handleRadius = ReflectionHelpers.getField<Float>(pad, "handleRadius")
+
+            assertEquals(bar.width / 2, handleRadius, 1f)
+            assertEquals(pad.width.toFloat(), corners.maxOf { it.right } - corners.minOf { it.left }, 1f)
+            corners.forEach {
+                assertEquals(bar.width, it.width, 1f)
+                assertTrue(hypot(it.center.x - centerX, it.center.y - centerY) - it.width / 2 >= ring)
+            }
+        }
     }
 
     @Test

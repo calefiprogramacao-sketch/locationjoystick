@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -68,13 +69,16 @@ import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.isActive
 import com.locationjoystick.core.model.isPaused
 import com.locationjoystick.feature.joystick.impl.JoystickInput
+import com.locationjoystick.feature.joystick.impl.JoystickPadMetrics
 import com.locationjoystick.feature.joystick.impl.JoystickView
+import kotlin.math.sqrt
 import com.locationjoystick.core.designsystem.R as DesignR
 
 private const val COMPACT_BUTTON_SLOT_BASE_DP = 30f
 private const val COMPACT_ICON_BASE_DP = 17f
-private const val COMPACT_MINI_BADGE_BASE_DP = 24f
-private const val COMPACT_MINI_ICON_BASE_DP = 13f
+
+// Clear space between the ring and each corner button, so a tap on a button cannot land on the stick.
+private const val COMPACT_CORNER_BUTTON_GAP_BASE_DP = 1f
 private const val COMPACT_ROW_SPACING_BASE_DP = 3f
 private const val COMPACT_VERTICAL_GAP_BASE_DP = 2f
 private const val COMPACT_PROGRESS_PILL_HEIGHT_BASE_DP = 26f
@@ -95,11 +99,12 @@ private data class CompactScaleMetrics(
     val scale: Float,
     val buttonSize: Dp,
     val iconSize: Dp,
-    val miniBadgeSize: Dp,
-    val miniIconSize: Dp,
     val rowSpacing: Dp,
     val verticalGap: Dp,
     val padSize: Dp,
+    val ringRadius: Dp,
+    /** Side of the square that holds the ring and the four corner buttons around it. */
+    val padClusterSize: Dp,
     val progressPillHeight: Dp,
     val progressPillMinWidth: Dp,
     val progressHorizontalPadding: Dp,
@@ -113,15 +118,19 @@ private fun compactScaleMetrics(scalePct: Int): CompactScaleMetrics {
             AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
         )
     val scale = clamped / 100f
+    val ringRadius = AppConstants.JoystickConstants.SIZE_DP / 2f * AppConstants.JoystickConstants.RING_RADIUS_FRACTION
+    val buttonRadius = COMPACT_BUTTON_SLOT_BASE_DP / 2f
+    // The buttons sit on the diagonals, so their distance to the centre splits evenly between x and y.
+    val cornerOffset = (ringRadius + COMPACT_CORNER_BUTTON_GAP_BASE_DP + buttonRadius) / sqrt(2f)
     return CompactScaleMetrics(
         scale = scale,
         buttonSize = (COMPACT_BUTTON_SLOT_BASE_DP * scale).dp,
         iconSize = (COMPACT_ICON_BASE_DP * scale).dp,
-        miniBadgeSize = (COMPACT_MINI_BADGE_BASE_DP * scale).dp,
-        miniIconSize = (COMPACT_MINI_ICON_BASE_DP * scale).dp,
         rowSpacing = (COMPACT_ROW_SPACING_BASE_DP * scale).dp,
         verticalGap = (COMPACT_VERTICAL_GAP_BASE_DP * scale).dp,
         padSize = (AppConstants.JoystickConstants.SIZE_DP * scale).dp,
+        ringRadius = (ringRadius * scale).dp,
+        padClusterSize = ((cornerOffset + buttonRadius) * 2f * scale).dp,
         progressPillHeight = (COMPACT_PROGRESS_PILL_HEIGHT_BASE_DP * scale).dp,
         progressPillMinWidth = (COMPACT_PROGRESS_PILL_MIN_WIDTH_BASE_DP * scale).dp,
         progressHorizontalPadding = (6f * scale).dp,
@@ -145,8 +154,8 @@ internal data class ClassicCompactJoystickCallbacks(
  *   `« current/total »` above `Stop | Pause` when route jump buttons are enabled.
  * - Top bar: 3 centered icons — Map, Routes, Favorites (+ opt-in Group Sync, + overflow if opt-in extras are on)
  * - Center: embedded analog [JoystickView] with its native 6-dot move grip at top-left, optional
- *   mini Lock button at top-right (or center padlock tap on the knob), a mini minimize button at
- *   bottom-right, and a two-tap mini Go back button at bottom-left.
+ *   Lock button at top-right (or center padlock tap on the knob), a minimize button at
+ *   bottom-right, and a two-tap Go back button at bottom-left. All four sit outside the ring.
  * - Bottom bar: Lock + Walk/Slow Walk + Bike/Drive, or Walk/Slow Walk + live speed readout +
  *   Bike/Drive when Lock is placed on the joystick corner or center.
  * - Minimized mode: transparent minimal overlay keeping the circular joystick with its 6-dot move
@@ -437,8 +446,8 @@ private fun ClassicCompactBody(
         }
 
         // Center: embedded circular analog joystick with top-left 6-dot move grip, optional
-        // top-right mini lock button, and bottom-right mini minimize button.
-        Box(contentAlignment = Alignment.Center) {
+        // top-right lock button, and bottom-right minimize button.
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(metrics.padClusterSize)) {
             if (padContent != null) {
                 padContent(Modifier.size(metrics.padSize))
             } else {
@@ -449,11 +458,11 @@ private fun ClassicCompactBody(
                     callbacks = joystickCallbacks,
                     onDragStart = onDragStart,
                     onDragMove = onDragMove,
-                    modifier = Modifier.size(metrics.padSize),
+                    metrics = metrics,
                 )
             }
             if (lockPosition == ClassicCompactLockPosition.JOYSTICK_CORNER) {
-                CompactCornerMiniButton(
+                CompactCornerButton(
                     icon = if (joystickLocked) LjIcons.Lock else LjIcons.LockOpen,
                     contentDescription =
                         stringResource(
@@ -467,7 +476,7 @@ private fun ClassicCompactBody(
                     modifier = Modifier.align(Alignment.TopEnd),
                 )
             }
-            CompactCornerMiniButton(
+            CompactCornerButton(
                 icon = LjIcons.Remove,
                 contentDescription = stringResource(R.string.classic_compact_minimize_cd),
                 tint = CornerGripDotColor,
@@ -725,7 +734,7 @@ private fun ClassicCompactMinimizedBody(
             )
         }
 
-        Box(contentAlignment = Alignment.Center) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(metrics.padClusterSize)) {
             if (padContent != null) {
                 padContent(Modifier.size(metrics.padSize))
             } else {
@@ -736,11 +745,11 @@ private fun ClassicCompactMinimizedBody(
                     callbacks = joystickCallbacks,
                     onDragStart = onDragStart,
                     onDragMove = onDragMove,
-                    modifier = Modifier.size(metrics.padSize),
+                    metrics = metrics,
                 )
             }
             if (lockPosition != ClassicCompactLockPosition.JOYSTICK_CENTER) {
-                CompactCornerMiniButton(
+                CompactCornerButton(
                     icon = if (joystickLocked) LjIcons.Lock else LjIcons.LockOpen,
                     contentDescription =
                         stringResource(
@@ -754,7 +763,7 @@ private fun ClassicCompactMinimizedBody(
                     modifier = Modifier.align(Alignment.TopEnd),
                 )
             }
-            CompactCornerMiniButton(
+            CompactCornerButton(
                 icon = LjIcons.OpenInFull,
                 contentDescription = stringResource(R.string.classic_compact_expand_cd),
                 tint = CornerGripDotColor,
@@ -1012,13 +1021,17 @@ private fun EmbeddedJoystickPad(
     callbacks: ClassicCompactJoystickCallbacks,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
-    modifier: Modifier = Modifier,
+    metrics: CompactScaleMetrics,
 ) {
+    val padMetrics =
+        with(LocalDensity.current) {
+            JoystickPadMetrics(ringRadius = metrics.ringRadius.toPx(), handleRadius = metrics.buttonSize.toPx() / 2f)
+        }
     val currentOnDragStart by rememberUpdatedState(onDragStart)
     val currentOnDragMove by rememberUpdatedState(onDragMove)
     val currentOnToggleLock by rememberUpdatedState(callbacks.onToggleLock)
     AndroidView(
-        modifier = modifier,
+        modifier = Modifier.size(metrics.padClusterSize),
         factory = { context ->
             // Compact and minimized each build their own pad, so a new one must pick up a locked direction.
             JoystickView(context).apply {
@@ -1028,6 +1041,7 @@ private fun EmbeddedJoystickPad(
         },
         update = { view ->
             view.showMoveHandle = true
+            view.padMetrics = padMetrics
             view.isLocked = isLocked
             view.inputIgnored = inputIgnored
             view.showCenterLockIcon = showCenterLockIcon
@@ -1054,7 +1068,7 @@ private fun CompactGoBackButton(
     modifier: Modifier = Modifier,
 ) {
     if (onJumpToLeader != null) {
-        CompactCornerMiniButton(
+        CompactCornerButton(
             icon = LjIcons.Groups,
             contentDescription = stringResource(R.string.classic_compact_jump_to_leader_cd),
             tint = MaterialTheme.colorScheme.primary,
@@ -1066,7 +1080,7 @@ private fun CompactGoBackButton(
         return
     }
     val confirm = rememberStopConfirm()
-    CompactCornerMiniButton(
+    CompactCornerButton(
         icon = if (confirm.armed) LjIcons.Check else LjIcons.Undo,
         contentDescription =
             stringResource(
@@ -1082,7 +1096,7 @@ private fun CompactGoBackButton(
 }
 
 @Composable
-private fun CompactCornerMiniButton(
+private fun CompactCornerButton(
     icon: ImageVector,
     contentDescription: String,
     tint: Color,
@@ -1116,7 +1130,7 @@ private fun CompactCornerMiniButton(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
-                .size(metrics.miniBadgeSize)
+                .size(metrics.buttonSize)
                 .clip(CircleShape)
                 .background(resolvedContainer)
                 .border(1.dp, resolvedBorder, CircleShape)
@@ -1132,7 +1146,7 @@ private fun CompactCornerMiniButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = resolvedTint,
-            modifier = Modifier.size(metrics.miniIconSize),
+            modifier = Modifier.size(metrics.iconSize),
         )
     }
 }

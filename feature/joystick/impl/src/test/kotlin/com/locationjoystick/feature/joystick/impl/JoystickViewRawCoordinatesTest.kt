@@ -64,7 +64,7 @@ class JoystickViewRawCoordinatesTest {
 
     @Test
     @Config(sdk = [29])
-    fun `corner touch steers instead of dragging when showMoveHandle is false`() {
+    fun `corner touch does nothing when showMoveHandle is false`() {
         val view = newLaidOutView()
         view.showMoveHandle = false
         var dragged = false
@@ -79,7 +79,33 @@ class JoystickViewRawCoordinatesTest {
         down.recycle()
 
         assertEquals(false, dragged)
-        assertEquals(true, steered)
+        assertEquals(false, steered)
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun `the whole move handle drags when the pad keeps it outside the ring`() {
+        val view = JoystickView(RuntimeEnvironment.getApplication())
+        // Handle centre (50, 50) with radius 50; the ring ends 150 px from the centre (200, 200).
+        view.padMetrics = JoystickPadMetrics(ringRadius = 150f, handleRadius = 50f)
+        view.layout(0, 0, 400, 400)
+        var drags = 0
+        var steered = false
+        view.onDragHandleDown = { _, _ -> drags++ }
+        view.onInputChanged = { steered = true }
+
+        val touches = listOf(50f to 50f, 84f to 84f, 5f to 50f, 50f to 5f)
+        for ((x, y) in touches) {
+            val now = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(now, now, action, x, y, 0)
+                view.dispatchTouchEvent(event)
+                event.recycle()
+            }
+        }
+
+        assertEquals(touches.size, drags)
+        assertEquals(false, steered)
     }
 
     @Test

@@ -493,6 +493,9 @@ object AppConstants {
         const val CLASSIC_COMPACT_SCALE_PCT_MAX = 130
         const val STEP_SECONDS = 0.1
         const val STEP_MS = 100L
+
+        /** Ring radius as a share of half of [SIZE_DP]. */
+        const val RING_RADIUS_FRACTION = 0.9f
         const val KNOB_RADIUS_FRACTION = 0.25f
         const val DEADZONE_FRACTION = 0.15f
         const val LOCK_SNAP_FRACTION = 0.35f

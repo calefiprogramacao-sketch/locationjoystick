@@ -139,17 +139,53 @@ class JoystickLockBehaviorTest {
         var dragged = false
         view.onDragHandleDown = { _, _ -> dragged = true }
 
-        touch(MotionEvent.ACTION_DOWN, 290f, 290f)
+        // 127 px from the centre on the diagonal; the ring ends at 135 px.
+        touch(MotionEvent.ACTION_DOWN, 240f, 240f)
 
         assertFalse(dragged)
         assertTrue(service.inputState.input!!.force > 0f)
     }
 
     @Test
+    fun `a touch that starts outside the ring never pauses a route, not even when it slides in`() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+
+        touch(MotionEvent.ACTION_DOWN, 290f, 290f)
+        touch(MotionEvent.ACTION_MOVE, 200f, 200f)
+        touch(MotionEvent.ACTION_UP, 200f, 200f)
+
+        assertNull(service.inputState.input)
+        verify(exactly = 0) { mapController.pauseAutomatedMovement() }
+        verify(exactly = 0) { mockLocationService.clearMotionVector() }
+    }
+
+    @Test
+    fun `a pull that starts on the ring keeps steering outside it`() {
+        touch(MotionEvent.ACTION_DOWN, 200f, 150f)
+        touch(MotionEvent.ACTION_MOVE, 299f, 299f)
+
+        assertEquals(1f, service.inputState.input!!.force, 0f)
+    }
+
+    @Test
+    fun `dragging the overlay handle does not pause a route`() {
+        locationRepository.setMockMode(MockMode.ROUTE_REPLAY)
+        var dragged = false
+        view.onDragHandleMoved = { _, _ -> dragged = true }
+
+        touch(MotionEvent.ACTION_DOWN, 40f, 40f)
+        touch(MotionEvent.ACTION_MOVE, 150f, 200f)
+        touch(MotionEvent.ACTION_UP, 150f, 200f)
+
+        assertTrue(dragged)
+        verify(exactly = 0) { mapController.pauseAutomatedMovement() }
+    }
+
+    @Test
     fun `dragging the overlay handle across the center does not unlock`() {
         service.setIsLocked(true)
 
-        touch(MotionEvent.ACTION_DOWN, 10f, 10f)
+        touch(MotionEvent.ACTION_DOWN, 40f, 40f)
         touch(MotionEvent.ACTION_MOVE, 150f, 150f)
         touch(MotionEvent.ACTION_UP, 150f, 150f)
 
@@ -250,7 +286,7 @@ class JoystickLockBehaviorTest {
     fun `a stick view created while a locked stick moves shows the same knob position`() {
         service.setIsLocked(true)
         // Full force sideways, then part force on a diagonal.
-        for ((x, y) in listOf(290f to 150f, 215f to 90f)) {
+        for ((x, y) in listOf(285f to 150f, 215f to 90f)) {
             touch(MotionEvent.ACTION_DOWN, x, y)
             touch(MotionEvent.ACTION_UP, x, y)
 
