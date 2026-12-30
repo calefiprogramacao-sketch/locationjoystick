@@ -50,3 +50,7 @@ scripts/reconnect-matrix/
 scripts/preview-video/node_modules/
 scripts/preview-video/out/
 scripts/preview-video/public/
+
+# Personal routes and locally built clone APKs stay local
+/Rotas/
+/Clone/
