@@ -2,6 +2,7 @@
 <resources>
     <string name="map_floating_close_cd">"Close"</string>
     <string name="map_floating_route_in_progress">"Route in progress"</string>
+    <string name="map_floating_pause_route_and_teleport">"Pause route and teleport"</string>
     <string name="map_floating_stop_route_and_teleport">"Stop route and teleport"</string>
     <string name="map_floating_stop_route_and_walk_here">"Stop route and walk here"</string>
     <string name="map_floating_finish_route_and_walk_here">"Finish route and walk here"</string>

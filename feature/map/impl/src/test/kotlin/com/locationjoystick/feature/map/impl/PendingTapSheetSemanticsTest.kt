@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.model.LatLng
 import org.junit.Assert.assertEquals
@@ -43,6 +44,43 @@ class PendingTapSheetSemanticsTest {
             button.assertIsNotEnabled()
             assertEquals("Finding a road route", button.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
         }
+    }
+
+    private fun setRouteSheet(
+        hideTeleport: Boolean,
+        onAction: (MapAction) -> Unit = {},
+    ) {
+        composeRule.setContent {
+            PendingTapSheet(
+                position = LatLng(1.0, 2.0),
+                isRouteReplay = true,
+                isWalkActive = true,
+                cooldownState = CooldownState.Ready,
+                onAction = onAction,
+                hideTeleportFeatures = hideTeleport,
+            )
+        }
+    }
+
+    @Test
+    fun `a running route offers a teleport that pauses it and one that stops it`() {
+        val actions = mutableListOf<MapAction>()
+        setRouteSheet(hideTeleport = false) { actions += it }
+
+        composeRule.onNodeWithText("Pause route and teleport").performClick()
+        composeRule.onNodeWithText("Stop route and teleport").performClick()
+
+        val position = LatLng(1.0, 2.0)
+        assertEquals(listOf(MapAction.ConfirmTeleport(position), MapAction.StopRouteAndTeleport(position)), actions)
+    }
+
+    @Test
+    fun `hide teleport removes both route teleports`() {
+        setRouteSheet(hideTeleport = true)
+
+        composeRule.onNodeWithText("Pause route and teleport").assertDoesNotExist()
+        composeRule.onNodeWithText("Stop route and teleport").assertDoesNotExist()
+        composeRule.onNodeWithText("Stop route and walk here").assertExists()
     }
 
     @Test

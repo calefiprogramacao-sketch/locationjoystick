@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,6 +91,8 @@ internal fun BoxScope.TapActionPanel(
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)
                 .clickable {}
+                // The user can shrink the window below the height of the buttons.
+                .verticalScroll(rememberScrollState())
                 .padding(LjSpacing.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +119,16 @@ internal fun BoxScope.TapActionPanel(
         if (isRouteReplay && !isEphemeralReplay) {
             Spacer(Modifier.height(LjSpacing.md))
             if (!hideTeleportFeatures) {
+                // Every plain teleport keeps a saved route paused, so this needs no callback of its own.
                 LjButton(
+                    onClick = {
+                        onTeleport(tap)
+                        onDismiss()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.map_floating_pause_route_and_teleport)) }
+                Spacer(Modifier.height(LjSpacing.sm))
+                LjOutlinedButton(
                     onClick = {
                         onStopRouteAndTeleport(tap)
                         onDismiss()

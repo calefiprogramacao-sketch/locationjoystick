@@ -7,6 +7,7 @@
     <string name="map_bottom_sheets_favorites">"お気に入り"</string>
     <string name="map_sheet_back_cd">"戻る"</string>
     <string name="map_sheet_route_in_progress">"ルート再生中"</string>
+    <string name="map_sheet_pause_route_and_teleport">"ルートを一時停止してテレポート"</string>
     <string name="map_sheet_stop_route_and_teleport">"ルートを停止してテレポート"</string>
     <string name="map_sheet_stop_route_and_walk_here">"ルートを停止してここへ歩く"</string>
     <string name="map_sheet_finish_route_and_walk_here">"ルートを終えてここへ歩く"</string>

@@ -2,6 +2,7 @@
 <resources>
     <string name="map_floating_close_cd">"닫기"</string>
     <string name="map_floating_route_in_progress">"경로 진행 중"</string>
+    <string name="map_floating_pause_route_and_teleport">"경로를 일시정지하고 순간이동"</string>
     <string name="map_floating_stop_route_and_teleport">"경로를 중지하고 순간이동"</string>
     <string name="map_floating_stop_route_and_walk_here">"경로를 중지하고 여기로 걷기"</string>
     <string name="map_floating_finish_route_and_walk_here">"경로를 마치고 여기로 걷기"</string>

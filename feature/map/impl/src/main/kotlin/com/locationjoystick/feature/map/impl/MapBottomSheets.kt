@@ -261,7 +261,15 @@ internal fun PendingTapSheet(
             if (isRouteReplay && !isEphemeralReplay) {
                 Spacer(Modifier.height(LjSpacing.md))
                 if (!hideTeleportFeatures) {
+                    // Every plain teleport keeps a saved route paused, so this needs no action of its own.
                     LjButton(
+                        onClick = { onAction(MapAction.ConfirmTeleport(position)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.map_sheet_pause_route_and_teleport))
+                    }
+                    Spacer(Modifier.height(LjSpacing.sm))
+                    LjOutlinedButton(
                         onClick = { onAction(MapAction.StopRouteAndTeleport(position)) },
                         modifier = Modifier.fillMaxWidth(),
                     ) {

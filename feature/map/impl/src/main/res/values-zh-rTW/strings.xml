@@ -6,6 +6,7 @@
     <string name="map_bottom_sheets_favorites">"收藏"</string>
     <string name="map_sheet_back_cd">"返回"</string>
     <string name="map_sheet_route_in_progress">"路線進行中"</string>
+    <string name="map_sheet_pause_route_and_teleport">"暫停路線並瞬移"</string>
     <string name="map_sheet_stop_route_and_teleport">"停止路線並瞬移"</string>
     <string name="map_sheet_stop_route_and_walk_here">"停止路線並走向此處"</string>
     <string name="map_sheet_finish_route_and_walk_here">"結束路線並走向此處"</string>

@@ -7,6 +7,7 @@
     <string name="map_bottom_sheets_favorites">"Favoritos"</string>
     <string name="map_sheet_back_cd">"Voltar"</string>
     <string name="map_sheet_route_in_progress">"Rota em andamento"</string>
+    <string name="map_sheet_pause_route_and_teleport">"Pausar rota e teletransportar"</string>
     <string name="map_sheet_stop_route_and_teleport">"Parar rota e teletransportar"</string>
     <string name="map_sheet_stop_route_and_walk_here">"Parar rota e caminhar até aqui"</string>
     <string name="map_sheet_finish_route_and_walk_here">"Concluir rota e caminhar até aqui"</string>

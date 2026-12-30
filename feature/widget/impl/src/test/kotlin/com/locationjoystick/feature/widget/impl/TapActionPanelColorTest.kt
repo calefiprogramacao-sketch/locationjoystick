@@ -1,14 +1,19 @@
 package com.locationjoystick.feature.widget.impl
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.TapToWalkMove
@@ -70,6 +75,79 @@ class TapActionPanelColorTest {
                 .single()
                 .layoutInput.style.color,
         )
+    }
+
+    private fun setRoutePanel(
+        hideTeleport: Boolean = false,
+        onTeleport: (LatLng) -> Unit = {},
+        onStopRouteAndTeleport: (LatLng) -> Unit = {},
+        onDismiss: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            MaterialTheme {
+                // Shorter than the panel, like a floating map the user made small.
+                Box(Modifier.size(width = 240.dp, height = 200.dp)) {
+                    TapActionPanel(
+                        tap = LatLng(1.0, 2.0),
+                        isRouteReplay = true,
+                        isEphemeralReplay = false,
+                        isWalkActive = true,
+                        walkStart = null,
+                        walkTarget = null,
+                        routeWaypoints = null,
+                        cooldownForPosition = null,
+                        onTeleport = onTeleport,
+                        onWalkTo = {},
+                        onWalkViaRoads = {},
+                        onStopRouteAndTeleport = onStopRouteAndTeleport,
+                        onStopRouteAndWalkTo = {},
+                        onFinishRouteAndWalkTo = {},
+                        onAddEphemeralWaypoint = { _, _ -> },
+                        onDismiss = onDismiss,
+                        onShareOpened = {},
+                        hideTeleportFeatures = hideTeleport,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun runningRouteOffersATeleportThatPausesItAndOneThatStopsIt() {
+        val calls = mutableListOf<String>()
+        setRoutePanel(
+            onTeleport = { calls += "teleport" },
+            onStopRouteAndTeleport = { calls += "stop" },
+            onDismiss = { calls += "dismiss" },
+        )
+
+        composeRule.onNodeWithText("Pause route and teleport").performScrollTo().performClick()
+        composeRule.onNodeWithText("Stop route and teleport").performScrollTo().performClick()
+
+        assertEquals(listOf("teleport", "dismiss", "stop", "dismiss"), calls)
+    }
+
+    @Test
+    fun hideTeleportRemovesBothRouteTeleports() {
+        setRoutePanel(hideTeleport = true)
+
+        composeRule.onNodeWithText("Pause route and teleport").assertDoesNotExist()
+        composeRule.onNodeWithText("Stop route and teleport").assertDoesNotExist()
+        composeRule.onNodeWithText("Stop route and walk here").assertExists()
+    }
+
+    @Test
+    fun doNothingStaysReachableInASmallWindow() {
+        var dismissed = 0
+        setRoutePanel(onDismiss = { dismissed++ })
+
+        composeRule
+            .onNodeWithText("Do nothing")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+
+        assertEquals(1, dismissed)
     }
 
     @Test

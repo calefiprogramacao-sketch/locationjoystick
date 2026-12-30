@@ -2,6 +2,7 @@
 <resources>
     <string name="map_floating_close_cd">"關閉"</string>
     <string name="map_floating_route_in_progress">"路線進行中"</string>
+    <string name="map_floating_pause_route_and_teleport">"暫停路線並瞬移"</string>
     <string name="map_floating_stop_route_and_teleport">"停止路線並瞬移"</string>
     <string name="map_floating_stop_route_and_walk_here">"停止路線並走向此處"</string>
     <string name="map_floating_finish_route_and_walk_here">"結束路線並走向此處"</string>

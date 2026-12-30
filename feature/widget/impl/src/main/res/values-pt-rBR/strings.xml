@@ -2,6 +2,7 @@
 <resources>
     <string name="map_floating_close_cd">"Fechar"</string>
     <string name="map_floating_route_in_progress">"Rota em andamento"</string>
+    <string name="map_floating_pause_route_and_teleport">"Pausar rota e teletransportar"</string>
     <string name="map_floating_stop_route_and_teleport">"Parar rota e teletransportar"</string>
     <string name="map_floating_stop_route_and_walk_here">"Parar rota e caminhar até aqui"</string>
     <string name="map_floating_finish_route_and_walk_here">"Concluir rota e caminhar até aqui"</string>

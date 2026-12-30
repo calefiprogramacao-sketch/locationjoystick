@@ -2,6 +2,7 @@
 <resources>
     <string name="map_floating_close_cd">"閉じる"</string>
     <string name="map_floating_route_in_progress">"ルート再生中"</string>
+    <string name="map_floating_pause_route_and_teleport">"ルートを一時停止してテレポート"</string>
     <string name="map_floating_stop_route_and_teleport">"ルートを停止してテレポート"</string>
     <string name="map_floating_stop_route_and_walk_here">"ルートを停止してここへ歩く"</string>
     <string name="map_floating_finish_route_and_walk_here">"ルートを終えてここへ歩く"</string>
