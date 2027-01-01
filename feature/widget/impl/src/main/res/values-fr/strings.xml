@@ -73,6 +73,8 @@
     <string name="classic_compact_speed_selected">"Sélectionné"</string>
     <string name="classic_compact_minimize_cd">"Réduire la superposition"</string>
     <string name="classic_compact_expand_cd">"Restaurer la superposition"</string>
+    <string name="classic_compact_shrink_to_bubble_cd">"Réduire en bulle"</string>
+    <string name="classic_compact_open_bubble_cd">"Ouvrir la superposition"</string>
     <string name="classic_compact_go_back_cd">"Revenir à la position précédente"</string>
     <string name="classic_compact_go_back_again_cd">"Touchez à nouveau pour revenir"</string>
     <string name="classic_compact_jump_to_leader_cd">"Se téléporter chez le chef"</string>

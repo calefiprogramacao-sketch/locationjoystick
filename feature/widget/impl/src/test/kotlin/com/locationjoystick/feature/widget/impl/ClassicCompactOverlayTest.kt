@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.core.view.children
 import com.locationjoystick.core.common.constants.AppConstants
@@ -123,6 +124,9 @@ class ClassicCompactOverlayTest {
         onToggleMenu: () -> Unit = {},
         onMinimize: () -> Unit = {},
         onExpand: () -> Unit = {},
+        onShrinkToBubble: (IntRect) -> Unit = {},
+        onOpenBubble: () -> Unit = {},
+        joystickMoving: Boolean = false,
         onResumeSpoofing: () -> Unit = {},
         onGoBack: (() -> Unit)? = {},
         onJumpToLeader: (() -> Unit)? = null,
@@ -138,7 +142,7 @@ class ClassicCompactOverlayTest {
                     speedUnit = speedUnit,
                     lockPosition = lockPosition,
                     joystickLocked = joystickLocked,
-                    joystickMoving = false,
+                    joystickMoving = joystickMoving,
                     joystickInputIgnored = false,
                     spoofingActive = spoofingActive,
                     routeControls =
@@ -163,6 +167,8 @@ class ClassicCompactOverlayTest {
                     onToggleMenu = onToggleMenu,
                     onMinimize = onMinimize,
                     onExpand = onExpand,
+                    onShrinkToBubble = onShrinkToBubble,
+                    onOpenBubble = onOpenBubble,
                     onResumeSpoofing = onResumeSpoofing,
                     onGoBack = onGoBack,
                     onJumpToLeader = onJumpToLeader,
@@ -591,6 +597,45 @@ class ClassicCompactOverlayTest {
         assertEquals(listOf(AppFeature.MAP_FLOATING), clickedFeatures)
         assertEquals(listOf(AppConstants.ProfileConstants.PROFILE_ID_BIKE), selectedProfiles)
         assertEquals(1, expanded)
+    }
+
+    @Test
+    fun `the bubble button reports a bubble centred on itself`() {
+        val bubbles = mutableListOf<IntRect>()
+        setOverlay(mode = ClassicCompactMode.MINIMIZED, onShrinkToBubble = { bubbles += it })
+
+        val button = composeRule.onNodeWithContentDescription("Shrink to a bubble")
+        val center = button.fetchSemanticsNode().boundsInRoot.center
+        button.performClick()
+
+        val bubble = bubbles.single()
+        assertTrue((bubble.center.x - center.x).let { it in -1f..1f })
+        assertTrue((bubble.center.y - center.y).let { it in -1f..1f })
+    }
+
+    @Test
+    fun `compact mode has no bubble button`() {
+        setOverlay()
+        composeRule.onNodeWithContentDescription("Shrink to a bubble").assertDoesNotExist()
+    }
+
+    @Test
+    fun `bubble mode leaves no joystick or button on screen and opens on tap`() {
+        var opened = 0
+        setOverlay(mode = ClassicCompactMode.BUBBLE, realPad = true, onOpenBubble = { opened++ })
+
+        assertTrue(pads().isEmpty())
+        composeRule.onNodeWithContentDescription("Open map").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Open overlay").assertIsDisplayed().performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `the bubble shows a locked stick that still walks`() {
+        setOverlay(mode = ClassicCompactMode.BUBBLE, joystickLocked = true, joystickMoving = true)
+        composeRule
+            .onNodeWithContentDescription("Open overlay")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription))
     }
 
     @Test

@@ -140,15 +140,30 @@ A red dot on the widget button marks a route, walk or roam that ended on its own
 - No features enabled: show a placeholder, not an empty panel.
 - The panel is clamped inside the safe area (excluding status bar, display cutout, and navigation bar insets), and re-clamped on rotation and whenever the overlay resizes (for example when the active route strip appears, the scale changes, or Classic compact minimizes/restores).
 
+## Remembered size and position
+
+The widget starts the way it was left: compact, minimized or bubble, and at the same spot (`WidgetPlacement`). The position applies to both overlay styles, because both use the same window.
+
+- The overlay draws nothing until the stored placement is read. Drawing the defaults first would flash the full overlay, with a live stick, over the game.
+- Only a move by the user is stored. A position the app clamped, after a rotation or a size change, is not.
+- An open menu is stored as the compact overlay.
+- Switching to the standard style resets the size to compact. A user who picks Classic compact in settings expects to see the joystick.
+- Positions are pixels of this device, so they are not part of export or import.
+
 ## Classic compact overlay
 
 When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `FloatingWidgetService` replaces the side icon column with a transparent compact overlay (`ClassicCompactOverlay`) and suppresses the standalone joystick window:
 
-- The top bar holds 3 centered shortcuts (Map, Routes, Favorites). Group Sync joins them when it is enabled, not the overflow, because the point of the shortcut is one tap. An overflow button appears beside them only when other opt-in extras (Paste, Capture, Tap to Walk, Altitude override, or Pause spoofing) are enabled, tracked by `ClassicCompactMode` (`COMPACT`, `MENU_OPEN`, `MINIMIZED`).
+- The top bar holds 3 centered shortcuts (Map, Routes, Favorites). Group Sync joins them when it is enabled, not the overflow, because the point of the shortcut is one tap. An overflow button appears beside them only when other opt-in extras (Paste, Capture, Tap to Walk, Altitude override, or Pause spoofing) are enabled, tracked by `ClassicCompactMode`.
 - While a route, walk-to, or roam is active, the strip above the top bar shows Stop, the progress pill, and Pause/Resume. When `showRouteJumpButtons` is on and `hideTeleportFeatures` is off during route replay, the strip stacks Previous/Next waypoint buttons beside the counter above Stop and Pause/Resume so the card does not widen. While walking to a route's first stop before the replay engine starts emitting ticks, the stop counter falls back to `1/total` from the active route or trace so the counter is visible right away.
 - The center embeds `JoystickView` with its native 6-dot corner drag grip (`onDragHandleDown`/`onDragHandleMoved` read raw screen coordinates so dragging tracks the finger 1:1) and a matching bottom-right minimize button. The grip and the corner buttons are as large as the bar buttons and sit fully outside the ring, in both modes. Smaller buttons on the rim were rejected: a tap that slipped onto the ring steered the stick and paused the route. The cost is a taller overlay. While parked, a Resume control sits at the center of the faded pad so the user is never stranded.
 - Lock placement is configurable (`ClassicCompactLockPosition`): on the bottom bar (`BOTTOM_BAR`, default), at the top right of the joystick circle (`JOYSTICK_CORNER`), or integrated into the center knob (`JOYSTICK_CENTER`, where a quick tap below touch slop toggles lock while dragging steers). Moving Lock off the bottom bar shows the active speed readout (`km/h` or `mph`) centered between the Walk/Slow Walk and Bike/Drive dual buttons.
 - Tapping the minimize button switches `ClassicCompactMode` to `MINIMIZED`, keeping the transparent circular joystick (with its 6-dot move grip, Lock control, and Restore corner button) and hiding the bottom bar and extra shortcuts so only Map, a Walk/Bike speed toggle, and (when a route or roam is active) Pause/Play remain above the circle.
+- The minimized overlay has a button that shrinks it to a bubble: the round app button alone (`WidgetBubble`, shared with the standard widget). It is for a user who only receives a position, such as a follower. No stick is on screen, so no stray touch can steer.
+  - The button sits in the top row. All four corners of the pad are taken, and the row keeps it off the ring.
+  - The bubble opens back into the minimized overlay. It is one step below it, not a separate branch.
+  - It carries a ring in the activity colour. A locked stick keeps walking behind the bubble, and nothing else on screen would show it.
+  - It appears where the button was tapped. Opening puts the overlay back where it was. Dragging the bubble takes the overlay along, so it opens near the bubble (`WidgetWindowState`).
 - A Go back button at the bottom left of the pad, in both modes, jumps to the spot the last jump left from (`SpoofHistoryPreferences.getJumpOrigin`).
   - It takes two taps, like the route Stop. It sits next to the stick, and a stray jump costs a teleport wait.
   - The spoof history cannot serve it: that list holds where jumps landed, and a user who walked after landing wants the spot they left.

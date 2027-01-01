@@ -143,14 +143,15 @@ abstract class OverlayService : Service() {
     private fun clampPosition(
         x: Int,
         y: Int,
-        view: View,
+        width: Int,
+        height: Int,
     ): Pair<Int, Int> {
         val (w, h) = screenSize()
         return clampOverlayPosition(
             x = x,
             y = y,
-            viewWidth = view.width,
-            viewHeight = view.height,
+            viewWidth = width,
+            viewHeight = height,
             screenWidth = w,
             screenHeight = h,
             insets = safeOverlayInsets(),
@@ -202,14 +203,17 @@ abstract class OverlayService : Service() {
         return if (resId > 0) resources.getDimensionPixelSize(resId) else 0
     }
 
+    /** Pass [width] and [height] when the view is about to change size, so the move is clamped for the new size. */
     protected fun updateOverlayPosition(
         x: Int,
         y: Int,
+        width: Int = overlayView?.width ?: 0,
+        height: Int = overlayView?.height ?: 0,
     ) {
         val view = overlayView ?: return
         val params = currentParams ?: return
         try {
-            val (cx, cy) = clampPosition(x, y, view)
+            val (cx, cy) = clampPosition(x, y, width, height)
             params.x = cx
             params.y = cy
             windowManager.updateViewLayout(view, params)
@@ -226,7 +230,7 @@ abstract class OverlayService : Service() {
         val view = overlayView ?: return false
         val params = currentParams ?: return false
         if (!view.isAttachedToWindow) return false
-        val (cx, cy) = clampPosition(params.x, params.y, view)
+        val (cx, cy) = clampPosition(params.x, params.y, view.width, view.height)
         if (cx == params.x && cy == params.y) return false
         updateOverlayPosition(cx, cy)
         return true

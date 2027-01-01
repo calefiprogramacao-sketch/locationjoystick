@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Delete
@@ -144,6 +145,7 @@ object LjIcons {
     val Fullscreen = Icons.Rounded.Fullscreen
     val FullscreenExit = Icons.Rounded.FullscreenExit
     val OpenInFull = Icons.Rounded.OpenInFull
+    val CloseFullscreen = Icons.Rounded.CloseFullscreen
     val Explore = Icons.Rounded.Explore
     val Favorite = Icons.Rounded.Favorite
     val Groups = Icons.Rounded.Groups

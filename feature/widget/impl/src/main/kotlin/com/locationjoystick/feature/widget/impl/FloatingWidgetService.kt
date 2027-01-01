@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.IntRect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -39,6 +40,7 @@ import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MockLocationState
 import com.locationjoystick.core.model.MockMode
 import com.locationjoystick.core.model.MovementState
+import com.locationjoystick.core.model.OverlayPosition
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.SpeedUnit
@@ -55,15 +57,26 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.view.WindowManager as AndroidWindowManager
+
+/** Where the window and the finger were when a drag began. */
+private data class WindowDrag(
+    val window: OverlayPosition,
+    val rawX: Float,
+    val rawY: Float,
+)
 
 /** Keys for the panel's independent expand/collapse StateFlows, held by [PanelExpandFlows]. */
 private enum class PanelExpandKey { ROUTE, ROAMING, ALTITUDE }
@@ -121,6 +134,7 @@ class FloatingWidgetService :
     SavedStateRegistryOwner {
     companion object {
         private const val TAG = "FloatingWidgetService"
+        private const val PLACEMENT_SAVE_DELAY_MS = 300L
     }
 
     private val lifecycleRegistry = LifecycleRegistry(this)
@@ -175,19 +189,14 @@ class FloatingWidgetService :
     // Master panel expand/collapse (standard widget mode)
     private val isPanelExpandedFlow = MutableStateFlow(false)
 
-    // Explicit state machine for Classic Compact overlay chrome
-    private val classicCompactModeFlow = MutableStateFlow(ClassicCompactMode.COMPACT)
+    // What the window shows and where. Null until the stored placement is read: the overlay stays empty
+    // until then, so it never flashes at the wrong size or place.
+    private val windowStateFlow = MutableStateFlow<WidgetWindowState?>(null)
 
     // Red dot badge — set when a route/walk completes, cleared when panel is opened
     private val pendingCompletionFlow = MutableStateFlow(false)
 
-    // Drag position — class-level so onConfigurationChanged can read them after rotation.
-    private var dragOffsetX = 0f
-    private var dragOffsetY = 0f
-    private var classicDragInitialX = 0
-    private var classicDragInitialY = 0
-    private var classicDragStartRawX = 0f
-    private var classicDragStartRawY = 0f
+    private var windowDrag: WindowDrag? = null
 
     private lateinit var serviceBinder: WidgetServiceBinder
     private lateinit var panelPresenter: WidgetPanelPresenter
@@ -275,13 +284,24 @@ class FloatingWidgetService :
             }
         }
         lifecycleScope.launch {
+            windowStateFlow.filterNotNull().map { it.toPlacement() }.distinctUntilChanged().collectLatest { placement ->
+                // A drag changes the position many times a second. Store only where it ends.
+                delay(PLACEMENT_SAVE_DELAY_MS)
+                settingsRepository.setWidgetPlacement(placement)
+            }
+        }
+        lifecycleScope.launch {
+            val restored = settingsRepository.getWidgetPlacement().first().toWindowState()
+            windowStateFlow.value = restored
+            restored.windowPosition?.let { updateOverlayPosition(it.x, it.y) }
             settingsRepository.getJoystickStyle().distinctUntilChanged().collect { style ->
                 if (style == JoystickStyle.CLASSIC_COMPACT) {
                     isPanelExpandedFlow.value = false
                     joystickService?.hideJoystick()
                     panelExpand.collapseAll()
                 } else {
-                    transitionClassicMode { it.closeMenu() ?: it.expand() }
+                    transitionClassicMode { it.reset() }
+                    windowStateFlow.value?.windowPosition?.let { updateOverlayPosition(it.x, it.y) }
                     panelExpand.collapseAll()
                 }
             }
@@ -344,8 +364,9 @@ class FloatingWidgetService :
     override fun getWindowManagerParams(view: View): AndroidWindowManager.LayoutParams {
         val insets = safeOverlayInsets()
         val (_, screenH) = screenSize()
-        dragOffsetX = insets.left.toFloat()
-        dragOffsetY = (screenH * 0.4f).coerceAtLeast(insets.top.toFloat())
+        val position =
+            windowStateFlow.value?.windowPosition
+                ?: OverlayPosition(insets.left, (screenH * 0.4f).toInt().coerceAtLeast(insets.top))
         return AndroidWindowManager
             .LayoutParams(
                 AndroidWindowManager.LayoutParams.WRAP_CONTENT,
@@ -356,17 +377,14 @@ class FloatingWidgetService :
                 android.graphics.PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.START or Gravity.TOP
-                x = dragOffsetX.toInt()
-                y = dragOffsetY.toInt()
+                x = position.x
+                y = position.y
             }
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         panelPresenter.onScreenSizeChanged()
-        val params = currentParams ?: return
-        dragOffsetX = params.x.toFloat()
-        dragOffsetY = params.y.toFloat()
     }
 
     override fun createOverlayView(): View {
@@ -380,13 +398,7 @@ class FloatingWidgetService :
                     if (!widthChanged && !heightChanged) return@addOnLayoutChangeListener
                     if (!v.isAttachedToWindow) return@addOnLayoutChangeListener
                     v.post {
-                        if (!v.isAttachedToWindow) return@post
-                        if (reclampOverlayPosition()) {
-                            currentParams?.let {
-                                dragOffsetX = it.x.toFloat()
-                                dragOffsetY = it.y.toFloat()
-                            }
-                        }
+                        if (v.isAttachedToWindow) reclampOverlayPosition()
                     }
                 }
             }
@@ -394,7 +406,7 @@ class FloatingWidgetService :
 
         view.setContent {
             val features by settingsRepository.getWidgetFeatures().collectAsStateWithLifecycle(initialValue = emptyList())
-            val joystickStyle by settingsRepository.getJoystickStyle().collectAsStateWithLifecycle(initialValue = JoystickStyle.FLOATING)
+            val joystickStyle by settingsRepository.getJoystickStyle().collectAsStateWithLifecycle(initialValue = null)
             val classicCompactScalePct by settingsRepository.getClassicCompactScalePct().collectAsStateWithLifecycle(
                 initialValue = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
             )
@@ -404,7 +416,7 @@ class FloatingWidgetService :
             val speedUnit by settingsRepository.getSpeedUnit().collectAsStateWithLifecycle(
                 initialValue = SpeedUnit.KMH,
             )
-            val classicCompactMode by classicCompactModeFlow.collectAsStateWithLifecycle()
+            val windowState by windowStateFlow.collectAsStateWithLifecycle()
             val joystickLocked by joystickLockedFlow.collectAsStateWithLifecycle()
             val activeProfileId by activeProfileIdFlow.collectAsStateWithLifecycle()
             val activeSpeedMps by activeSpeedMpsFlow.collectAsStateWithLifecycle()
@@ -510,17 +522,10 @@ class FloatingWidgetService :
                         }
                     }
 
-                val onDragOverlay: (Float, Float) -> Unit = { dx, dy ->
-                    dragOffsetX += dx
-                    dragOffsetY += dy
-                    updateOverlayPosition(dragOffsetX.toInt(), dragOffsetY.toInt())
-                    currentParams?.let {
-                        dragOffsetX = it.x.toFloat()
-                        dragOffsetY = it.y.toFloat()
-                    }
-                }
-
+                val classicCompactMode = windowState?.mode ?: return@LjTheme
                 when (joystickStyle) {
+                    null -> {}
+
                     JoystickStyle.FLOATING -> {
                         WidgetPanel(
                             features = features,
@@ -541,7 +546,8 @@ class FloatingWidgetService :
                             reconnectEnabled = reconnectEnabled,
                             routeProgress = routeProgress,
                             etaSeconds = etaSeconds,
-                            onDrag = onDragOverlay,
+                            onDragStart = ::startWindowDrag,
+                            onDragMove = ::moveWindowDrag,
                         )
                     }
 
@@ -594,7 +600,7 @@ class FloatingWidgetService :
                             },
                             onFeatureClicked = { feature -> onClassicFeatureClicked(feature) },
                             onToggleMenu = {
-                                if (classicCompactModeFlow.value == ClassicCompactMode.MENU_OPEN) {
+                                if (windowStateFlow.value?.mode == ClassicCompactMode.MENU_OPEN) {
                                     panelExpand.collapseAll()
                                 }
                                 transitionClassicMode { it.toggleMenu() }
@@ -604,25 +610,13 @@ class FloatingWidgetService :
                                 transitionClassicMode { it.minimize() }
                             },
                             onExpand = { transitionClassicMode { it.expand() } },
+                            onShrinkToBubble = ::shrinkToBubble,
+                            onOpenBubble = ::openBubble,
                             onResumeSpoofing = { mapController.startSpoofing() },
                             onGoBack = jumpOrigin?.let { origin -> { mapController.teleportTo(origin) } },
                             onJumpToLeader = if (offersLeaderJump) ({ mapController.jumpToLeader() }) else null,
-                            onDragStart = { rawX, rawY ->
-                                val params = currentParams
-                                classicDragInitialX = params?.x ?: dragOffsetX.toInt()
-                                classicDragInitialY = params?.y ?: dragOffsetY.toInt()
-                                classicDragStartRawX = rawX
-                                classicDragStartRawY = rawY
-                            },
-                            onDragMove = { rawX, rawY ->
-                                val dx = (rawX - classicDragStartRawX).toInt()
-                                val dy = (rawY - classicDragStartRawY).toInt()
-                                updateOverlayPosition(classicDragInitialX + dx, classicDragInitialY + dy)
-                                currentParams?.let {
-                                    dragOffsetX = it.x.toFloat()
-                                    dragOffsetY = it.y.toFloat()
-                                }
-                            },
+                            onDragStart = ::startWindowDrag,
+                            onDragMove = ::moveWindowDrag,
                             scalePct = classicCompactScalePct,
                             debugStats = if (debugStatsEnabled) debugStats else null,
                             reconnectStatus = reconnectStatus,
@@ -699,10 +693,53 @@ class FloatingWidgetService :
         }
     }
 
-    private fun transitionClassicMode(next: (ClassicCompactMode) -> ClassicCompactMode?) {
-        classicCompactModeFlow.update { current ->
-            next(current) ?: current.also { Log.w(TAG, "ignored classic compact transition from $it") }
+    private fun transitionWindow(next: (WidgetWindowState) -> WidgetWindowState?) {
+        windowStateFlow.update { current ->
+            current?.let(next) ?: current.also { Log.w(TAG, "ignored widget window transition from ${it?.mode}") }
         }
+    }
+
+    private fun transitionClassicMode(next: (ClassicCompactMode) -> ClassicCompactMode?) =
+        transitionWindow { state -> next(state.mode)?.let { state.copy(mode = it) } }
+
+    private fun currentWindowPosition(): OverlayPosition? = currentParams?.let { OverlayPosition(it.x, it.y) }
+
+    private fun startWindowDrag(
+        rawX: Float,
+        rawY: Float,
+    ) {
+        windowDrag = currentWindowPosition()?.let { WindowDrag(it, rawX, rawY) }
+    }
+
+    private fun moveWindowDrag(
+        rawX: Float,
+        rawY: Float,
+    ) {
+        val drag = windowDrag ?: return
+        val from = currentWindowPosition() ?: return
+        updateOverlayPosition(drag.window.x + (rawX - drag.rawX).toInt(), drag.window.y + (rawY - drag.rawY).toInt())
+        val to = currentWindowPosition() ?: return
+        transitionWindow { it.dragged(from, to) }
+    }
+
+    /** [bubbleInWindow] is where the bubble goes, measured from the overlay that is on screen now. */
+    private fun shrinkToBubble(bubbleInWindow: IntRect) {
+        val overlay = currentWindowPosition() ?: return
+        panelExpand.collapseAll()
+        updateOverlayPosition(
+            x = overlay.x + bubbleInWindow.left,
+            y = overlay.y + bubbleInWindow.top,
+            width = bubbleInWindow.width,
+            height = bubbleInWindow.height,
+        )
+        val bubble = currentWindowPosition() ?: return
+        transitionWindow { state -> state.mode.shrinkToBubble()?.let { WidgetWindowState(it, overlay, bubble) } }
+    }
+
+    private fun openBubble() {
+        pendingCompletionFlow.value = false
+        transitionClassicMode { it.openBubble() }
+        windowStateFlow.value?.windowPosition?.let { updateOverlayPosition(it.x, it.y) }
     }
 
     private fun onClassicFeatureClicked(feature: AppFeature) {

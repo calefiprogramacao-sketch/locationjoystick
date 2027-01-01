@@ -73,6 +73,8 @@
     <string name="classic_compact_speed_selected">"已選擇"</string>
     <string name="classic_compact_minimize_cd">"最小化懸浮視窗"</string>
     <string name="classic_compact_expand_cd">"還原懸浮視窗"</string>
+    <string name="classic_compact_shrink_to_bubble_cd">"縮小為懸浮球"</string>
+    <string name="classic_compact_open_bubble_cd">"開啟懸浮視窗"</string>
     <string name="classic_compact_go_back_cd">"返回上一個位置"</string>
     <string name="classic_compact_go_back_again_cd">"再點一次以返回"</string>
     <string name="classic_compact_jump_to_leader_cd">"瞬移至隊長位置"</string>

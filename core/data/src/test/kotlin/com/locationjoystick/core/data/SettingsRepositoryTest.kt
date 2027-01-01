@@ -23,6 +23,7 @@ import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.SpoofHistoryEntry
 import com.locationjoystick.core.model.StoredGroundCalibration
 import com.locationjoystick.core.model.TapToWalkMove
+import com.locationjoystick.core.model.WidgetPlacement
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -2169,6 +2170,14 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setFloatingMapRect(rect: FloatingMapRect?) {
         floatingMapRectFlow.value = rect
+    }
+
+    val widgetPlacementFlow = MutableStateFlow(WidgetPlacement())
+
+    override fun getWidgetPlacement(): Flow<WidgetPlacement> = widgetPlacementFlow
+
+    override suspend fun setWidgetPlacement(placement: WidgetPlacement) {
+        widgetPlacementFlow.value = placement
     }
 
     val tapToWalkOverlayEnabledFlow = MutableStateFlow(false)

@@ -18,7 +18,8 @@ private const val MPS_TO_MPH = 2.236936
  * Capture, Tap to Walk, Altitude override, or Pause spoofing) are enabled in Settings. [MINIMIZED]
  * hides the bottom bar and extra shortcuts while keeping the transparent circular joystick (with
  * its corner move, lock, and restore controls) and minimal top controls (Map, Walk/Bike, and
- * Pause/Play while a route or roam is active).
+ * Pause/Play while a route or roam is active). [BUBBLE] leaves only the round app button, so no
+ * touch can reach the stick. It sits one step below [MINIMIZED] and opens back into it.
  */
 internal enum class ClassicCompactMode {
     /** Compact overlay with top shortcuts, joystick pad, and bottom lock/speed bar. */
@@ -29,31 +30,53 @@ internal enum class ClassicCompactMode {
 
     /** Transparent minimized overlay keeping the joystick and minimal top shortcuts. */
     MINIMIZED,
+
+    /** Only the round app button. */
+    BUBBLE,
 }
 
 internal fun ClassicCompactMode.toggleMenu(): ClassicCompactMode? =
     when (this) {
         ClassicCompactMode.COMPACT -> ClassicCompactMode.MENU_OPEN
         ClassicCompactMode.MENU_OPEN -> ClassicCompactMode.COMPACT
-        ClassicCompactMode.MINIMIZED -> null
+        ClassicCompactMode.MINIMIZED, ClassicCompactMode.BUBBLE -> null
     }
 
 internal fun ClassicCompactMode.closeMenu(): ClassicCompactMode? =
     when (this) {
         ClassicCompactMode.MENU_OPEN -> ClassicCompactMode.COMPACT
-        ClassicCompactMode.COMPACT, ClassicCompactMode.MINIMIZED -> null
+        ClassicCompactMode.COMPACT, ClassicCompactMode.MINIMIZED, ClassicCompactMode.BUBBLE -> null
     }
 
 internal fun ClassicCompactMode.minimize(): ClassicCompactMode? =
     when (this) {
         ClassicCompactMode.COMPACT, ClassicCompactMode.MENU_OPEN -> ClassicCompactMode.MINIMIZED
-        ClassicCompactMode.MINIMIZED -> null
+        ClassicCompactMode.MINIMIZED, ClassicCompactMode.BUBBLE -> null
     }
 
 internal fun ClassicCompactMode.expand(): ClassicCompactMode? =
     when (this) {
         ClassicCompactMode.MINIMIZED -> ClassicCompactMode.COMPACT
-        ClassicCompactMode.COMPACT, ClassicCompactMode.MENU_OPEN -> null
+        ClassicCompactMode.COMPACT, ClassicCompactMode.MENU_OPEN, ClassicCompactMode.BUBBLE -> null
+    }
+
+internal fun ClassicCompactMode.shrinkToBubble(): ClassicCompactMode? =
+    when (this) {
+        ClassicCompactMode.MINIMIZED -> ClassicCompactMode.BUBBLE
+        ClassicCompactMode.COMPACT, ClassicCompactMode.MENU_OPEN, ClassicCompactMode.BUBBLE -> null
+    }
+
+internal fun ClassicCompactMode.openBubble(): ClassicCompactMode? =
+    when (this) {
+        ClassicCompactMode.BUBBLE -> ClassicCompactMode.MINIMIZED
+        ClassicCompactMode.COMPACT, ClassicCompactMode.MENU_OPEN, ClassicCompactMode.MINIMIZED -> null
+    }
+
+/** Leaving the Classic compact style: the next visit must show the joystick, not a shrunken overlay. */
+internal fun ClassicCompactMode.reset(): ClassicCompactMode? =
+    when (this) {
+        ClassicCompactMode.COMPACT -> null
+        ClassicCompactMode.MENU_OPEN, ClassicCompactMode.MINIMIZED, ClassicCompactMode.BUBBLE -> ClassicCompactMode.COMPACT
     }
 
 /**

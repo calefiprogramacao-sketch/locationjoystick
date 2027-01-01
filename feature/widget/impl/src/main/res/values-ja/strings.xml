@@ -73,6 +73,8 @@
     <string name="classic_compact_speed_selected">"選択中"</string>
     <string name="classic_compact_minimize_cd">"オーバーレイを最小化"</string>
     <string name="classic_compact_expand_cd">"オーバーレイを復元"</string>
+    <string name="classic_compact_shrink_to_bubble_cd">"バブルに縮小"</string>
+    <string name="classic_compact_open_bubble_cd">"オーバーレイを開く"</string>
     <string name="classic_compact_go_back_cd">"前の位置に戻る"</string>
     <string name="classic_compact_go_back_again_cd">"もう一度タップして戻る"</string>
     <string name="classic_compact_jump_to_leader_cd">"リーダーの位置へテレポート"</string>

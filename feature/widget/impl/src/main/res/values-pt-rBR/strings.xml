@@ -73,6 +73,8 @@
     <string name="classic_compact_speed_selected">"Selecionado"</string>
     <string name="classic_compact_minimize_cd">"Minimizar overlay"</string>
     <string name="classic_compact_expand_cd">"Restaurar overlay"</string>
+    <string name="classic_compact_shrink_to_bubble_cd">"Reduzir a uma bolinha"</string>
+    <string name="classic_compact_open_bubble_cd">"Abrir overlay"</string>
     <string name="classic_compact_go_back_cd">"Voltar para a localização anterior"</string>
     <string name="classic_compact_go_back_again_cd">"Toque novamente para voltar"</string>
     <string name="classic_compact_jump_to_leader_cd">"Teletransportar para o líder"</string>

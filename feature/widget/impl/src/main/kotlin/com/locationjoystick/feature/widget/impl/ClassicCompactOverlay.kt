@@ -21,13 +21,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -37,7 +41,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.locationjoystick.core.common.constants.AppConstants
@@ -109,6 +117,7 @@ private data class CompactScaleMetrics(
     val progressPillMinWidth: Dp,
     val progressHorizontalPadding: Dp,
     val speedPillMinWidth: Dp,
+    val bubbleSize: Dp,
 )
 
 private fun compactScaleMetrics(scalePct: Int): CompactScaleMetrics {
@@ -135,6 +144,7 @@ private fun compactScaleMetrics(scalePct: Int): CompactScaleMetrics {
         progressPillMinWidth = (COMPACT_PROGRESS_PILL_MIN_WIDTH_BASE_DP * scale).dp,
         progressHorizontalPadding = (6f * scale).dp,
         speedPillMinWidth = (COMPACT_SPEED_PILL_MIN_WIDTH_BASE_DP * scale).dp,
+        bubbleSize = UiConstants.FAB_CONTAINER_SIZE * scale,
     )
 }
 
@@ -160,7 +170,8 @@ internal data class ClassicCompactJoystickCallbacks(
  *   Bike/Drive when Lock is placed on the joystick corner or center.
  * - Minimized mode: transparent minimal overlay keeping the circular joystick with its 6-dot move
  *   grip, Lock control, and Restore corner button, topped by Map + Walk/Bike (plus Pause/Play only
- *   when a route, walk, or roam is active).
+ *   when a route, walk, or roam is active) and the button that shrinks it to the bubble.
+ * - Bubble mode: only [WidgetBubble].
  */
 @Composable
 internal fun ClassicCompactOverlay(
@@ -185,6 +196,8 @@ internal fun ClassicCompactOverlay(
     onToggleMenu: () -> Unit,
     onMinimize: () -> Unit = {},
     onExpand: () -> Unit = {},
+    onShrinkToBubble: (bubbleInWindow: IntRect) -> Unit = {},
+    onOpenBubble: () -> Unit = {},
     onResumeSpoofing: () -> Unit,
     onGoBack: (() -> Unit)? = null,
     onJumpToLeader: (() -> Unit)? = null,
@@ -203,6 +216,27 @@ internal fun ClassicCompactOverlay(
     val metrics = remember(scalePct) { compactScaleMetrics(scalePct) }
     val altitudeSection = sections.filterIsInstance<WidgetPanelSection.AltitudeOverride>().firstOrNull()
     val isAltitudeExpanded = altitudeSection?.expanded == true
+
+    if (mode == ClassicCompactMode.BUBBLE) {
+        val routeActive = routeControlsActive(routeControls.movement.mode)
+        val roamingActive = roamingControls.movement.isActive(MockMode.ROAMING)
+        WidgetBubble(
+            contentDescription = stringResource(R.string.classic_compact_open_bubble_cd),
+            hasPendingCompletion = hasPendingCompletion,
+            onTap = onOpenBubble,
+            onDragStart = onDragStart,
+            onDragMove = onDragMove,
+            size = metrics.bubbleSize,
+            activity =
+                activityState(
+                    active = spoofingActive && (joystickMoving || routeActive || roamingActive),
+                    paused =
+                        (routeActive && routeControls.movement.isPaused) ||
+                            (roamingActive && roamingControls.movement.isPaused),
+                ),
+        )
+        return
+    }
 
     if (mode == ClassicCompactMode.MINIMIZED) {
         Box {
@@ -223,6 +257,7 @@ internal fun ClassicCompactOverlay(
                 onGoBack = onGoBack,
                 onJumpToLeader = onJumpToLeader,
                 onExpand = onExpand,
+                onShrinkToBubble = onShrinkToBubble,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
                 padContent = padContent,
@@ -667,6 +702,7 @@ private fun ClassicCompactMinimizedBody(
     onGoBack: (() -> Unit)?,
     onJumpToLeader: (() -> Unit)?,
     onExpand: () -> Unit,
+    onShrinkToBubble: (bubbleInWindow: IntRect) -> Unit,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
     padContent: (@Composable (Modifier) -> Unit)?,
@@ -731,6 +767,21 @@ private fun ClassicCompactMinimizedBody(
                 selected = isWalkOrBike,
                 enabled = spoofingActive,
                 onClick = { onSelectSpeedProfile(nextProfileId) },
+            )
+
+            // Up here and not on a corner of the pad: all four corners are taken, and this keeps it off the ring.
+            val bubbleSizePx = with(LocalDensity.current) { metrics.bubbleSize.roundToPx() }
+            var buttonCenter by remember { mutableStateOf(IntOffset.Zero) }
+            CompactBarIconButton(
+                icon = LjIcons.CloseFullscreen,
+                contentDescription = stringResource(R.string.classic_compact_shrink_to_bubble_cd),
+                tint = MaterialTheme.colorScheme.onSurface,
+                metrics = metrics,
+                onClick = {
+                    val topLeft = buttonCenter - IntOffset(bubbleSizePx / 2, bubbleSizePx / 2)
+                    onShrinkToBubble(IntRect(topLeft, IntSize(bubbleSizePx, bubbleSizePx)))
+                },
+                modifier = Modifier.onGloballyPositioned { buttonCenter = it.boundsInRoot().center.round() },
             )
         }
 
@@ -1264,6 +1315,7 @@ private fun CompactBarIconButton(
     stateDescription: String? = null,
     containerColor: Color = Color.Transparent,
     borderColor: Color = Color.Transparent,
+    modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val resolvedContainer =
@@ -1289,7 +1341,7 @@ private fun CompactBarIconButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-            Modifier
+            modifier
                 .size(metrics.buttonSize)
                 .clip(LjPillShape)
                 .background(resolvedContainer)

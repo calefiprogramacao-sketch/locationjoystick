@@ -59,6 +59,38 @@ class ClassicCompactStateTest {
     }
 
     @Test
+    fun `shrinkToBubble works from MINIMIZED only`() {
+        assertEquals(ClassicCompactMode.BUBBLE, ClassicCompactMode.MINIMIZED.shrinkToBubble())
+        assertNull(ClassicCompactMode.COMPACT.shrinkToBubble())
+        assertNull(ClassicCompactMode.MENU_OPEN.shrinkToBubble())
+        assertNull(ClassicCompactMode.BUBBLE.shrinkToBubble())
+    }
+
+    @Test
+    fun `openBubble goes back to MINIMIZED and is rejected elsewhere`() {
+        assertEquals(ClassicCompactMode.MINIMIZED, ClassicCompactMode.BUBBLE.openBubble())
+        assertNull(ClassicCompactMode.COMPACT.openBubble())
+        assertNull(ClassicCompactMode.MENU_OPEN.openBubble())
+        assertNull(ClassicCompactMode.MINIMIZED.openBubble())
+    }
+
+    @Test
+    fun `BUBBLE rejects every other transition`() {
+        assertNull(ClassicCompactMode.BUBBLE.toggleMenu())
+        assertNull(ClassicCompactMode.BUBBLE.closeMenu())
+        assertNull(ClassicCompactMode.BUBBLE.minimize())
+        assertNull(ClassicCompactMode.BUBBLE.expand())
+    }
+
+    @Test
+    fun `reset goes to COMPACT from any other mode`() {
+        assertEquals(ClassicCompactMode.COMPACT, ClassicCompactMode.MENU_OPEN.reset())
+        assertEquals(ClassicCompactMode.COMPACT, ClassicCompactMode.MINIMIZED.reset())
+        assertEquals(ClassicCompactMode.COMPACT, ClassicCompactMode.BUBBLE.reset())
+        assertNull(ClassicCompactMode.COMPACT.reset())
+    }
+
+    @Test
     fun `classicCompactOverflowFeatures keeps only opt-in overflow items`() {
         val input =
             listOf(

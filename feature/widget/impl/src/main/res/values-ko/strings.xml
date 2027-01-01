@@ -73,6 +73,8 @@
     <string name="classic_compact_speed_selected">"선택됨"</string>
     <string name="classic_compact_minimize_cd">"오버레이 최소화"</string>
     <string name="classic_compact_expand_cd">"오버레이 복원"</string>
+    <string name="classic_compact_shrink_to_bubble_cd">"버블로 줄이기"</string>
+    <string name="classic_compact_open_bubble_cd">"오버레이 열기"</string>
     <string name="classic_compact_go_back_cd">"이전 위치로 돌아가기"</string>
     <string name="classic_compact_go_back_again_cd">"한 번 더 눌러 돌아가기"</string>
     <string name="classic_compact_jump_to_leader_cd">"리더에게 순간이동"</string>

@@ -60,7 +60,8 @@ class WidgetPanelSemanticsTest {
                 masterToggle = MasterToggleState(spoofingActive, onToggle),
                 onFeatureClicked = onFeatureClicked,
                 sections = sections,
-                onDrag = { _, _ -> },
+                onDragStart = { _, _ -> },
+                onDragMove = { _, _ -> },
             )
         }
     }

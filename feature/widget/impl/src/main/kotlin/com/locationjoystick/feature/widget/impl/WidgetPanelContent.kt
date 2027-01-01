@@ -1,25 +1,16 @@
 package com.locationjoystick.feature.widget.impl
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,28 +21,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.data.DebugStats
 import com.locationjoystick.core.designsystem.ActivityState
-import com.locationjoystick.core.designsystem.LjError
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.LjSuccess
@@ -211,77 +194,22 @@ internal fun WidgetPanel(
     reconnectEnabled: Boolean = false,
     routeProgress: RouteProgress? = null,
     etaSeconds: Long? = null,
-    onDrag: (dx: Float, dy: Float) -> Unit,
+    onDragStart: (rawX: Float, rawY: Float) -> Unit,
+    onDragMove: (rawX: Float, rawY: Float) -> Unit,
 ) {
     Column(horizontalAlignment = Alignment.Start) {
         // Master toggle icon — always visible; drag to reposition, tap to toggle panel
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .width(WidgetColumnWidth)
-                    .height(WidgetButtonSlotHeight)
-                    .semantics(mergeDescendants = true) {
-                        role = Role.Button
-                        onClick {
-                            masterToggle.onToggle()
-                            true
-                        }
-                    }.pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
-                            var isDragging = false
-                            var accumulatedDistance = 0f
-                            do {
-                                val event = awaitPointerEvent()
-                                val drag = event.changes.firstOrNull() ?: break
-                                val delta = drag.position - drag.previousPosition
-                                if (delta != Offset.Zero) {
-                                    if (!isDragging) {
-                                        accumulatedDistance += delta.getDistance()
-                                        if (accumulatedDistance > viewConfiguration.touchSlop) isDragging = true
-                                    }
-                                    if (isDragging) onDrag(delta.x, delta.y)
-                                    drag.consume()
-                                }
-                            } while (event.changes.any { it.pressed })
-                            if (!isDragging) masterToggle.onToggle()
-                        }
-                    },
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .size(UiConstants.FAB_CONTAINER_SIZE)
-                        .background(MaterialTheme.colorScheme.primary, CircleShape),
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_app_launcher),
-                    contentDescription =
-                        stringResource(
-                            if (isPanelExpanded) R.string.widget_panel_collapse_cd else R.string.widget_panel_expand_cd,
-                        ),
-                    modifier = Modifier.fillMaxSize().clip(CircleShape),
-                )
-            }
-            Box(modifier = Modifier.align(Alignment.TopEnd)) {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = hasPendingCompletion,
-                    enter = scaleIn(tween(150)) + fadeIn(tween(150)),
-                    exit = scaleOut(tween(150)) + fadeOut(tween(150)),
-                ) {
-                    val completionDescription = stringResource(R.string.widget_panel_completion_pending_cd)
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(10.dp)
-                                .background(LjError, CircleShape)
-                                .semantics { contentDescription = completionDescription },
-                    )
-                }
-            }
-        }
+        WidgetBubble(
+            contentDescription =
+                stringResource(
+                    if (isPanelExpanded) R.string.widget_panel_collapse_cd else R.string.widget_panel_expand_cd,
+                ),
+            hasPendingCompletion = hasPendingCompletion,
+            onTap = masterToggle.onToggle,
+            onDragStart = onDragStart,
+            onDragMove = onDragMove,
+            modifier = Modifier.width(WidgetColumnWidth).height(WidgetButtonSlotHeight),
+        )
 
         // Feature icons — only shown when panel expanded
         if (isPanelExpanded) {

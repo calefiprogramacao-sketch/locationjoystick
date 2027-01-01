@@ -28,6 +28,7 @@ import com.locationjoystick.core.model.SpoofHistoryEntry
 import com.locationjoystick.core.model.StoredGroundCalibration
 import com.locationjoystick.core.model.TapToWalkMove
 import com.locationjoystick.core.model.ThemeMode
+import com.locationjoystick.core.model.WidgetPlacement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -567,6 +568,10 @@ class SettingsRepository
         fun getFloatingMapRect(): Flow<FloatingMapRect?> = dataSource.getFloatingMapRect()
 
         suspend fun setFloatingMapRect(rect: FloatingMapRect?) = dataSource.setFloatingMapRect(rect)
+
+        fun getWidgetPlacement(): Flow<WidgetPlacement> = dataSource.getWidgetPlacement()
+
+        suspend fun setWidgetPlacement(placement: WidgetPlacement) = dataSource.setWidgetPlacement(placement)
 
         fun getTapToWalkOverlayEnabled(): Flow<Boolean> = dataSource.getTapToWalkOverlayEnabled()
 

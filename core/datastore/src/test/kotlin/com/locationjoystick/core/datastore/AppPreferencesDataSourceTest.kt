@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.model.AppFeature
 import com.locationjoystick.core.model.AppSettings
+import com.locationjoystick.core.model.ClassicCompactSize
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.GroundCalibration
 import com.locationjoystick.core.model.GroupedListKind
@@ -14,6 +15,7 @@ import com.locationjoystick.core.model.GuidedPath
 import com.locationjoystick.core.model.JoystickLockOnStart
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.LoopMode
+import com.locationjoystick.core.model.OverlayPosition
 import com.locationjoystick.core.model.RealPositionSnapshot
 import com.locationjoystick.core.model.RoamArea
 import com.locationjoystick.core.model.RoamingDefaults
@@ -23,6 +25,7 @@ import com.locationjoystick.core.model.SpoofHistoryEntry
 import com.locationjoystick.core.model.StoredGroundCalibration
 import com.locationjoystick.core.model.TapToWalkMove
 import com.locationjoystick.core.model.ThemeMode
+import com.locationjoystick.core.model.WidgetPlacement
 import com.locationjoystick.core.testing.FakePreferencesDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -394,6 +397,18 @@ class AppPreferencesDataSourceTest {
             assertEquals(FloatingMapRect(10, 20, 300, 400), dataSource.getFloatingMapRect().first())
             dataSource.setFloatingMapRect(null)
             assertNull(dataSource.getFloatingMapRect().first())
+        }
+
+    @Test
+    fun `widgetPlacement starts at the defaults, round-trips, and forgets a cleared position`() =
+        runTest {
+            assertEquals(WidgetPlacement(), dataSource.getWidgetPlacement().first())
+            val bubble =
+                WidgetPlacement(ClassicCompactSize.BUBBLE, overlay = OverlayPosition(10, 20), bubble = OverlayPosition(30, 40))
+            dataSource.setWidgetPlacement(bubble)
+            assertEquals(bubble, dataSource.getWidgetPlacement().first())
+            dataSource.setWidgetPlacement(bubble.copy(bubble = null))
+            assertEquals(bubble.copy(bubble = null), dataSource.getWidgetPlacement().first())
         }
 
     @Test

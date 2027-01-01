@@ -36,6 +36,7 @@ import com.locationjoystick.core.model.RouteStartConfig
 import com.locationjoystick.core.model.SpeedProfile
 import com.locationjoystick.core.model.SpeedUnit
 import com.locationjoystick.core.model.SpoofHistoryEntry
+import com.locationjoystick.core.model.WidgetPlacement
 import com.locationjoystick.core.testing.FakeFavoriteDao
 import com.locationjoystick.core.testing.FakePreferencesDataStore
 import com.locationjoystick.core.testing.FakeRouteDao
@@ -1107,6 +1108,10 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
     override fun getFloatingMapRect(): Flow<FloatingMapRect?> = flowOf(null)
 
     override suspend fun setFloatingMapRect(rect: FloatingMapRect?) = Unit
+
+    override fun getWidgetPlacement(): Flow<WidgetPlacement> = flowOf(WidgetPlacement())
+
+    override suspend fun setWidgetPlacement(placement: WidgetPlacement) = Unit
 
     override fun getTapToWalkOverlayEnabled(): Flow<Boolean> = flowOf(false)
 

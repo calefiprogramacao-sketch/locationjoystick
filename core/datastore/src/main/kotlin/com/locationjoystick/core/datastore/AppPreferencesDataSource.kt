@@ -2,18 +2,22 @@ package com.locationjoystick.core.datastore
 
 import android.util.Log
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.clampPlantingRadius
 import com.locationjoystick.core.model.AppFeature
+import com.locationjoystick.core.model.ClassicCompactSize
 import com.locationjoystick.core.model.FloatingMapRect
 import com.locationjoystick.core.model.LatLng
 import com.locationjoystick.core.model.MapTileSource
+import com.locationjoystick.core.model.OverlayPosition
 import com.locationjoystick.core.model.RecentSearch
 import com.locationjoystick.core.model.RoamingDefaults
 import com.locationjoystick.core.model.SpeedProfile
+import com.locationjoystick.core.model.WidgetPlacement
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -452,6 +456,12 @@ interface PreferencesDataSource :
 
     /** Stores the compact floating map position and size; null clears it. */
     suspend fun setFloatingMapRect(rect: FloatingMapRect?)
+
+    /** Gets the size and position the floating widget had when it was last used. */
+    fun getWidgetPlacement(): Flow<WidgetPlacement>
+
+    /** Stores the size and position of the floating widget. */
+    suspend fun setWidgetPlacement(placement: WidgetPlacement)
 
     /** Clears every preference except [Keys.ONBOARDING_COMPLETE], so the user isn't forced to re-onboard. */
     suspend fun clearAllExceptOnboarding()
@@ -1012,6 +1022,54 @@ class AppPreferencesDataSource
                     prefs[Keys.FLOATING_MAP_WIDTH] = rect.width
                     prefs[Keys.FLOATING_MAP_HEIGHT] = rect.height
                 }
+            }
+        }
+
+        override fun getWidgetPlacement(): Flow<WidgetPlacement> =
+            dataStore.data
+                .catch { e ->
+                    if (e is IOException) {
+                        Log.e(TAG, "Error reading widget placement preference", e)
+                        emit(emptyPreferences())
+                    } else {
+                        throw e
+                    }
+                }.map { prefs ->
+                    WidgetPlacement(
+                        size = ClassicCompactSize.fromName(prefs[Keys.WIDGET_SIZE]),
+                        overlay = prefs.position(Keys.WIDGET_X, Keys.WIDGET_Y),
+                        bubble = prefs.position(Keys.WIDGET_BUBBLE_X, Keys.WIDGET_BUBBLE_Y),
+                    )
+                }
+
+        override suspend fun setWidgetPlacement(placement: WidgetPlacement) {
+            dataStore.edit { prefs ->
+                prefs[Keys.WIDGET_SIZE] = placement.size.name
+                prefs.setPosition(Keys.WIDGET_X, Keys.WIDGET_Y, placement.overlay)
+                prefs.setPosition(Keys.WIDGET_BUBBLE_X, Keys.WIDGET_BUBBLE_Y, placement.bubble)
+            }
+        }
+
+        private fun Preferences.position(
+            xKey: Preferences.Key<Int>,
+            yKey: Preferences.Key<Int>,
+        ): OverlayPosition? {
+            val x = this[xKey] ?: return null
+            val y = this[yKey] ?: return null
+            return OverlayPosition(x, y)
+        }
+
+        private fun MutablePreferences.setPosition(
+            xKey: Preferences.Key<Int>,
+            yKey: Preferences.Key<Int>,
+            position: OverlayPosition?,
+        ) {
+            if (position == null) {
+                remove(xKey)
+                remove(yKey)
+            } else {
+                this[xKey] = position.x
+                this[yKey] = position.y
             }
         }
 
