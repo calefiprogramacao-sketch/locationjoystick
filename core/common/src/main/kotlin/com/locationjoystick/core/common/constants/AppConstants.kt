@@ -560,6 +560,9 @@ object AppConstants {
     object UpdateCheckConstants {
         const val GITHUB_API_URL = "https://api.github.com/repos/${AppInfo.GITHUB_REPO_SLUG}/releases/latest"
         const val GITHUB_RELEASES_URL = "https://api.github.com/repos/${AppInfo.GITHUB_REPO_SLUG}/releases?per_page=30"
+
+        // SHA-256 of the certificate that signs this fork's GitHub releases.
+        const val RELEASE_SIGNER_SHA256 = "67009db8a9556105f5c588b52b18c540c37fec7f31e4ae96b5f6dfd4f74b11e8"
         const val CONNECT_TIMEOUT_MS = 5000
         const val READ_TIMEOUT_MS = 5000
         const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000

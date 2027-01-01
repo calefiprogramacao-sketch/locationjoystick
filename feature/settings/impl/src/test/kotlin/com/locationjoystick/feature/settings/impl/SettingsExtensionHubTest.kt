@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.feature.settings.api.SettingsExtension
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,6 +78,24 @@ class SettingsExtensionHubTest {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.onNodeWithText("Fake feature").assertExists()
         composeRule.onAllNodesWithText("Fake screen").assertCountEquals(0)
+    }
+
+    @Test
+    fun `an extension opened from outside goes back outside`() {
+        var left = 0
+        composeRule.setContent {
+            SettingsScreen(
+                screenState = SettingsScreenState.Loaded(SettingsUiState()),
+                onAction = {},
+                extensions = listOf(FakeExtension()),
+                startExtensionId = FakeExtension().id,
+                onNavigateUp = { left++ },
+            )
+        }
+        composeRule.onNodeWithText("Fake screen").assertIsDisplayed()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        assertEquals(1, left)
     }
 
     @Test

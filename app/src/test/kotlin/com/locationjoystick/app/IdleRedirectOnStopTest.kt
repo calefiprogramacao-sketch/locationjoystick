@@ -9,6 +9,7 @@ import com.locationjoystick.feature.routes.api.ROUTES_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_CREATOR_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_DETAIL_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_PASTE_CREATOR_ROUTE
+import com.locationjoystick.feature.settings.api.SETTINGS_APP_UPDATE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
 import org.junit.Assert.assertFalse
@@ -22,6 +23,7 @@ class IdleRedirectOnStopTest {
         assertTrue(shouldSkipIdleRedirect(ONBOARDING_ROUTE))
         assertTrue(shouldSkipIdleRedirect(SETTINGS_ROUTE))
         assertTrue(shouldSkipIdleRedirect(SETTINGS_CAPTURE_ROUTE))
+        assertTrue(shouldSkipIdleRedirect(SETTINGS_APP_UPDATE_ROUTE))
     }
 
     @Test

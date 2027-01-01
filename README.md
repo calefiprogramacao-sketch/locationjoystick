@@ -21,7 +21,7 @@
 > - **Classic compact overlay** in Settings → Menus → Overlay style: one transparent overlay with 3 top buttons (Map, Routes, Favorites), circular joystick with corner move grip, optional corner or center Lock placement, live speed readout, dual speed toggles (Walk/Slow walk and Bike/Drive), adjustable overlay size (60%–130%), optional route waypoint jump buttons, a two-tap button to go back to where you were before the last jump, a transparent minimized mode, and a small bubble that hides the joystick. It starts in the size and place you left it.
 > - **Brazilian Portuguese (`pt-BR`)** translation across the app.
 > - **Route start improvements:** live speed updates during walk-to-start, reliable stop counter from route start, and safe-area clamping for the floating overlay.
-> - **Self-update disabled** so upstream GitHub updates do not overwrite this modified build. Every APK on the [Releases page](https://github.com/calefiprogramacao-sketch/locationjoystick/releases) is compiled directly from this public source code by GitHub Actions; use the built-in Privacy Mode to create your own renamed copy on-device.
+> - **Updates from this fork:** the app checks this fork's [Releases page](https://github.com/calefiprogramacao-sketch/locationjoystick/releases), not the original project, and updates itself from Settings → App update. Every APK there is compiled directly from this public source code by GitHub Actions; use the built-in Privacy Mode to create your own renamed copy on-device. The copy updates itself the same way.
 
 <p align="center">
   <img src="docs/wiki/screenshots/marketing/feature_graphic.png" alt="Fake GPS with a joystick. No root needed. No ads." width="720">

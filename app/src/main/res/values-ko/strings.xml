@@ -33,6 +33,6 @@
     <string name="idle_capture_description">"지도 링크를 모아 경로로 저장합니다."</string>
     <string name="whats_new_popup_cd">"이 버전의 새로운 기능"</string>
     <string name="update_available_cd">"업데이트 가능: 버전 %1$s"</string>
-    <string name="update_available_label">"v%1$s 업데이트 가능"</string>
+    <string name="update_available_label">"%1$s 업데이트 가능"</string>
     <string name="update_available_dismiss_cd">"닫기"</string>
 </resources>

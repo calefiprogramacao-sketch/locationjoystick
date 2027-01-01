@@ -54,7 +54,9 @@ class CopySelfUpdateSmokeTest {
             val copyDigest = certDigest(copyStore.loadSigner()!!.second.encoded)
             assertTrue(isSignedBy(built.apk, setOf(copyDigest)))
 
-            val result = AppUpdater(context, copyStore, Dispatchers.IO).installable(installedApkCopy(), isCopy = true)
+            val result =
+                AppUpdater(context, copyStore, Dispatchers.IO)
+                    .installable(installedApkCopy(), isCopy = true, expected = installedSignerDigests(context))
             check(result is UpdatePrepareResult.Ready) { "update failed: $result" }
             assertTrue(isSignedBy(result.apk, setOf(copyDigest)))
             assertEquals(built.record.packageId, context.packageManager.getPackageArchiveInfo(result.apk.path, 0)?.packageName)
@@ -62,7 +64,7 @@ class CopySelfUpdateSmokeTest {
         }
 
     @Test
-    fun copy_refuses_a_release_not_signed_by_the_original() {
+    fun copy_refuses_a_release_not_signed_by_the_fork() {
         val store = CloneStore(File(dir, "copy"))
         val result = AppUpdater(context, store, Dispatchers.IO).installable(installedApkCopy(), isCopy = true)
         assertTrue("expected refusal, got $result", result is UpdatePrepareResult.Failed)

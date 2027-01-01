@@ -16,11 +16,15 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locationjoystick.app.R
 import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.shortVersionLabel
 import com.locationjoystick.core.designsystem.LjIcons
 
 /** Home-screen "a newer version is available on GitHub" badge (see docs/features/update-check.md). */
 @Composable
-fun UpdateAvailablePopup(modifier: Modifier = Modifier) {
+fun UpdateAvailablePopup(
+    onOpenAppUpdate: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val viewModel: UpdateAvailableViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -33,13 +37,18 @@ fun UpdateAvailablePopup(modifier: Modifier = Modifier) {
     ) {
         DismissiblePillBadge(
             icon = LjIcons.FileDownload,
-            label = stringResource(R.string.update_available_label, uiState.latestVersion),
+            label = stringResource(R.string.update_available_label, shortVersionLabel(uiState.latestVersion)),
             contentDescription = stringResource(R.string.update_available_cd, uiState.latestVersion),
             dismissDescription = stringResource(R.string.update_available_dismiss_cd),
             onClick = {
-                viewModel.dismiss(uiState.latestVersion)
-                val url = AppConstants.UpdateCheckConstants.releaseUrl(uiState.latestVersion)
-                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                if (viewModel.canUpdateInApp) {
+                    // Not a dismissal: the badge stays until the new version is installed.
+                    onOpenAppUpdate()
+                } else {
+                    viewModel.dismiss(uiState.latestVersion)
+                    val url = AppConstants.UpdateCheckConstants.releaseUrl(uiState.latestVersion)
+                    context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                }
             },
             onDismiss = { viewModel.dismiss(uiState.latestVersion) },
         )

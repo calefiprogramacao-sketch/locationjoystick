@@ -33,6 +33,6 @@
     <string name="idle_capture_description">Reúna links de mapa e salve-os como uma rota.</string>
     <string name="whats_new_popup_cd">"Novidades desta versão"</string>
     <string name="update_available_cd">"Atualização disponível: versão %1$s"</string>
-    <string name="update_available_label">"v%1$s disponível"</string>
+    <string name="update_available_label">"%1$s disponível"</string>
     <string name="update_available_dismiss_cd">"Dispensar"</string>
 </resources>

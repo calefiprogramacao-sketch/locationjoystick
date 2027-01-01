@@ -7,6 +7,7 @@ import com.android.apksig.apk.ApkFormatException
 import com.locationjoystick.app.BuildConfig
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.di.IoDispatcher
+import com.locationjoystick.core.common.util.installedVersionName
 import com.locationjoystick.core.common.util.isNewerVersion
 import com.locationjoystick.core.data.WhatsNewEntry
 import com.locationjoystick.core.data.parseWhatsNewEntries
@@ -147,7 +148,10 @@ class AppUpdater
                 try {
                     val body = open(AppConstants.UpdateCheckConstants.GITHUB_RELEASES_URL).inputStream.use { it.readBytes() }
                     // shortcut: one fetch per version, capped; publish a single index JSON if users skip many releases.
-                    parseNewerVersions(body.decodeToString(), AppConstants.AppInfo.VERSION_NAME)
+                    parseNewerVersions(body.decodeToString(), installedVersionName(context))
+                        // Fork builds of the installed version have no notes of their own on the website.
+                        .filterNot { it.substringBefore("-") == AppConstants.AppInfo.VERSION_NAME }
+                        .distinctBy(AppConstants.WhatsNewConstants::websiteUrl)
                         .take(MAX_NOTES_VERSIONS)
                         .mapNotNull { version ->
                             val notes =
@@ -166,7 +170,7 @@ class AppUpdater
         private fun prepareBlocking(): UpdatePrepareResult {
             val body = open(AppConstants.UpdateCheckConstants.GITHUB_API_URL).inputStream.use { it.readBytes() }
             val release = parseLatestRelease(body.decodeToString()) ?: return UpdatePrepareResult.Failed("no APK in the latest release")
-            if (!isNewerVersion(release.version, AppConstants.AppInfo.VERSION_NAME)) return UpdatePrepareResult.UpToDate
+            if (!isNewerVersion(release.version, installedVersionName(context))) return UpdatePrepareResult.UpToDate
             if (isCopy && store.origin().isEmpty()) importEmbeddedPayload()
             val download = File(File(context.cacheDir, "privacy-clone").apply { mkdirs() }, "download.apk")
             try {
@@ -177,12 +181,17 @@ class AppUpdater
             }
         }
 
+        // A copy signs the result itself, so Android cannot catch a foreign download. It trusts the fork's release
+        // key and not its stored origin: a copy made by the upstream app carries the upstream key.
+        private fun trustedSigners(isCopy: Boolean): Set<String> =
+            if (isCopy) setOf(AppConstants.UpdateCheckConstants.RELEASE_SIGNER_SHA256) else installedSignerDigests(context)
+
         /** Checks the signers of [download] and, in a copy, rewrites it into that copy. */
         internal fun installable(
             download: File,
             isCopy: Boolean,
+            expected: Set<String> = trustedSigners(isCopy),
         ): UpdatePrepareResult {
-            val expected = if (isCopy) store.origin() else installedSignerDigests(context)
             if (!isSignedBy(download, expected)) return UpdatePrepareResult.Failed("the download is not signed by this app's publisher")
             // CloneInstaller deletes clone.apk at each terminal install status.
             val dir = File(context.cacheDir, "privacy-clone").apply { mkdirs() }

@@ -40,6 +40,12 @@ class AppUpdaterTest {
         assertEquals(emptyList<String>(), parseNewerVersions("not json", "1.2.1"))
     }
 
+    @Test
+    fun `newer fork builds of one version are ordered by build number`() {
+        val json = """[{"tag_name":"v1.9.0-mod-ddf-v9"},{"tag_name":"v1.9.0-mod-ddf-v16"},{"tag_name":"v1.9.0-mod-ddf-v15"}]"""
+        assertEquals(listOf("1.9.0-mod-ddf-v16", "1.9.0-mod-ddf-v15"), parseNewerVersions(json, "1.9.0_MOD_by_DDF_v14"))
+    }
+
     private fun signedApk(packageId: String): Pair<File, String> {
         val unsigned = tmp.newFile()
         ZipOutputStream(unsigned.outputStream()).use { z ->

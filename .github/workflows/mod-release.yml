@@ -99,10 +99,10 @@ jobs:
             This APK was compiled and signed directly from this public repository by GitHub Actions.
 
             ### Highlights
-            - **Classic compact overlay** (Settings → Menus → Overlay style): transparent overlay with Map/Routes/Favorites, corner 6-dot move grip, configurable Lock placement (bottom bar, joystick corner, or joystick center), live speed readout, dual speed toggles (Walk/Slow walk & Bike/Drive), adjustable size (60%–130%), optional route waypoint jump buttons, and transparent minimized mode keeping the joystick.
+            - **Classic compact overlay** (Settings → Menus → Overlay style): transparent overlay with Map/Routes/Favorites, corner 6-dot move grip, configurable Lock placement (bottom bar, joystick corner, or joystick center), live speed readout, dual speed toggles (Walk/Slow walk & Bike/Drive), adjustable size (60%–130%), optional route waypoint jump buttons, transparent minimized mode keeping the joystick, and a bubble that hides it. It remembers its size and place.
             - **Brazilian Portuguese (`pt-BR`)** translation.
             - **Route start fixes:** live speed updates during walk-to-start, immediate stop counter (`1/N`), and safe-area overlay clamping.
-            - **Upstream auto-update disabled** so official releases do not overwrite this modified build.
+            - **Self-update:** Settings → App update installs the releases of this fork, also in a Privacy Mode copy. Official releases never overwrite this build.
 
             ### Privacy Mode
             After installing, you can open **Settings → Privacy Mode** to generate your own renamed copy directly on your phone.

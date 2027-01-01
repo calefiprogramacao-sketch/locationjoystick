@@ -40,6 +40,7 @@ import com.locationjoystick.feature.routes.api.ROUTES_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_CREATOR_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_DETAIL_ROUTE
 import com.locationjoystick.feature.routes.api.ROUTE_PASTE_CREATOR_ROUTE
+import com.locationjoystick.feature.settings.api.SETTINGS_APP_UPDATE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
 import kotlinx.coroutines.flow.Flow
@@ -197,6 +198,7 @@ fun LjApp(
                 modifier = Modifier.align(Alignment.BottomStart).padding(LjSpacing.md),
             )
             UpdateAvailablePopup(
+                onOpenAppUpdate = { navController.navigate(SETTINGS_APP_UPDATE_ROUTE) { launchSingleTop = true } },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(LjSpacing.md),
             )
         }
@@ -217,6 +219,8 @@ internal fun shouldSkipIdleRedirect(route: String?): Boolean =
         route == ONBOARDING_ROUTE ||
         route == SETTINGS_ROUTE ||
         route == SETTINGS_CAPTURE_ROUTE ||
+        // The system install prompt stops the activity while the update waits for its answer.
+        route == SETTINGS_APP_UPDATE_ROUTE ||
         route == ROUTES_ROUTE ||
         route == ROUTE_PASTE_CREATOR_ROUTE ||
         route == FAVORITES_ROUTE ||

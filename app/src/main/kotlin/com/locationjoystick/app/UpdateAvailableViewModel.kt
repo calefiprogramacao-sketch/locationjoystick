@@ -1,12 +1,22 @@
 package com.locationjoystick.app
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.locationjoystick.core.common.constants.AppConstants
+import com.locationjoystick.core.common.util.installedVersionName
+import com.locationjoystick.core.common.util.isNewerVersion
 import com.locationjoystick.core.data.SettingsRepository
+import com.locationjoystick.core.data.UpdateCheckRepository
+import com.locationjoystick.feature.settings.api.APP_UPDATE_EXTENSION_ID
+import com.locationjoystick.feature.settings.api.SettingsExtension
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -15,20 +25,49 @@ data class UpdateAvailableUiState(
     val latestVersion: String,
 )
 
-/**
- * Drives the home-screen "update available" badge (see docs/features/update-check.md).
- *
- * Disabled in this mod build so users are never prompted to overwrite the mod with an upstream
- * GitHub release.
- */
+/** Drives the home-screen "update available" badge (see docs/features/update-check.md). */
 @HiltViewModel
 class UpdateAvailableViewModel
     @Inject
     constructor(
+        @ApplicationContext context: Context,
         private val settingsRepository: SettingsRepository,
+        private val updateCheckRepository: UpdateCheckRepository,
+        settingsExtensions: Set<@JvmSuppressWildcards SettingsExtension>,
     ) : ViewModel() {
+        private val installedVersion = installedVersionName(context)
+
+        val canUpdateInApp: Boolean = settingsExtensions.any { it.id == APP_UPDATE_EXTENSION_ID && it.isAvailable }
+
         val uiState: StateFlow<UpdateAvailableUiState> =
-            MutableStateFlow(UpdateAvailableUiState(visible = false, latestVersion = "")).asStateFlow()
+            combine(
+                settingsRepository.getUpdateCheckCachedLatestVersion(),
+                settingsRepository.getUpdateCheckDismissedVersion(),
+            ) { latestVersion, dismissedVersion ->
+                UpdateAvailableUiState(
+                    visible =
+                        latestVersion.isNotEmpty() &&
+                            latestVersion != dismissedVersion &&
+                            isNewerVersion(latestVersion, installedVersion),
+                    latestVersion = latestVersion,
+                )
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = UpdateAvailableUiState(visible = false, latestVersion = ""),
+            )
+
+        init {
+            viewModelScope.launch {
+                val now = System.currentTimeMillis()
+                val lastCheckedAtMs = settingsRepository.getUpdateCheckLastCheckedAtMs().first()
+                if (now - lastCheckedAtMs < AppConstants.UpdateCheckConstants.CHECK_INTERVAL_MS) return@launch
+                // Stamped before the fetch so a failure still waits a day instead of retrying every launch.
+                settingsRepository.setUpdateCheckLastCheckedAtMs(now)
+                val latestVersion = updateCheckRepository.fetchLatestVersion() ?: return@launch
+                settingsRepository.setUpdateCheckCachedLatestVersion(latestVersion)
+            }
+        }
 
         /** Opening the release page and the dismiss "X" both acknowledge this version. */
         fun dismiss(version: String) {

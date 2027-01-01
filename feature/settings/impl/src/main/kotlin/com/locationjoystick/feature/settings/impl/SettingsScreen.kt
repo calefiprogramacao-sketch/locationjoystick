@@ -56,6 +56,7 @@ fun SettingsRoute(
     onNavigateUp: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     openCaptureSetup: Boolean = false,
+    startExtensionId: String? = null,
     extensionsViewModel: SettingsExtensionsViewModel = hiltViewModel(),
 ) {
     val screenState by viewModel.screenState.collectAsStateWithLifecycle()
@@ -229,6 +230,7 @@ fun SettingsRoute(
         launchableApps = viewModel.launchableApps.collectAsStateWithLifecycle().value,
         onNavigateUp = onNavigateUp,
         openCaptureSetup = openCaptureSetup,
+        startExtensionId = startExtensionId,
         extensions = extensionsViewModel.extensions.toList(),
         onAction = { action ->
             when (action) {
@@ -573,10 +575,11 @@ internal fun SettingsScreen(
     bottomBar: @Composable () -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     openCaptureSetup: Boolean = false,
+    startExtensionId: String? = null,
     extensions: List<SettingsExtension> = emptyList(),
 ) {
     var currentSection by rememberSaveable { mutableStateOf(if (openCaptureSetup) SettingsSection.CAPTURE else null) }
-    var openExtensionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openExtensionId by rememberSaveable { mutableStateOf(startExtensionId) }
     val openExtension = extensions.firstOrNull { it.id == openExtensionId }
     // Opened from the Capture screen: Back returns there, not to the settings hub.
     val atRoot = currentSection == null || (openCaptureSetup && currentSection == SettingsSection.CAPTURE)
@@ -588,8 +591,10 @@ internal fun SettingsScreen(
     BackHandler(onBack = back)
 
     if (openExtension != null) {
-        BackHandler { openExtensionId = null }
-        openExtension.Screen(onBack = { openExtensionId = null })
+        // Opened from outside settings: Back returns there, not to the settings hub.
+        val closeExtension = { if (startExtensionId != null) onNavigateUp() else openExtensionId = null }
+        BackHandler(onBack = closeExtension)
+        openExtension.Screen(onBack = closeExtension)
         return
     }
 

@@ -53,6 +53,8 @@ import com.locationjoystick.feature.routes.impl.PasteCoordinatesRoute
 import com.locationjoystick.feature.routes.impl.RouteCreatorRoute
 import com.locationjoystick.feature.routes.impl.RouteDetailScreen
 import com.locationjoystick.feature.routes.impl.RoutesRoute
+import com.locationjoystick.feature.settings.api.APP_UPDATE_EXTENSION_ID
+import com.locationjoystick.feature.settings.api.SETTINGS_APP_UPDATE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_CAPTURE_ROUTE
 import com.locationjoystick.feature.settings.api.SETTINGS_ROUTE
 import com.locationjoystick.feature.settings.impl.SettingsRoute
@@ -403,6 +405,21 @@ fun LjNavHost(
                 onNavigateUp = { navController.navigateUp() },
                 viewModel = hiltViewModel(),
                 openCaptureSetup = true,
+            )
+        }
+
+        composable(
+            route = SETTINGS_APP_UPDATE_ROUTE,
+            enterTransition = { fadeInScale() },
+            exitTransition = { fadeOutScale() },
+            popEnterTransition = { fadeInScale() },
+            popExitTransition = { fadeOutScale() },
+        ) {
+            SettingsRoute(
+                onOpenDrawer = onOpenDrawer,
+                onNavigateUp = { navController.navigateUp() },
+                viewModel = hiltViewModel(),
+                startExtensionId = APP_UPDATE_EXTENSION_ID,
             )
         }
 
