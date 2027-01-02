@@ -24,6 +24,7 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    testOptions.unitTests.isIncludeAndroidResources = true
     bundle {
         language {
             enableSplit = false
@@ -104,6 +105,8 @@ dependencies {
     testImplementation(libs.turbine)
     testImplementation(libs.mockk)
     testImplementation(libs.orgjson)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.rules)

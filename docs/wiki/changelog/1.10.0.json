@@ -22,6 +22,7 @@
     { "category": "feat", "scope": "Settings", "summary": "The app can now update itself, without a cable or a computer. When a new version is out, a badge shows on the Home screen. Tap it, then tap Update now. You can also check at any time in Settings, App update. It works in a Privacy Mode copy too." },
     { "category": "feat", "scope": "Language", "summary": "Added Brazilian Portuguese (Português (Brasil)) across the app." },
     { "category": "fix", "scope": "Home", "summary": "The Home screen now shows the version you really have installed." },
+    { "category": "fix", "scope": "Home", "summary": "The What's new and update badges on the Home screen no longer sit under the phone's navigation keys." },
     { "category": "fix", "scope": "Group Sync", "summary": "A follower that moved away now returns to its leader faster, also on phone hotspots where it could not find the leader before." },
     { "category": "fix", "scope": "Overlays", "summary": "The joystick now stays in place when you minimize, restore or shrink Classic compact. The overlay used to jump and then slide to its new place." },
     { "category": "fix", "scope": "Overlays", "summary": "With Lock on, the joystick dot now stays where you left it when you shrink or expand Classic compact. It used to jump to the middle while you kept moving." },

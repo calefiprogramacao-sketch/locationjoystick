@@ -1,8 +1,12 @@
 package com.locationjoystick.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SnackbarHost
@@ -28,7 +32,6 @@ import com.locationjoystick.app.navigation.LjDrawerContent
 import com.locationjoystick.app.navigation.LjNavHost
 import com.locationjoystick.app.navigation.NavGateViewModel
 import com.locationjoystick.app.navigation.entryRouteFor
-import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.model.RouteType
 import com.locationjoystick.feature.favorites.api.FAVORITES_ROUTE
 import com.locationjoystick.feature.favorites.api.MAP_PICKER_ROUTE
@@ -185,7 +188,10 @@ fun LjApp(
         }
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
         )
         val currentRoute =
             navController
@@ -194,12 +200,14 @@ fun LjApp(
                 ?.destination
                 ?.route
         if (currentRoute == IDLE_ROUTE) {
-            WhatsNewPopup(
-                modifier = Modifier.align(Alignment.BottomStart).padding(LjSpacing.md),
-            )
-            UpdateAvailablePopup(
-                onOpenAppUpdate = { navController.navigate(SETTINGS_APP_UPDATE_ROUTE) { launchSingleTop = true } },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(LjSpacing.md),
+            HomeBadges(
+                start = { WhatsNewPopup() },
+                end = {
+                    UpdateAvailablePopup(
+                        onOpenAppUpdate = { navController.navigate(SETTINGS_APP_UPDATE_ROUTE) { launchSingleTop = true } },
+                    )
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
     }

@@ -11,7 +11,7 @@ Key files: the app module's update popup and view model, the update check reposi
 - The badge shows only when the latest version is newer than the running one, and differs from the dismissed version. Version comparison ignores a leading prefix and any pre-release suffix. This fork ships many builds of one version, so its build number decides between equal versions (`isNewerVersion`).
 - A tap that opens App update does not dismiss the badge: the user may cancel the install. In a Privacy Mode copy the release page would be wrong, because its APK installs the original beside the copy.
 - The release link is built from the version. Nothing stores a second copy of the URL.
-- Shown on the home screen only, opposite the What's New badge ([whats-new.md](whats-new.md)). Both use the same pill badge.
+- Shown on the home screen only, opposite the What's New badge ([whats-new.md](whats-new.md)). Both use the same pill badge, stay clear of safe-drawing insets on the sides and bottom, and stack vertically when they would overlap on narrow screens.
 - No settings toggle. The check state is per device and is not part of the exported settings.
 
 ## Installing the update
