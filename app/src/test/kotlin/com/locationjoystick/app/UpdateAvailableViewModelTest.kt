@@ -2,6 +2,7 @@ package com.locationjoystick.app
 
 import android.content.Context
 import android.content.pm.PackageInfo
+import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.data.SettingsRepository
 import com.locationjoystick.core.data.UpdateCheckRepository
 import com.locationjoystick.feature.settings.api.APP_UPDATE_EXTENSION_ID
@@ -53,7 +54,7 @@ class UpdateAvailableViewModelTest {
         val context = mockk<Context>()
         every { context.packageName } returns "app"
         every { context.packageManager.getPackageInfo("app", 0) } returns PackageInfo().apply { versionName = "1.9.0_MOD_by_DDF_v14" }
-        return UpdateAvailableViewModel(context, settings, updateCheck, extensions)
+        return UpdateAvailableViewModel(context, settings, updateCheck, extensions).also { it.checkForUpdate() }
     }
 
     @Test
@@ -77,10 +78,20 @@ class UpdateAvailableViewModelTest {
         }
 
     @Test
-    fun `a check within the last day asks nobody`() {
+    fun `a second look at Home right after the first asks nobody`() {
         every { settings.getUpdateCheckLastCheckedAtMs() } returns flowOf(System.currentTimeMillis())
         viewModel("1.9.0-mod-ddf-v15")
         coVerify(exactly = 0) { updateCheck.fetchLatestVersion() }
+    }
+
+    @Test
+    fun `coming back to Home later asks again without a restart`() {
+        val viewModel = viewModel("1.9.0-mod-ddf-v14")
+        coEvery { updateCheck.fetchLatestVersion() } returns "1.9.0-mod-ddf-v15"
+        every { settings.getUpdateCheckLastCheckedAtMs() } returns
+            flowOf(System.currentTimeMillis() - AppConstants.UpdateCheckConstants.CHECK_INTERVAL_MS)
+        viewModel.checkForUpdate()
+        assertEquals("1.9.0-mod-ddf-v15", cached.value)
     }
 
     @Test

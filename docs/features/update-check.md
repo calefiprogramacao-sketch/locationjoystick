@@ -6,7 +6,7 @@ Key files: the app module's update popup and view model, the update check reposi
 
 ## Behaviour
 
-- On app open, the check runs at most once per day. The time of the last attempt is written before the request, so a failed or offline check also waits a day. It does not retry on every launch.
+- The check runs when Home comes on screen, at most once per `CHECK_INTERVAL_MS`. A check at app start alone is not enough: the app stays open for days, and the badge then shows up late. The time of the last attempt is written before the request, so a failed or offline check waits too.
 - The check asks GitHub for the latest release tag. A failure of any kind is silent: the app stays quiet when offline.
 - The badge shows only when the latest version is newer than the running one, and differs from the dismissed version. Version comparison ignores a leading prefix and any pre-release suffix. This fork ships many builds of one version, so its build number decides between equal versions (`isNewerVersion`).
 - A tap that opens App update does not dismiss the badge: the user may cancel the install. In a Privacy Mode copy the release page would be wrong, because its APK installs the original beside the copy.

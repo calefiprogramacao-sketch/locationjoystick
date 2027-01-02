@@ -565,7 +565,9 @@ object AppConstants {
         const val RELEASE_SIGNER_SHA256 = "67009db8a9556105f5c588b52b18c540c37fec7f31e4ae96b5f6dfd4f74b11e8"
         const val CONNECT_TIMEOUT_MS = 5000
         const val READ_TIMEOUT_MS = 5000
-        const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+
+        // GitHub allows 60 anonymous requests an hour for one network, which several phones may share.
+        const val CHECK_INTERVAL_MS = 15L * 60 * 1000
 
         fun userAgent() = "locationjoystick/${AppInfo.VERSION_NAME}"
 

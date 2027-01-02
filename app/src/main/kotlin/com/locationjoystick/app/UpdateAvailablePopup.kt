@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.locationjoystick.app.R
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.util.shortVersionLabel
@@ -28,6 +29,11 @@ fun UpdateAvailablePopup(
     val viewModel: UpdateAvailableViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+
+    LifecycleStartEffect(viewModel) {
+        viewModel.checkForUpdate()
+        onStopOrDispose {}
+    }
 
     AnimatedVisibility(
         visible = uiState.visible,

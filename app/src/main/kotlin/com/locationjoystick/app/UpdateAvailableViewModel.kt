@@ -57,12 +57,13 @@ class UpdateAvailableViewModel
                 initialValue = UpdateAvailableUiState(visible = false, latestVersion = ""),
             )
 
-        init {
+        /** Call each time Home comes on screen. The activity can stay alive for days, so a check at creation is not enough. */
+        fun checkForUpdate() {
             viewModelScope.launch {
                 val now = System.currentTimeMillis()
                 val lastCheckedAtMs = settingsRepository.getUpdateCheckLastCheckedAtMs().first()
                 if (now - lastCheckedAtMs < AppConstants.UpdateCheckConstants.CHECK_INTERVAL_MS) return@launch
-                // Stamped before the fetch so a failure still waits a day instead of retrying every launch.
+                // Stamped before the fetch so a failure still waits for the interval instead of retrying on every visit.
                 settingsRepository.setUpdateCheckLastCheckedAtMs(now)
                 val latestVersion = updateCheckRepository.fetchLatestVersion() ?: return@launch
                 settingsRepository.setUpdateCheckCachedLatestVersion(latestVersion)
