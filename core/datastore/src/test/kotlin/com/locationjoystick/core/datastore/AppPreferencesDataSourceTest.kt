@@ -339,6 +339,20 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
+    fun `bubbleTransparencyPct defaults to solid, round-trips, and never becomes invisible`() =
+        runTest {
+            assertEquals(0, dataSource.getBubbleTransparencyPct().first())
+            dataSource.setBubbleTransparencyPct(40)
+            assertEquals(40, dataSource.getBubbleTransparencyPct().first())
+            val snapshot = dataSource.getSettingsSnapshot().first()
+            assertEquals(40, snapshot.settings.bubbleTransparencyPct)
+            dataSource.setBubbleTransparencyPct(100)
+            assertEquals(80, dataSource.getBubbleTransparencyPct().first())
+            dataSource.setBubbleTransparencyPct(-5)
+            assertEquals(0, dataSource.getBubbleTransparencyPct().first())
+        }
+
+    @Test
     fun `joystick lock on start defaults to OFF and round-trips apart from the last lock`() =
         runTest {
             assertEquals(JoystickLockOnStart.OFF, dataSource.getJoystickLockOnStart().first())
@@ -404,7 +418,12 @@ class AppPreferencesDataSourceTest {
         runTest {
             assertEquals(WidgetPlacement(), dataSource.getWidgetPlacement().first())
             val bubble =
-                WidgetPlacement(ClassicCompactSize.BUBBLE, overlay = OverlayPosition(10, 20), bubble = OverlayPosition(30, 40))
+                WidgetPlacement(
+                    ClassicCompactSize.BUBBLE,
+                    overlay = OverlayPosition(10, 20),
+                    bubble = OverlayPosition(30, 40),
+                    pad = OverlayPosition(-5, 60),
+                )
             dataSource.setWidgetPlacement(bubble)
             assertEquals(bubble, dataSource.getWidgetPlacement().first())
             dataSource.setWidgetPlacement(bubble.copy(bubble = null))

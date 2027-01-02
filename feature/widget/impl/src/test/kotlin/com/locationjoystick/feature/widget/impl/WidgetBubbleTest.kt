@@ -28,7 +28,10 @@ class WidgetBubbleTest {
 
     private val events = mutableListOf<String>()
 
-    private fun setBubble(activity: ActivityState = ActivityState.IDLE) {
+    private fun setBubble(
+        activity: ActivityState = ActivityState.IDLE,
+        transparencyPct: Int = 0,
+    ) {
         composeRule.setContent {
             WidgetBubble(
                 contentDescription = "bubble",
@@ -37,6 +40,7 @@ class WidgetBubbleTest {
                 onDragStart = { _, _ -> events += "start" },
                 onDragMove = { _, _ -> events += "move" },
                 activity = activity,
+                transparencyPct = transparencyPct,
             )
         }
     }
@@ -72,6 +76,16 @@ class WidgetBubbleTest {
             cancel()
         }
         assertEquals(emptyList<String>(), events)
+    }
+
+    @Test
+    fun `a see-through bubble still takes taps`() {
+        setBubble(transparencyPct = 80)
+        composeRule.onNodeWithContentDescription("bubble").performTouchInput {
+            down(center)
+            up()
+        }
+        assertEquals(listOf("tap"), events)
     }
 
     @Test

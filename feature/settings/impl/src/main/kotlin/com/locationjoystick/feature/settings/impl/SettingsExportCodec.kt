@@ -89,6 +89,7 @@ internal object SettingsExportCodec {
         settingsObj.put("enabledSpeedProfileIds", JSONArray(data.settings.enabledSpeedProfileIds))
         settingsObj.put("joystickStyle", data.settings.joystickStyle.name)
         settingsObj.put("classicCompactScalePct", data.settings.classicCompactScalePct)
+        settingsObj.put("bubbleTransparencyPct", data.settings.bubbleTransparencyPct)
         settingsObj.put("classicCompactLockPosition", data.settings.classicCompactLockPosition.name)
         settingsObj.put("joystickLockOnStart", data.settings.joystickLockOnStart.name)
         settingsObj.put("realismBearingHoldIdle", data.settings.bearingHoldOnIdle)
@@ -298,6 +299,10 @@ internal object SettingsExportCodec {
                     AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
                     AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
                 )
+        val bubbleTransparencyPct =
+            settingsObj
+                .optInt("bubbleTransparencyPct", AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_DEFAULT)
+                .coerceIn(0, AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_MAX)
         val classicCompactLockPosition =
             ClassicCompactLockPosition.fromName(settingsObj.optString("classicCompactLockPosition"))
         val joystickLockOnStart = JoystickLockOnStart.fromName(settingsObj.optString("joystickLockOnStart"))
@@ -408,6 +413,7 @@ internal object SettingsExportCodec {
                 enabledSpeedProfileIds = enabledSpeedProfileIds,
                 joystickStyle = joystickStyle,
                 classicCompactScalePct = classicCompactScalePct,
+                bubbleTransparencyPct = bubbleTransparencyPct,
                 classicCompactLockPosition = classicCompactLockPosition,
                 joystickLockOnStart = joystickLockOnStart,
                 bearingHoldOnIdle = bearingHoldOnIdle,

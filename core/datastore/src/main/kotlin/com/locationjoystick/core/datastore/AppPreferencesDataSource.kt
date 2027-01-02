@@ -128,6 +128,12 @@ interface PreferencesDataSource :
     /** Sets the Classic Compact overlay size scale percentage, clamped to the supported range. */
     suspend fun setClassicCompactScalePct(pct: Int)
 
+    /** Gets how see-through the round widget button is, in percent. Zero is solid. */
+    fun getBubbleTransparencyPct(): Flow<Int>
+
+    /** Sets how see-through the round widget button is, clamped to the supported range. */
+    suspend fun setBubbleTransparencyPct(pct: Int)
+
     /** Gets the Classic Compact Lock button placement (BOTTOM_BAR / JOYSTICK_CORNER / JOYSTICK_CENTER). */
     fun getClassicCompactLockPosition(): Flow<String>
 
@@ -638,6 +644,11 @@ class AppPreferencesDataSource
         override suspend fun setClassicCompactScalePct(pct: Int) =
             setPref(Keys.CLASSIC_COMPACT_SCALE_PCT, pct.coerceClassicCompactScalePct())
 
+        override fun getBubbleTransparencyPct(): Flow<Int> =
+            pref(Keys.BUBBLE_TRANSPARENCY_PCT, AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_DEFAULT)
+
+        override suspend fun setBubbleTransparencyPct(pct: Int) = setPref(Keys.BUBBLE_TRANSPARENCY_PCT, pct.coerceBubbleTransparencyPct())
+
         override fun getClassicCompactLockPosition(): Flow<String> =
             pref(
                 Keys.CLASSIC_COMPACT_LOCK_POSITION,
@@ -1039,6 +1050,7 @@ class AppPreferencesDataSource
                         size = ClassicCompactSize.fromName(prefs[Keys.WIDGET_SIZE]),
                         overlay = prefs.position(Keys.WIDGET_X, Keys.WIDGET_Y),
                         bubble = prefs.position(Keys.WIDGET_BUBBLE_X, Keys.WIDGET_BUBBLE_Y),
+                        pad = prefs.position(Keys.WIDGET_PAD_X, Keys.WIDGET_PAD_Y),
                     )
                 }
 
@@ -1047,6 +1059,7 @@ class AppPreferencesDataSource
                 prefs[Keys.WIDGET_SIZE] = placement.size.name
                 prefs.setPosition(Keys.WIDGET_X, Keys.WIDGET_Y, placement.overlay)
                 prefs.setPosition(Keys.WIDGET_BUBBLE_X, Keys.WIDGET_BUBBLE_Y, placement.bubble)
+                prefs.setPosition(Keys.WIDGET_PAD_X, Keys.WIDGET_PAD_Y, placement.pad)
             }
         }
 

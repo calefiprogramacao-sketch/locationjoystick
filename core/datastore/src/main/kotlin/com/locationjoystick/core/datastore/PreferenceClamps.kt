@@ -21,3 +21,5 @@ internal fun Int.coerceClassicCompactScalePct(): Int =
         AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
         AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
     )
+
+internal fun Int.coerceBubbleTransparencyPct(): Int = coerceIn(0, AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_MAX)

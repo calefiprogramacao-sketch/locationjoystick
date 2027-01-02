@@ -210,6 +210,12 @@ class SettingsRepository
 
         fun getClassicCompactScalePct(): Flow<Int> = dataSource.getClassicCompactScalePct()
 
+        suspend fun setBubbleTransparencyPct(pct: Int) {
+            dataSource.setBubbleTransparencyPct(pct)
+        }
+
+        fun getBubbleTransparencyPct(): Flow<Int> = dataSource.getBubbleTransparencyPct()
+
         suspend fun setClassicCompactLockPosition(position: ClassicCompactLockPosition) {
             dataSource.setClassicCompactLockPosition(position.name)
         }

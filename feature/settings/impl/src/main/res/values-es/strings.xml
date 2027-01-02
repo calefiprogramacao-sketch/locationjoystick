@@ -256,6 +256,8 @@
     <string name="settings_menus_overlay_style_classic_compact_desc">"Una superposición compacta y transparente con mapa, rutas, favoritos, pausa/parada de ruta, joystick con agarre de arrastre, bloqueo y botones dobles de velocidad."</string>
     <string name="settings_menus_classic_compact_scale">"Tamaño de la superposición"</string>
     <string name="settings_menus_classic_compact_scale_desc">"Escala la superposición clásica compacta (%1$d–%2$d%%)."</string>
+    <string name="settings_menus_bubble_transparency">"Transparencia del botón redondo"</string>
+    <string name="settings_menus_bubble_transparency_desc">"Cuánto se ve a través del botón redondo: la burbuja y el widget cerrado (0–%1$d%%)."</string>
     <string name="settings_menus_percent_symbol">"%"</string>
     <string name="settings_menus_classic_compact_lock_position">"Posición del botón de bloqueo"</string>
     <string name="settings_menus_classic_compact_lock_position_desc">"Elige dónde va el control de bloqueo del joystick. Al moverlo de la barra inferior se muestra la velocidad actual entre los dos botones de velocidad."</string>

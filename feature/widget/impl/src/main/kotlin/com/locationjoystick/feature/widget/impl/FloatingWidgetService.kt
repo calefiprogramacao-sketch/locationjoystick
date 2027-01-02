@@ -4,7 +4,10 @@ import android.content.Intent
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.Toast
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.IntRect
@@ -198,6 +201,16 @@ class FloatingWidgetService :
 
     private var windowDrag: WindowDrag? = null
 
+    // The window may not be where windowStateFlow wants it. Checked before each draw, because asking the
+    // system for the screen bounds on every frame is not free.
+    private var placementStale = false
+
+    // The mode of the content on screen. It trails windowStateFlow until the next recomposition.
+    private var shownMode: ClassicCompactMode? = null
+
+    // Catches a resize that settleWindow did not see. Skips the draw after a move, so no frame shows the old place.
+    private val placeBeforeDraw = ViewTreeObserver.OnPreDrawListener { !(placementStale && placeWindow()) }
+
     private lateinit var serviceBinder: WidgetServiceBinder
     private lateinit var panelPresenter: WidgetPanelPresenter
     private lateinit var tapToWalk: TapToWalkController
@@ -291,19 +304,13 @@ class FloatingWidgetService :
             }
         }
         lifecycleScope.launch {
-            val restored = settingsRepository.getWidgetPlacement().first().toWindowState()
-            windowStateFlow.value = restored
-            restored.windowPosition?.let { updateOverlayPosition(it.x, it.y) }
+            windowStateFlow.value = settingsRepository.getWidgetPlacement().first().toWindowState(defaultPosition())
             settingsRepository.getJoystickStyle().distinctUntilChanged().collect { style ->
                 if (style == JoystickStyle.CLASSIC_COMPACT) {
                     isPanelExpandedFlow.value = false
                     joystickService?.hideJoystick()
-                    panelExpand.collapseAll()
-                } else {
-                    transitionClassicMode { it.reset() }
-                    windowStateFlow.value?.windowPosition?.let { updateOverlayPosition(it.x, it.y) }
-                    panelExpand.collapseAll()
                 }
+                panelExpand.collapseAll()
             }
         }
         lifecycleScope.launch {
@@ -361,12 +368,14 @@ class FloatingWidgetService :
         super.onDestroy()
     }
 
-    override fun getWindowManagerParams(view: View): AndroidWindowManager.LayoutParams {
+    private fun defaultPosition(): OverlayPosition {
         val insets = safeOverlayInsets()
         val (_, screenH) = screenSize()
-        val position =
-            windowStateFlow.value?.windowPosition
-                ?: OverlayPosition(insets.left, (screenH * 0.4f).toInt().coerceAtLeast(insets.top))
+        return OverlayPosition(insets.left, (screenH * 0.4f).toInt().coerceAtLeast(insets.top))
+    }
+
+    override fun getWindowManagerParams(view: View): AndroidWindowManager.LayoutParams {
+        val position = windowStateFlow.value?.windowPosition ?: defaultPosition()
         return AndroidWindowManager
             .LayoutParams(
                 AndroidWindowManager.LayoutParams.WRAP_CONTENT,
@@ -384,6 +393,7 @@ class FloatingWidgetService :
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        placeWindow()
         panelPresenter.onScreenSizeChanged()
     }
 
@@ -392,15 +402,18 @@ class FloatingWidgetService :
             ComposeView(this).apply {
                 setViewTreeLifecycleOwner(this@FloatingWidgetService)
                 setViewTreeSavedStateRegistryOwner(this@FloatingWidgetService)
-                addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
                     val widthChanged = (right - left) != (oldRight - oldLeft)
                     val heightChanged = (bottom - top) != (oldBottom - oldTop)
-                    if (!widthChanged && !heightChanged) return@addOnLayoutChangeListener
-                    if (!v.isAttachedToWindow) return@addOnLayoutChangeListener
-                    v.post {
-                        if (v.isAttachedToWindow) reclampOverlayPosition()
-                    }
+                    if (widthChanged || heightChanged) placementStale = true
                 }
+                addOnAttachStateChangeListener(
+                    object : View.OnAttachStateChangeListener {
+                        override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnPreDrawListener(placeBeforeDraw)
+
+                        override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnPreDrawListener(placeBeforeDraw)
+                    },
+                )
             }
         composeView = view
 
@@ -409,6 +422,9 @@ class FloatingWidgetService :
             val joystickStyle by settingsRepository.getJoystickStyle().collectAsStateWithLifecycle(initialValue = null)
             val classicCompactScalePct by settingsRepository.getClassicCompactScalePct().collectAsStateWithLifecycle(
                 initialValue = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
+            )
+            val bubbleTransparencyPct by settingsRepository.getBubbleTransparencyPct().collectAsStateWithLifecycle(
+                initialValue = AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_DEFAULT,
             )
             val classicCompactLockPosition by settingsRepository.getClassicCompactLockPosition().collectAsStateWithLifecycle(
                 initialValue = ClassicCompactLockPosition.BOTTOM_BAR,
@@ -523,10 +539,17 @@ class FloatingWidgetService :
                     }
 
                 val classicCompactMode = windowState?.mode ?: return@LjTheme
+                // Every state that can resize the overlay is read in this scope, so this runs after each such change.
+                SideEffect { settleWindow(classicCompactMode) }
                 when (joystickStyle) {
                     null -> {}
 
                     JoystickStyle.FLOATING -> {
+                        // Here and not where the style is read: the joystick must be gone, or it reports its place again.
+                        DisposableEffect(Unit) {
+                            transitionWindow { it.leftClassicCompact() }
+                            onDispose {}
+                        }
                         WidgetPanel(
                             features = features,
                             joystickLocked = joystickLocked,
@@ -548,6 +571,7 @@ class FloatingWidgetService :
                             etaSeconds = etaSeconds,
                             onDragStart = ::startWindowDrag,
                             onDragMove = ::moveWindowDrag,
+                            bubbleTransparencyPct = bubbleTransparencyPct,
                         )
                     }
 
@@ -617,7 +641,9 @@ class FloatingWidgetService :
                             onJumpToLeader = if (offersLeaderJump) ({ mapController.jumpToLeader() }) else null,
                             onDragStart = ::startWindowDrag,
                             onDragMove = ::moveWindowDrag,
+                            onPadPlaced = { pad -> transitionWindow { it.padDrawnAt(OverlayPosition(pad.x, pad.y)) } },
                             scalePct = classicCompactScalePct,
+                            bubbleTransparencyPct = bubbleTransparencyPct,
                             debugStats = if (debugStatsEnabled) debugStats else null,
                             reconnectStatus = reconnectStatus,
                             reconnectEnabled = reconnectEnabled,
@@ -694,9 +720,34 @@ class FloatingWidgetService :
     }
 
     private fun transitionWindow(next: (WidgetWindowState) -> WidgetWindowState?) {
+        val before = windowStateFlow.value?.windowPosition
         windowStateFlow.update { current ->
             current?.let(next) ?: current.also { Log.w(TAG, "ignored widget window transition from ${it?.mode}") }
         }
+        if (windowStateFlow.value?.windowPosition != before) placementStale = true
+    }
+
+    /**
+     * Runs after the content changed and before Android lays out the frame. It finds the new size early, so the
+     * window gets its new size and place together and never shows one without the other.
+     */
+    private fun settleWindow(mode: ClassicCompactMode) {
+        shownMode = mode
+        val view = overlayView ?: return
+        if (!view.isAttachedToWindow) return
+        if (view.isLayoutRequested) {
+            val (screenWidth, screenHeight) = screenSize()
+            view.layOutEarly(screenWidth, screenHeight)
+        }
+        if (placementStale) placeWindow()
+    }
+
+    private fun placeWindow(): Boolean {
+        val state = windowStateFlow.value ?: return false
+        // The next size is decided but not drawn. A move now would show the old content at the new place.
+        if (state.mode != shownMode) return false
+        placementStale = false
+        return updateOverlayPosition(state.windowPosition.x, state.windowPosition.y)
     }
 
     private fun transitionClassicMode(next: (ClassicCompactMode) -> ClassicCompactMode?) =
@@ -720,26 +771,18 @@ class FloatingWidgetService :
         updateOverlayPosition(drag.window.x + (rawX - drag.rawX).toInt(), drag.window.y + (rawY - drag.rawY).toInt())
         val to = currentWindowPosition() ?: return
         transitionWindow { it.dragged(from, to) }
+        placementStale = false
     }
 
-    /** [bubbleInWindow] is where the bubble goes, measured from the overlay that is on screen now. */
     private fun shrinkToBubble(bubbleInWindow: IntRect) {
-        val overlay = currentWindowPosition() ?: return
+        val window = currentWindowPosition() ?: return
         panelExpand.collapseAll()
-        updateOverlayPosition(
-            x = overlay.x + bubbleInWindow.left,
-            y = overlay.y + bubbleInWindow.top,
-            width = bubbleInWindow.width,
-            height = bubbleInWindow.height,
-        )
-        val bubble = currentWindowPosition() ?: return
-        transitionWindow { state -> state.mode.shrinkToBubble()?.let { WidgetWindowState(it, overlay, bubble) } }
+        transitionWindow { it.shrunkToBubble(window, OverlayPosition(bubbleInWindow.left, bubbleInWindow.top)) }
     }
 
     private fun openBubble() {
         pendingCompletionFlow.value = false
         transitionClassicMode { it.openBubble() }
-        windowStateFlow.value?.windowPosition?.let { updateOverlayPosition(it.x, it.y) }
     }
 
     private fun onClassicFeatureClicked(feature: AppFeature) {

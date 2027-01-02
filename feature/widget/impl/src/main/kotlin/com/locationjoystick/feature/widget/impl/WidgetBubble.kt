@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalViewConfiguration
@@ -61,6 +62,7 @@ private sealed interface BubbleTouch {
 /**
  * The round app button that stands for the whole widget. Tap calls [onTap], a drag moves the window.
  * A ring in the activity colour shows that the position still moves while no other control is on screen.
+ * [transparencyPct] leaves the completion dot solid, because it is an alert.
  */
 @Composable
 internal fun WidgetBubble(
@@ -72,6 +74,7 @@ internal fun WidgetBubble(
     modifier: Modifier = Modifier,
     size: Dp = UiConstants.FAB_CONTAINER_SIZE,
     activity: ActivityState = ActivityState.IDLE,
+    transparencyPct: Int = 0,
 ) {
     val activityDescription = activityStateDescription(activity)
     Box(
@@ -91,6 +94,7 @@ internal fun WidgetBubble(
             modifier =
                 Modifier
                     .size(size)
+                    .alpha(1f - transparencyPct / 100f)
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
         ) {
             Image(

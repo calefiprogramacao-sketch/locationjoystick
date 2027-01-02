@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -203,7 +204,9 @@ internal fun ClassicCompactOverlay(
     onJumpToLeader: (() -> Unit)? = null,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
+    onPadPlaced: (padInWindow: IntOffset) -> Unit = {},
     scalePct: Int = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
+    bubbleTransparencyPct: Int = 0,
     debugStats: DebugStats? = null,
     reconnectStatus: ReconnectStatus? = null,
     reconnectEnabled: Boolean = false,
@@ -234,6 +237,7 @@ internal fun ClassicCompactOverlay(
                         (routeActive && routeControls.movement.isPaused) ||
                             (roamingActive && roamingControls.movement.isPaused),
                 ),
+            transparencyPct = bubbleTransparencyPct,
         )
         return
     }
@@ -260,6 +264,7 @@ internal fun ClassicCompactOverlay(
                 onShrinkToBubble = onShrinkToBubble,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
+                onPadPlaced = onPadPlaced,
                 padContent = padContent,
             )
             if (spoofingActive && debugStats != null) {
@@ -303,6 +308,7 @@ internal fun ClassicCompactOverlay(
                 onJumpToLeader = onJumpToLeader,
                 onDragStart = onDragStart,
                 onDragMove = onDragMove,
+                onPadPlaced = onPadPlaced,
                 routeProgress = routeProgress,
                 etaSeconds = etaSeconds,
                 padContent = padContent,
@@ -360,6 +366,7 @@ private fun ClassicCompactBody(
     onJumpToLeader: (() -> Unit)?,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
+    onPadPlaced: (padInWindow: IntOffset) -> Unit,
     routeProgress: RouteProgress?,
     etaSeconds: Long?,
     padContent: (@Composable (Modifier) -> Unit)?,
@@ -482,7 +489,10 @@ private fun ClassicCompactBody(
 
         // Center: embedded circular analog joystick with top-left 6-dot move grip, optional
         // top-right lock button, and bottom-right minimize button.
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(metrics.padClusterSize)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(metrics.padClusterSize).onGloballyPositioned { onPadPlaced(it.positionInRoot().round()) },
+        ) {
             if (padContent != null) {
                 padContent(Modifier.size(metrics.padSize))
             } else {
@@ -512,7 +522,7 @@ private fun ClassicCompactBody(
                 )
             }
             CompactCornerButton(
-                icon = LjIcons.Remove,
+                icon = LjIcons.CloseFullscreen,
                 contentDescription = stringResource(R.string.classic_compact_minimize_cd),
                 tint = CornerGripDotColor,
                 metrics = metrics,
@@ -705,6 +715,7 @@ private fun ClassicCompactMinimizedBody(
     onShrinkToBubble: (bubbleInWindow: IntRect) -> Unit,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
+    onPadPlaced: (padInWindow: IntOffset) -> Unit,
     padContent: (@Composable (Modifier) -> Unit)?,
 ) {
     val routeActive = routeControlsActive(routeControls.movement.mode)
@@ -785,7 +796,10 @@ private fun ClassicCompactMinimizedBody(
             )
         }
 
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(metrics.padClusterSize)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(metrics.padClusterSize).onGloballyPositioned { onPadPlaced(it.positionInRoot().round()) },
+        ) {
             if (padContent != null) {
                 padContent(Modifier.size(metrics.padSize))
             } else {

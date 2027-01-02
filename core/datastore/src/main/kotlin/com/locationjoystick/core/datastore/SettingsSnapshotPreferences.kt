@@ -112,6 +112,7 @@ internal class SettingsSnapshotStore(
             prefs[Keys.ENABLED_SPEED_PROFILE_IDS] = settings.enabledSpeedProfileIds
             prefs[Keys.JOYSTICK_STYLE] = settings.joystickStyle.name
             prefs[Keys.CLASSIC_COMPACT_SCALE_PCT] = settings.classicCompactScalePct.coerceClassicCompactScalePct()
+            prefs[Keys.BUBBLE_TRANSPARENCY_PCT] = settings.bubbleTransparencyPct.coerceBubbleTransparencyPct()
             prefs[Keys.CLASSIC_COMPACT_LOCK_POSITION] = settings.classicCompactLockPosition.name
             prefs[Keys.JOYSTICK_LOCK_ON_START] = settings.joystickLockOnStart.name
             prefs[Keys.REMEMBER_LAST_LOCATION] = settings.rememberLastLocation
@@ -176,6 +177,11 @@ private fun Preferences.toSettingsSnapshot(): SettingsSnapshot {
                         prefs[Keys.CLASSIC_COMPACT_SCALE_PCT]
                             ?: AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT
                     ).coerceClassicCompactScalePct(),
+                bubbleTransparencyPct =
+                    (
+                        prefs[Keys.BUBBLE_TRANSPARENCY_PCT]
+                            ?: AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_DEFAULT
+                    ).coerceBubbleTransparencyPct(),
                 classicCompactLockPosition = ClassicCompactLockPosition.fromName(prefs[Keys.CLASSIC_COMPACT_LOCK_POSITION]),
                 joystickLockOnStart = JoystickLockOnStart.fromName(prefs[Keys.JOYSTICK_LOCK_ON_START]),
                 featureOrder = parseFeatureOrder(prefs[Keys.FEATURE_ORDER]),

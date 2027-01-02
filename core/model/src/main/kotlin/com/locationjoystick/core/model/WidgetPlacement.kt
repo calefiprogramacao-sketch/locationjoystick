@@ -23,4 +23,6 @@ data class WidgetPlacement(
     val size: ClassicCompactSize = ClassicCompactSize.COMPACT,
     val overlay: OverlayPosition? = null,
     val bubble: OverlayPosition? = null,
+    /** Where the joystick of Classic compact sits. Its window grows and shrinks around this spot. */
+    val pad: OverlayPosition? = null,
 )

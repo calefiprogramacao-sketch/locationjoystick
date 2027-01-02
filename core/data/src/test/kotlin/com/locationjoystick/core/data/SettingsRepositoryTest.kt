@@ -1514,6 +1514,7 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
     val joystickStyleFlow = MutableStateFlow("FLOATING")
     val classicCompactScalePctFlow =
         MutableStateFlow(AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT)
+    val bubbleTransparencyPctFlow = MutableStateFlow(0)
     val classicCompactLockPositionFlow =
         MutableStateFlow(AppConstants.DataStoreConstants.DEFAULT_CLASSIC_COMPACT_LOCK_POSITION)
 
@@ -1647,6 +1648,12 @@ class FakeAppPreferencesDataSource : PreferencesDataSource {
                 AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
                 AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
             )
+    }
+
+    override fun getBubbleTransparencyPct(): Flow<Int> = bubbleTransparencyPctFlow
+
+    override suspend fun setBubbleTransparencyPct(pct: Int) {
+        bubbleTransparencyPctFlow.value = pct
     }
 
     override fun getClassicCompactLockPosition(): Flow<String> = classicCompactLockPositionFlow

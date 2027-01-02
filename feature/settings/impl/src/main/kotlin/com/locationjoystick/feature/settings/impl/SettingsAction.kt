@@ -286,6 +286,10 @@ internal sealed class SettingsAction {
         val pct: Int,
     ) : SettingsAction()
 
+    data class SetBubbleTransparencyPct(
+        val pct: Int,
+    ) : SettingsAction()
+
     data class SetClassicCompactLockPosition(
         val position: ClassicCompactLockPosition,
     ) : SettingsAction()

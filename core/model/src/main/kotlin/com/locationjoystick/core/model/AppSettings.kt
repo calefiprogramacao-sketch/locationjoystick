@@ -5,6 +5,7 @@ data class AppSettings(
     val enabledSpeedProfileIds: Set<String> = setOf("walk", "run", "bike"),
     val joystickStyle: JoystickStyle = JoystickStyle.FLOATING,
     val classicCompactScalePct: Int = 100,
+    val bubbleTransparencyPct: Int = 0,
     val classicCompactLockPosition: ClassicCompactLockPosition = ClassicCompactLockPosition.BOTTOM_BAR,
     val joystickLockOnStart: JoystickLockOnStart = JoystickLockOnStart.OFF,
     val featureOrder: List<AppFeature> = AppFeature.DEFAULT_ORDER,

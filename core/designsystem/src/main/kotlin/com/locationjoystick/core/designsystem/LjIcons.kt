@@ -61,7 +61,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QrCode
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Search
@@ -180,7 +179,6 @@ object LjIcons {
     val QrCode = Icons.Rounded.QrCode
     val QrCodeScanner = Icons.Rounded.QrCodeScanner
     val Refresh = Icons.Rounded.Refresh
-    val Remove = Icons.Rounded.Remove
     val Route = Icons.Rounded.Route
     val Save = Icons.Rounded.Save
     val Search = Icons.Rounded.Search

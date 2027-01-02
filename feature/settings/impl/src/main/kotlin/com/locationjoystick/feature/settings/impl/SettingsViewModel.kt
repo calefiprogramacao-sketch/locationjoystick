@@ -679,6 +679,10 @@ class SettingsViewModel
             save { settingsRepository.setClassicCompactScalePct(pct) }
         }
 
+        fun setBubbleTransparencyPct(pct: Int) {
+            save { settingsRepository.setBubbleTransparencyPct(pct) }
+        }
+
         fun setClassicCompactLockPosition(position: ClassicCompactLockPosition) {
             save { settingsRepository.setClassicCompactLockPosition(position) }
         }

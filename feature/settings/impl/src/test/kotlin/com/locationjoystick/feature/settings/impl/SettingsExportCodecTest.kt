@@ -597,6 +597,19 @@ class SettingsExportCodecTest {
     }
 
     @Test
+    fun `round-trip preserves bubbleTransparencyPct, clamps it, and defaults legacy exports to solid`() {
+        val settings = minimalExportData().settings
+        val json = SettingsExportCodec.serializeExportData(minimalExportData().copy(settings = settings.copy(bubbleTransparencyPct = 40)))
+        assertEquals(40, SettingsExportCodec.parseExportData(json).settings.bubbleTransparencyPct)
+
+        val invisible = JSONObject(json).apply { getJSONObject("settings").put("bubbleTransparencyPct", 100) }.toString()
+        assertEquals(80, SettingsExportCodec.parseExportData(invisible).settings.bubbleTransparencyPct)
+
+        val legacy = JSONObject(json).apply { getJSONObject("settings").remove("bubbleTransparencyPct") }.toString()
+        assertEquals(0, SettingsExportCodec.parseExportData(legacy).settings.bubbleTransparencyPct)
+    }
+
+    @Test
     fun `round-trip preserves classicCompactLockPosition and defaults legacy exports to BOTTOM_BAR`() {
         val data =
             minimalExportData().copy(

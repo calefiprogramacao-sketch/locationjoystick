@@ -256,6 +256,8 @@
     <string name="settings_menus_overlay_style_classic_compact_desc">"Une superposition compacte et transparente avec carte, itinéraires, favoris, pause/arrêt, joystick avec poignée de déplacement, verrouillage et doubles boutons de vitesse."</string>
     <string name="settings_menus_classic_compact_scale">"Taille de la superposition"</string>
     <string name="settings_menus_classic_compact_scale_desc">"Ajuste la taille de la superposition classique compacte (%1$d–%2$d%%)."</string>
+    <string name="settings_menus_bubble_transparency">"Transparence du bouton rond"</string>
+    <string name="settings_menus_bubble_transparency_desc">"À quel point on voit à travers le bouton rond : la bulle et le widget fermé (0–%1$d%%)."</string>
     <string name="settings_menus_percent_symbol">"%"</string>
     <string name="settings_menus_classic_compact_lock_position">"Position du bouton de verrouillage"</string>
     <string name="settings_menus_classic_compact_lock_position_desc">"Choisissez l\'emplacement du verrouillage du joystick. Le déplacer affiche la vitesse actuelle entre les deux boutons de vitesse."</string>

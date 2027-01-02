@@ -491,6 +491,10 @@ object AppConstants {
         const val CLASSIC_COMPACT_SCALE_PCT_DEFAULT = 100
         const val CLASSIC_COMPACT_SCALE_PCT_MIN = 60
         const val CLASSIC_COMPACT_SCALE_PCT_MAX = 130
+        const val BUBBLE_TRANSPARENCY_PCT_DEFAULT = 0
+
+        // Below full, so the user can always find the bubble again.
+        const val BUBBLE_TRANSPARENCY_PCT_MAX = 80
         const val STEP_SECONDS = 0.1
         const val STEP_MS = 100L
 

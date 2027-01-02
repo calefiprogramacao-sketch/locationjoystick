@@ -69,6 +69,7 @@ abstract class OverlayService : Service() {
     companion object {
         val ACTION_OVERLAY_HIDE = AppConstants.ServiceConstants.ACTION_OVERLAY_HIDE
         val ACTION_OVERLAY_SHOW = AppConstants.ServiceConstants.ACTION_OVERLAY_SHOW
+        private const val PRIVATE_FLAG_NO_MOVE_ANIMATION = 0x40
     }
 
     protected lateinit var windowManager: WindowManager
@@ -203,37 +204,29 @@ abstract class OverlayService : Service() {
         return if (resId > 0) resources.getDimensionPixelSize(resId) else 0
     }
 
-    /** Pass [width] and [height] when the view is about to change size, so the move is clamped for the new size. */
+    /**
+     * Moves the overlay to [x], [y], clamped for the size it has now. Returns true only when that changed
+     * its position.
+     */
     protected fun updateOverlayPosition(
         x: Int,
         y: Int,
-        width: Int = overlayView?.width ?: 0,
-        height: Int = overlayView?.height ?: 0,
-    ) {
-        val view = overlayView ?: return
-        val params = currentParams ?: return
-        try {
-            val (cx, cy) = clampPosition(x, y, width, height)
-            params.x = cx
-            params.y = cy
-            windowManager.updateViewLayout(view, params)
-        } catch (e: Exception) {
-            Log.e(tag, "Failed to update overlay position", e)
-        }
-    }
-
-    /**
-     * Re-clamps the current overlay position against the view's latest measured size and display
-     * insets. Returns true only when the position actually moved.
-     */
-    protected fun reclampOverlayPosition(): Boolean {
+    ): Boolean {
         val view = overlayView ?: return false
         val params = currentParams ?: return false
-        if (!view.isAttachedToWindow) return false
-        val (cx, cy) = clampPosition(params.x, params.y, view.width, view.height)
+        val (cx, cy) = clampPosition(x, y, view.width, view.height)
         if (cx == params.x && cy == params.y) return false
-        updateOverlayPosition(cx, cy)
-        return true
+        params.x = cx
+        params.y = cy
+        // Not shown yet: addView reads the params.
+        if (view.parent == null) return false
+        return try {
+            windowManager.updateViewLayout(view, params)
+            true
+        } catch (e: Exception) {
+            Log.e(tag, "Failed to update overlay position", e)
+            false
+        }
     }
 
     /**
@@ -252,6 +245,24 @@ abstract class OverlayService : Service() {
     }
 
     /**
+     * By default Android slides a window to its new place, so an overlay that changes size and moves drifts
+     * across the screen. Without the slide, newer versions also apply the size and the position together.
+     */
+    private fun disableMoveAnimation(params: WindowManager.LayoutParams) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            params.setCanPlayMoveAnimation(false)
+            return
+        }
+        try {
+            // No public API before 34. The platform keeps this field open to apps (UnsupportedAppUsage).
+            val privateFlags = WindowManager.LayoutParams::class.java.getField("privateFlags")
+            privateFlags.setInt(params, privateFlags.getInt(params) or PRIVATE_FLAG_NO_MOVE_ANIMATION)
+        } catch (e: ReflectiveOperationException) {
+            Log.w(tag, "Overlay moves stay animated on this device", e)
+        }
+    }
+
+    /**
      * Creates the overlay view if this service was bound without [onStartCommand]
      * (BIND_AUTO_CREATE). Joystick starts hidden and is shown later from the widget eye/lock.
      */
@@ -259,7 +270,7 @@ abstract class OverlayService : Service() {
         if (overlayView != null) return
         try {
             val view = createOverlayView()
-            val params = getWindowManagerParams(view).also(::configureCoordinateSpace)
+            val params = getWindowManagerParams(view).also(::configureCoordinateSpace).also(::disableMoveAnimation)
             overlayView = view
             currentParams = params
             Log.d(tag, "Overlay view created")

@@ -145,10 +145,19 @@ A red dot on the widget button marks a route, walk or roam that ended on its own
 The widget starts the way it was left: compact, minimized or bubble, and at the same spot (`WidgetPlacement`). The position applies to both overlay styles, because both use the same window.
 
 - The overlay draws nothing until the stored placement is read. Drawing the defaults first would flash the full overlay, with a live stick, over the game.
-- Only a move by the user is stored. A position the app clamped, after a rotation or a size change, is not.
+- The stored position is where the user wants the overlay. A position the app clamped, after a rotation or a size change, is not stored, so the overlay returns to its place when the cause goes away.
 - An open menu is stored as the compact overlay.
 - Switching to the standard style resets the size to compact. A user who picks Classic compact in settings expects to see the joystick.
 - Positions are pixels of this device, so they are not part of export or import.
+
+## Resizing without a jump
+
+Minimizing, expanding and the route strip all resize the window. The user must see one step, not a resize and then a move.
+
+- Classic compact is anchored to the joystick, not to the window corner (`WidgetWindowState`). Bars of different widths and the strip on top would otherwise push the stick away from the thumb. The stored position is the joystick's too, so a restart while a strip shows does not shift it.
+- Near a screen edge the larger overlay does not fit around the joystick, so the window moves inward. It moves back when the overlay shrinks.
+- Android slides a moved window to its new place by default. `OverlayService` turns that off for every overlay.
+- The new size and the new place must reach the window manager in one request. In two requests a frame shows one without the other. The size is normally known only inside the layout pass, which is too late, so the widget measures itself right after recomposition (`settleWindow`).
 
 ## Classic compact overlay
 
@@ -161,9 +170,11 @@ When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `Floatin
 - Tapping the minimize button switches `ClassicCompactMode` to `MINIMIZED`, keeping the transparent circular joystick (with its 6-dot move grip, Lock control, and Restore corner button) and hiding the bottom bar and extra shortcuts so only Map, a Walk/Bike speed toggle, and (when a route or roam is active) Pause/Play remain above the circle.
 - The minimized overlay has a button that shrinks it to a bubble: the round app button alone (`WidgetBubble`, shared with the standard widget). It is for a user who only receives a position, such as a follower. No stick is on screen, so no stray touch can steer.
   - The button sits in the top row. All four corners of the pad are taken, and the row keeps it off the ring.
+  - It has the same icon as the minimize button: both make the overlay one step smaller, and only one of them shows at a time.
   - The bubble opens back into the minimized overlay. It is one step below it, not a separate branch.
   - It carries a ring in the activity colour. A locked stick keeps walking behind the bubble, and nothing else on screen would show it.
   - It appears where the button was tapped. Opening puts the overlay back where it was. Dragging the bubble takes the overlay along, so it opens near the bubble (`WidgetWindowState`).
+  - Its transparency is a setting, shared with the closed standard widget, because both are the same round button. It stops short of invisible, or the user could not find the button again. The open panel stays solid, and so does the completion dot, which is an alert.
 - A Go back button at the bottom left of the pad, in both modes, jumps to the spot the last jump left from (`SpoofHistoryPreferences.getJumpOrigin`).
   - It takes two taps, like the route Stop. It sits next to the stick, and a stray jump costs a teleport wait.
   - The spoof history cannot serve it: that list holds where jumps landed, and a user who walked after landing wants the spot they left.

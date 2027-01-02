@@ -186,6 +186,14 @@ class SettingsViewModelSetterTest {
         }
 
     @Test
+    fun `setBubbleTransparencyPct`() =
+        runTest(testDispatcher) {
+            backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
+            viewModel.setBubbleTransparencyPct(35)
+            assertEquals(35, viewModel.loaded.settings.bubbleTransparencyPct)
+        }
+
+    @Test
     fun `setClassicCompactLockPosition`() =
         runTest(testDispatcher) {
             backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }

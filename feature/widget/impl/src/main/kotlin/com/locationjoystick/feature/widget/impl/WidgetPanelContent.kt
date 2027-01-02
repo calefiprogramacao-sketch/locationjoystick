@@ -196,6 +196,7 @@ internal fun WidgetPanel(
     etaSeconds: Long? = null,
     onDragStart: (rawX: Float, rawY: Float) -> Unit,
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
+    bubbleTransparencyPct: Int = 0,
 ) {
     Column(horizontalAlignment = Alignment.Start) {
         // Master toggle icon — always visible; drag to reposition, tap to toggle panel
@@ -209,6 +210,8 @@ internal fun WidgetPanel(
             onDragStart = onDragStart,
             onDragMove = onDragMove,
             modifier = Modifier.width(WidgetColumnWidth).height(WidgetButtonSlotHeight),
+            // Solid while open, like the buttons below it.
+            transparencyPct = if (isPanelExpanded) 0 else bubbleTransparencyPct,
         )
 
         // Feature icons — only shown when panel expanded

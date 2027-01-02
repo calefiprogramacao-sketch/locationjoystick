@@ -123,9 +123,18 @@ private fun OverlayStyleSection(
     )
     if (uiState.settings.joystickStyle == JoystickStyle.CLASSIC_COMPACT) {
         Spacer(modifier = Modifier.height(LjSpacing.md))
-        ClassicCompactScaleControl(
-            scalePct = uiState.settings.classicCompactScalePct,
-            onScaleChange = { onAction(SettingsAction.SetClassicCompactScalePct(it)) },
+        PercentSliderControl(
+            title = stringResource(R.string.settings_menus_classic_compact_scale),
+            description =
+                stringResource(
+                    R.string.settings_menus_classic_compact_scale_desc,
+                    AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
+                    AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
+                ),
+            pct = uiState.settings.classicCompactScalePct,
+            minPct = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
+            maxPct = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
+            onPctChange = { onAction(SettingsAction.SetClassicCompactScalePct(it)) },
         )
         Spacer(modifier = Modifier.height(LjSpacing.md))
         ClassicCompactLockPositionControl(
@@ -133,6 +142,19 @@ private fun OverlayStyleSection(
             onSelect = { onAction(SettingsAction.SetClassicCompactLockPosition(it)) },
         )
     }
+    Spacer(modifier = Modifier.height(LjSpacing.md))
+    PercentSliderControl(
+        title = stringResource(R.string.settings_menus_bubble_transparency),
+        description =
+            stringResource(
+                R.string.settings_menus_bubble_transparency_desc,
+                AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_MAX,
+            ),
+        pct = uiState.settings.bubbleTransparencyPct,
+        minPct = 0,
+        maxPct = AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_MAX,
+        onPctChange = { onAction(SettingsAction.SetBubbleTransparencyPct(it)) },
+    )
     Spacer(modifier = Modifier.height(LjSpacing.md))
     JoystickLockOnStartControl(
         selected = uiState.settings.joystickLockOnStart,
@@ -225,19 +247,21 @@ internal fun JoystickLockOnStartControl(
 }
 
 @Composable
-private fun ClassicCompactScaleControl(
-    scalePct: Int,
-    onScaleChange: (Int) -> Unit,
+private fun PercentSliderControl(
+    title: String,
+    description: String,
+    pct: Int,
+    minPct: Int,
+    maxPct: Int,
+    onPctChange: (Int) -> Unit,
 ) {
-    val minPct = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN
-    val maxPct = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX
-    var textValue by remember { mutableStateOf(scalePct.toString()) }
-    var lastSent by remember { mutableIntStateOf(scalePct) }
+    var textValue by remember { mutableStateOf(pct.toString()) }
+    var lastSent by remember { mutableIntStateOf(pct) }
 
-    LaunchedEffect(scalePct) {
-        if (scalePct != lastSent) {
-            textValue = scalePct.toString()
-            lastSent = scalePct
+    LaunchedEffect(pct) {
+        if (pct != lastSent) {
+            textValue = pct.toString()
+            lastSent = pct
         }
     }
 
@@ -249,11 +273,11 @@ private fun ClassicCompactScaleControl(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.settings_menus_classic_compact_scale),
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
-                    text = stringResource(R.string.settings_menus_classic_compact_scale_desc, minPct, maxPct),
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -266,7 +290,7 @@ private fun ClassicCompactScaleControl(
                     val parsed = filtered.toIntOrNull()
                     if (parsed != null && parsed in minPct..maxPct) {
                         lastSent = parsed
-                        onScaleChange(parsed)
+                        onPctChange(parsed)
                     }
                 },
                 singleLine = true,
@@ -277,14 +301,14 @@ private fun ClassicCompactScaleControl(
         }
         Spacer(modifier = Modifier.height(LjSpacing.xs))
         Slider(
-            value = scalePct.coerceIn(minPct, maxPct).toFloat(),
+            value = pct.coerceIn(minPct, maxPct).toFloat(),
             onValueChange = { raw ->
                 val snapped = (raw / 5f).roundToInt() * 5
                 val clamped = snapped.coerceIn(minPct, maxPct)
                 if (clamped != lastSent) {
                     lastSent = clamped
                     textValue = clamped.toString()
-                    onScaleChange(clamped)
+                    onPctChange(clamped)
                 }
             },
             valueRange = minPct.toFloat()..maxPct.toFloat(),

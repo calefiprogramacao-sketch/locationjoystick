@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.core.view.children
@@ -125,6 +126,7 @@ class ClassicCompactOverlayTest {
         onMinimize: () -> Unit = {},
         onExpand: () -> Unit = {},
         onShrinkToBubble: (IntRect) -> Unit = {},
+        onPadPlaced: (IntOffset) -> Unit = {},
         onOpenBubble: () -> Unit = {},
         joystickMoving: Boolean = false,
         onResumeSpoofing: () -> Unit = {},
@@ -168,6 +170,7 @@ class ClassicCompactOverlayTest {
                     onMinimize = onMinimize,
                     onExpand = onExpand,
                     onShrinkToBubble = onShrinkToBubble,
+                    onPadPlaced = onPadPlaced,
                     onOpenBubble = onOpenBubble,
                     onResumeSpoofing = onResumeSpoofing,
                     onGoBack = onGoBack,
@@ -611,6 +614,26 @@ class ClassicCompactOverlayTest {
         val bubble = bubbles.single()
         assertTrue((bubble.center.x - center.x).let { it in -1f..1f })
         assertTrue((bubble.center.y - center.y).let { it in -1f..1f })
+    }
+
+    @Test
+    fun `both sizes report where their joystick is`() {
+        var shownMode by mutableStateOf(ClassicCompactMode.COMPACT)
+        val reported = mutableMapOf<ClassicCompactMode, IntOffset>()
+        setOverlay(
+            currentMode = { shownMode },
+            routeMovement = MovementState.Running(ActiveMode.ROUTE_REPLAY),
+            onPadPlaced = { reported[shownMode] = it },
+        )
+        for (mode in listOf(ClassicCompactMode.COMPACT, ClassicCompactMode.MINIMIZED)) {
+            shownMode = mode
+            composeRule.waitForIdle()
+            val pad = composeRule.onNodeWithTag("compact_pad").fetchSemanticsNode().boundsInRoot
+            val cluster = reported.getValue(mode)
+            assertTrue("$mode $cluster $pad", cluster.x <= pad.left && pad.left - cluster.x < pad.width && pad.top - cluster.y < pad.height)
+        }
+        // The route strip and the wider bar sit in the full overlay only.
+        assertTrue(reported.getValue(ClassicCompactMode.COMPACT).y > reported.getValue(ClassicCompactMode.MINIMIZED).y)
     }
 
     @Test
