@@ -5,6 +5,13 @@
       "entries": [
         {
           "category": "feat",
+          "scope": "Overlays",
+          "scope_pt": "Sobreposições",
+          "summary": "The transparency slider in Settings, Menus is now called Button transparency. It works for all buttons of Classic compact (full and minimized), as well as the bubble and the closed widget. The joystick itself does not change.",
+          "summary_pt": "O controle de transparência em Configurações, Menus agora se chama Transparência dos botões. Ele funciona em todos os botões do Clássico compacto (completo e minimizado), além da bolinha e do widget fechado. O joystick não muda."
+        },
+        {
+          "category": "feat",
           "scope": "Home",
           "scope_pt": "Início",
           "summary": "What's new on the Home screen now shows the news of this MOD.",

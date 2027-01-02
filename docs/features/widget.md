@@ -174,7 +174,7 @@ When `JoystickStyle.CLASSIC_COMPACT` is selected in Settings → Menus, `Floatin
   - The bubble opens back into the minimized overlay. It is one step below it, not a separate branch.
   - It carries a ring in the activity colour. A locked stick keeps walking behind the bubble, and nothing else on screen would show it.
   - It appears where the button was tapped. Opening puts the overlay back where it was. Dragging the bubble takes the overlay along, so it opens near the bubble (`WidgetWindowState`).
-  - Its transparency is a setting, shared with the closed standard widget, because both are the same round button. It stops short of invisible, or the user could not find the button again. The open panel stays solid, and so does the completion dot, which is an alert.
+- One transparency setting fades every Classic compact button and readout, the move grip, the bubble and the closed standard widget. It multiplies the built-in see-through look, so zero changes nothing. It stops short of invisible, or the user could not find the buttons again. The stick does not fade: the user must see where it points. Alerts and open menus stay solid because they must be readable: a button that waits for its second tap, the completion dot, the overflow popup and the open panel.
 - A Go back button at the bottom left of the pad, in both modes, jumps to the spot the last jump left from (`SpoofHistoryPreferences.getJumpOrigin`).
   - It takes two taps, like the route Stop. It sits next to the stick, and a stray jump costs a teleport wait.
   - The spoof history cannot serve it: that list holds where jumps landed, and a user who walked after landing wants the spot they left.

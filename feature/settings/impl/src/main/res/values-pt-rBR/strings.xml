@@ -256,8 +256,8 @@
     <string name="settings_menus_overlay_style_classic_compact_desc">"Um único overlay compacto e translúcido com mapa, rotas, favoritos, pausa/parar rota, joystick com alça no canto, bloqueio e botões duplos de velocidade."</string>
     <string name="settings_menus_classic_compact_scale">"Tamanho do overlay"</string>
     <string name="settings_menus_classic_compact_scale_desc">"Ajuste o tamanho do overlay Clássico compacto (%1$d–%2$d%%)."</string>
-    <string name="settings_menus_bubble_transparency">"Transparência da bolinha"</string>
-    <string name="settings_menus_bubble_transparency_desc">"Quanto dá para ver através do botão redondo: a bolinha e o widget fechado (0–%1$d%%)."</string>
+    <string name="settings_menus_button_transparency">"Transparência dos botões"</string>
+    <string name="settings_menus_button_transparency_desc">"Quanto dá para ver através dos botões: Clássico compacto, a bolinha e o widget fechado (0–%1$d%%). O joystick não muda."</string>
     <string name="settings_menus_percent_symbol">"%"</string>
     <string name="settings_menus_classic_compact_lock_position">"Posição do botão Bloquear"</string>
     <string name="settings_menus_classic_compact_lock_position_desc">"Escolha onde fica o bloqueio do joystick. Ao movê-lo para fora da barra inferior, a velocidade atual aparece entre os botões de velocidade."</string>

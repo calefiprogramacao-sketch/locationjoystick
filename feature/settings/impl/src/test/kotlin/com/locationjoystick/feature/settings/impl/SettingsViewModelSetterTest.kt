@@ -186,11 +186,11 @@ class SettingsViewModelSetterTest {
         }
 
     @Test
-    fun `setBubbleTransparencyPct`() =
+    fun `setButtonTransparencyPct`() =
         runTest(testDispatcher) {
             backgroundScope.launch(testDispatcher) { viewModel.screenState.collect {} }
-            viewModel.setBubbleTransparencyPct(35)
-            assertEquals(35, viewModel.loaded.settings.bubbleTransparencyPct)
+            viewModel.setButtonTransparencyPct(35)
+            assertEquals(35, viewModel.loaded.settings.buttonTransparencyPct)
         }
 
     @Test

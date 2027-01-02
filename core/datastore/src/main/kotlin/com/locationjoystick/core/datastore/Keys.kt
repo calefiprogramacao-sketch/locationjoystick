@@ -36,7 +36,9 @@ internal object Keys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val JOYSTICK_STYLE = stringPreferencesKey("joystick_style")
     val CLASSIC_COMPACT_SCALE_PCT = intPreferencesKey("classic_compact_scale_pct")
-    val BUBBLE_TRANSPARENCY_PCT = intPreferencesKey("bubble_transparency_pct")
+
+    // Kept under the old key string because an earlier release already wrote it.
+    val BUTTON_TRANSPARENCY_PCT = intPreferencesKey("bubble_transparency_pct")
     val CLASSIC_COMPACT_LOCK_POSITION = stringPreferencesKey("classic_compact_lock_position")
     val JOYSTICK_LOCK_ON_START = stringPreferencesKey("joystick_lock_on_start")
     val JOYSTICK_LAST_LOCKED = booleanPreferencesKey("joystick_last_locked")

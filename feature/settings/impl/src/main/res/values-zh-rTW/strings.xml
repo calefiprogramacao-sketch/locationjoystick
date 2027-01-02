@@ -256,8 +256,8 @@
     <string name="settings_menus_overlay_style_classic_compact_desc">"將地圖、路線、我的最愛、路線暫停/停止、附角落拖曳握把的搖桿、鎖定與雙段速度按鈕整合在一個緊湊透明懸浮窗中。"</string>
     <string name="settings_menus_classic_compact_scale">"懸浮窗大小"</string>
     <string name="settings_menus_classic_compact_scale_desc">"調整經典緊湊懸浮窗的縮放比例（%1$d–%2$d%%）。"</string>
-    <string name="settings_menus_bubble_transparency">"圓形按鈕透明度"</string>
-    <string name="settings_menus_bubble_transparency_desc">"圓形按鈕（懸浮球和收合的小工具）的透明程度（0–%1$d%%）。"</string>
+    <string name="settings_menus_button_transparency">"按鈕透明度"</string>
+    <string name="settings_menus_button_transparency_desc">"經典緊湊、懸浮球和收合的小工具按鈕的透明程度（0–%1$d%%）。搖桿不變。"</string>
     <string name="settings_menus_percent_symbol">"%"</string>
     <string name="settings_menus_classic_compact_lock_position">"鎖定按鈕位置"</string>
     <string name="settings_menus_classic_compact_lock_position_desc">"選擇搖桿鎖定按鈕的位置。移出底部列後，兩個速度按鈕之間會顯示目前速度。"</string>

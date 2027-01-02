@@ -256,8 +256,8 @@
     <string name="settings_menus_overlay_style_classic_compact_desc">"One compact transparent overlay with map, routes, favorites, route pause/stop, joystick with corner move grip, lock, and dual speed buttons."</string>
     <string name="settings_menus_classic_compact_scale">"Overlay size"</string>
     <string name="settings_menus_classic_compact_scale_desc">"Scale the Classic compact overlay (%1$d–%2$d%%)."</string>
-    <string name="settings_menus_bubble_transparency">"Round button transparency"</string>
-    <string name="settings_menus_bubble_transparency_desc">"How much you see through the round button: the bubble and the closed widget (0–%1$d%%)."</string>
+    <string name="settings_menus_button_transparency">"Button transparency"</string>
+    <string name="settings_menus_button_transparency_desc">"How much you see through the buttons: Classic compact, its bubble and the closed widget (0–%1$d%%). The joystick does not change."</string>
     <string name="settings_menus_percent_symbol">"%"</string>
     <string name="settings_menus_classic_compact_lock_position">"Lock button position"</string>
     <string name="settings_menus_classic_compact_lock_position_desc">"Choose where the joystick lock control sits. Moving it off the bottom bar shows the live speed between the two speed buttons."</string>

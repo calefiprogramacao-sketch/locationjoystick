@@ -597,16 +597,17 @@ class SettingsExportCodecTest {
     }
 
     @Test
-    fun `round-trip preserves bubbleTransparencyPct, clamps it, and defaults legacy exports to solid`() {
+    fun `round-trip preserves buttonTransparencyPct under legacy JSON key, clamps it, and defaults missing to solid`() {
         val settings = minimalExportData().settings
-        val json = SettingsExportCodec.serializeExportData(minimalExportData().copy(settings = settings.copy(bubbleTransparencyPct = 40)))
-        assertEquals(40, SettingsExportCodec.parseExportData(json).settings.bubbleTransparencyPct)
+        val json = SettingsExportCodec.serializeExportData(minimalExportData().copy(settings = settings.copy(buttonTransparencyPct = 40)))
+        assertEquals(40, JSONObject(json).getJSONObject("settings").getInt("bubbleTransparencyPct"))
+        assertEquals(40, SettingsExportCodec.parseExportData(json).settings.buttonTransparencyPct)
 
         val invisible = JSONObject(json).apply { getJSONObject("settings").put("bubbleTransparencyPct", 100) }.toString()
-        assertEquals(80, SettingsExportCodec.parseExportData(invisible).settings.bubbleTransparencyPct)
+        assertEquals(80, SettingsExportCodec.parseExportData(invisible).settings.buttonTransparencyPct)
 
         val legacy = JSONObject(json).apply { getJSONObject("settings").remove("bubbleTransparencyPct") }.toString()
-        assertEquals(0, SettingsExportCodec.parseExportData(legacy).settings.bubbleTransparencyPct)
+        assertEquals(0, SettingsExportCodec.parseExportData(legacy).settings.buttonTransparencyPct)
     }
 
     @Test

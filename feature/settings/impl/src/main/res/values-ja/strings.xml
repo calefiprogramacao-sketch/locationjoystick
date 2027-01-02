@@ -256,8 +256,8 @@
     <string name="settings_menus_overlay_style_classic_compact_desc">"マップ・ルート・お気に入り・ルート一時停止/停止・移動グリップ付きジョイスティック・ロック・2段速度ボタンを1つの透明オーバーレイにまとめます。"</string>
     <string name="settings_menus_classic_compact_scale">"オーバーレイのサイズ"</string>
     <string name="settings_menus_classic_compact_scale_desc">"クラシックコンパクトのサイズを調整します（%1$d〜%2$d%%）。"</string>
-    <string name="settings_menus_bubble_transparency">"丸いボタンの透明度"</string>
-    <string name="settings_menus_bubble_transparency_desc">"丸いボタン（バブルと閉じたウィジェット）の透け具合です（0〜%1$d%%）。"</string>
+    <string name="settings_menus_button_transparency">"ボタンの透明度"</string>
+    <string name="settings_menus_button_transparency_desc">"クラシックコンパクト、バブル、閉じたウィジェットのボタンの透け具合です（0〜%1$d%%）。ジョイスティックは変わりません。"</string>
     <string name="settings_menus_percent_symbol">"%"</string>
     <string name="settings_menus_classic_compact_lock_position">"ロックボタンの位置"</string>
     <string name="settings_menus_classic_compact_lock_position_desc">"ジョイスティックのロックボタンの配置を選びます。下部バーから移動すると、2つの速度ボタンの間に現在の速度が表示されます。"</string>

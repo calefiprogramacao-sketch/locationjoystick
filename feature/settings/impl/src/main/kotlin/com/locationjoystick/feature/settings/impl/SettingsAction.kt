@@ -286,7 +286,7 @@ internal sealed class SettingsAction {
         val pct: Int,
     ) : SettingsAction()
 
-    data class SetBubbleTransparencyPct(
+    data class SetButtonTransparencyPct(
         val pct: Int,
     ) : SettingsAction()
 

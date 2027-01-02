@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -119,14 +120,20 @@ private data class CompactScaleMetrics(
     val progressHorizontalPadding: Dp,
     val speedPillMinWidth: Dp,
     val bubbleSize: Dp,
+    val buttonAlpha: Float,
 )
 
-private fun compactScaleMetrics(scalePct: Int): CompactScaleMetrics {
+private fun compactScaleMetrics(
+    scalePct: Int,
+    buttonTransparencyPct: Int,
+): CompactScaleMetrics {
     val clamped =
         scalePct.coerceIn(
             AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MIN,
             AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_MAX,
         )
+    val clampedTransparency =
+        buttonTransparencyPct.coerceIn(0, AppConstants.JoystickConstants.BUTTON_TRANSPARENCY_PCT_MAX)
     val scale = clamped / 100f
     val ringRadius = AppConstants.JoystickConstants.SIZE_DP / 2f * AppConstants.JoystickConstants.RING_RADIUS_FRACTION
     val buttonRadius = COMPACT_BUTTON_SLOT_BASE_DP / 2f
@@ -146,6 +153,7 @@ private fun compactScaleMetrics(scalePct: Int): CompactScaleMetrics {
         progressHorizontalPadding = (6f * scale).dp,
         speedPillMinWidth = (COMPACT_SPEED_PILL_MIN_WIDTH_BASE_DP * scale).dp,
         bubbleSize = UiConstants.FAB_CONTAINER_SIZE * scale,
+        buttonAlpha = 1f - clampedTransparency / 100f,
     )
 }
 
@@ -206,7 +214,7 @@ internal fun ClassicCompactOverlay(
     onDragMove: (rawX: Float, rawY: Float) -> Unit,
     onPadPlaced: (padInWindow: IntOffset) -> Unit = {},
     scalePct: Int = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
-    bubbleTransparencyPct: Int = 0,
+    buttonTransparencyPct: Int = 0,
     debugStats: DebugStats? = null,
     reconnectStatus: ReconnectStatus? = null,
     reconnectEnabled: Boolean = false,
@@ -216,7 +224,7 @@ internal fun ClassicCompactOverlay(
 ) {
     val overflowFeatures = remember(features) { classicCompactOverflowFeatures(features) }
     val showOverflowButton = overflowFeatures.isNotEmpty() || sections.isNotEmpty()
-    val metrics = remember(scalePct) { compactScaleMetrics(scalePct) }
+    val metrics = remember(scalePct, buttonTransparencyPct) { compactScaleMetrics(scalePct, buttonTransparencyPct) }
     val altitudeSection = sections.filterIsInstance<WidgetPanelSection.AltitudeOverride>().firstOrNull()
     val isAltitudeExpanded = altitudeSection?.expanded == true
 
@@ -237,7 +245,7 @@ internal fun ClassicCompactOverlay(
                         (routeActive && routeControls.movement.isPaused) ||
                             (roamingActive && roamingControls.movement.isPaused),
                 ),
-            transparencyPct = bubbleTransparencyPct,
+            transparencyPct = buttonTransparencyPct,
         )
         return
     }
@@ -317,7 +325,8 @@ internal fun ClassicCompactOverlay(
             // Anchored to the full overlay so the optional overflow popup opens flush beside its edge.
             WidgetSidePopup(visible = mode == ClassicCompactMode.MENU_OPEN && showOverflowButton, focusable = isAltitudeExpanded) {
                 ClassicCompactOverflowPopup(
-                    metrics = metrics,
+                    // Open menu stays solid so its actions remain readable.
+                    metrics = metrics.copy(buttonAlpha = 1f),
                     features = overflowFeatures,
                     spoofingActive = spoofingActive,
                     sections = sections,
@@ -671,6 +680,7 @@ private fun CompactSpeedReadoutPill(
             Modifier
                 .height(metrics.buttonSize)
                 .defaultMinSize(minWidth = metrics.speedPillMinWidth)
+                .alpha(metrics.buttonAlpha)
                 .clip(LjPillShape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = COMPACT_SELECTED_BG_ALPHA))
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = COMPACT_BORDER_ALPHA), LjPillShape)
@@ -1039,6 +1049,7 @@ private fun ActiveProgressPill(
                 Modifier
                     .height(metrics.progressPillHeight)
                     .defaultMinSize(minWidth = metrics.progressPillMinWidth)
+                    .alpha(metrics.buttonAlpha)
                     .clip(LjPillShape)
                     .background(badgeBg)
                     .border(1.5.dp, badgeBorder, LjPillShape)
@@ -1061,6 +1072,7 @@ private fun ActiveProgressPill(
                 Modifier
                     .height(metrics.progressPillHeight)
                     .defaultMinSize(minWidth = metrics.progressPillMinWidth)
+                    .alpha(metrics.buttonAlpha)
                     .clip(LjPillShape)
                     .background(badgeBg)
                     .border(1.5.dp, badgeBorder, LjPillShape)
@@ -1107,6 +1119,7 @@ private fun EmbeddedJoystickPad(
         update = { view ->
             view.showMoveHandle = true
             view.padMetrics = padMetrics
+            view.moveHandleAlpha = metrics.buttonAlpha
             view.isLocked = isLocked
             view.inputIgnored = inputIgnored
             view.showCenterLockIcon = showCenterLockIcon
@@ -1191,11 +1204,14 @@ private fun CompactCornerButton(
         } else {
             MaterialTheme.colorScheme.onSurface.copy(alpha = COMPACT_DISABLED_ALPHA)
         }
+    // Armed two-tap confirmation passes a containerColor and stays solid as an alert.
+    val effectiveAlpha = if (containerColor != Color.Transparent) 1f else metrics.buttonAlpha
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
                 .size(metrics.buttonSize)
+                .alpha(effectiveAlpha)
                 .clip(CircleShape)
                 .background(resolvedContainer)
                 .border(1.dp, resolvedBorder, CircleShape)
@@ -1352,11 +1368,14 @@ private fun CompactBarIconButton(
         } else {
             MaterialTheme.colorScheme.onSurface.copy(alpha = COMPACT_DISABLED_ALPHA)
         }
+    // Armed two-tap confirmation passes a containerColor and stays solid as an alert.
+    val effectiveAlpha = if (containerColor != Color.Transparent) 1f else metrics.buttonAlpha
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             modifier
                 .size(metrics.buttonSize)
+                .alpha(effectiveAlpha)
                 .clip(LjPillShape)
                 .background(resolvedContainer)
                 .border(borderWidth, resolvedBorder, LjPillShape)

@@ -792,9 +792,9 @@ internal class SaveTestPreferencesDataSource : PreferencesDataSource {
 
     override suspend fun setClassicCompactScalePct(pct: Int) = editSettings { copy(classicCompactScalePct = pct) }
 
-    override fun getBubbleTransparencyPct(): Flow<Int> = flowOf(edited.settings.bubbleTransparencyPct)
+    override fun getButtonTransparencyPct(): Flow<Int> = flowOf(edited.settings.buttonTransparencyPct)
 
-    override suspend fun setBubbleTransparencyPct(pct: Int) = editSettings { copy(bubbleTransparencyPct = pct) }
+    override suspend fun setButtonTransparencyPct(pct: Int) = editSettings { copy(buttonTransparencyPct = pct) }
 
     override fun getClassicCompactLockPosition(): Flow<String> = flowOf(edited.settings.classicCompactLockPosition.name)
 

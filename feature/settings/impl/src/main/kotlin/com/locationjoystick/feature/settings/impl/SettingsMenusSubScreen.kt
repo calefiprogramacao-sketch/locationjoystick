@@ -144,16 +144,16 @@ private fun OverlayStyleSection(
     }
     Spacer(modifier = Modifier.height(LjSpacing.md))
     PercentSliderControl(
-        title = stringResource(R.string.settings_menus_bubble_transparency),
+        title = stringResource(R.string.settings_menus_button_transparency),
         description =
             stringResource(
-                R.string.settings_menus_bubble_transparency_desc,
-                AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_MAX,
+                R.string.settings_menus_button_transparency_desc,
+                AppConstants.JoystickConstants.BUTTON_TRANSPARENCY_PCT_MAX,
             ),
-        pct = uiState.settings.bubbleTransparencyPct,
+        pct = uiState.settings.buttonTransparencyPct,
         minPct = 0,
-        maxPct = AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_MAX,
-        onPctChange = { onAction(SettingsAction.SetBubbleTransparencyPct(it)) },
+        maxPct = AppConstants.JoystickConstants.BUTTON_TRANSPARENCY_PCT_MAX,
+        onPctChange = { onAction(SettingsAction.SetButtonTransparencyPct(it)) },
     )
     Spacer(modifier = Modifier.height(LjSpacing.md))
     JoystickLockOnStartControl(

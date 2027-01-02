@@ -492,8 +492,8 @@ fun SettingsRoute(
                     viewModel.setClassicCompactScalePct(action.pct)
                 }
 
-                is SettingsAction.SetBubbleTransparencyPct -> {
-                    viewModel.setBubbleTransparencyPct(action.pct)
+                is SettingsAction.SetButtonTransparencyPct -> {
+                    viewModel.setButtonTransparencyPct(action.pct)
                 }
 
                 is SettingsAction.SetClassicCompactLockPosition -> {

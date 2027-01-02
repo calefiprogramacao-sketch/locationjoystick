@@ -23,6 +23,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 private fun Double.toDegrees(): Double = Math.toDegrees(this)
 
@@ -165,6 +166,15 @@ class JoystickView
             set(value) {
                 if (field == value) return
                 field = value
+                invalidate()
+            }
+
+        /** Opacity multiplier for the top-left move grip, in 0f..1f. The stick itself does not fade. */
+        var moveHandleAlpha: Float = 1f
+            set(value) {
+                val clamped = value.coerceIn(0f, 1f)
+                if (field == clamped) return
+                field = clamped
                 invalidate()
             }
 
@@ -439,6 +449,19 @@ class JoystickView
 
         /** Six dots on a dark disc. Quieter than a bright grip, still findable on any app. */
         private fun drawHandle(canvas: Canvas) {
+            val layer =
+                if (moveHandleAlpha < 1f) {
+                    val pad = handleRadius + 2f
+                    canvas.saveLayerAlpha(
+                        max(0f, handleCx - pad),
+                        max(0f, handleCy - pad),
+                        handleCx + pad,
+                        handleCy + pad,
+                        (moveHandleAlpha * 255f).roundToInt(),
+                    )
+                } else {
+                    -1
+                }
             fillPaint.color = HANDLE_BG_ARGB
             canvas.drawCircle(handleCx, handleCy, handleRadius, fillPaint)
             fillPaint.color = HANDLE_DOT_ARGB
@@ -448,6 +471,7 @@ class JoystickView
                     canvas.drawCircle(handleCx + col * step, handleCy + row * step, handleRadius * 0.11f, fillPaint)
                 }
             }
+            if (layer >= 0) canvas.restoreToCount(layer)
         }
 
         private fun isDragTouch(

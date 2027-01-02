@@ -423,8 +423,8 @@ class FloatingWidgetService :
             val classicCompactScalePct by settingsRepository.getClassicCompactScalePct().collectAsStateWithLifecycle(
                 initialValue = AppConstants.JoystickConstants.CLASSIC_COMPACT_SCALE_PCT_DEFAULT,
             )
-            val bubbleTransparencyPct by settingsRepository.getBubbleTransparencyPct().collectAsStateWithLifecycle(
-                initialValue = AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_DEFAULT,
+            val buttonTransparencyPct by settingsRepository.getButtonTransparencyPct().collectAsStateWithLifecycle(
+                initialValue = AppConstants.JoystickConstants.BUTTON_TRANSPARENCY_PCT_DEFAULT,
             )
             val classicCompactLockPosition by settingsRepository.getClassicCompactLockPosition().collectAsStateWithLifecycle(
                 initialValue = ClassicCompactLockPosition.BOTTOM_BAR,
@@ -571,7 +571,7 @@ class FloatingWidgetService :
                             etaSeconds = etaSeconds,
                             onDragStart = ::startWindowDrag,
                             onDragMove = ::moveWindowDrag,
-                            bubbleTransparencyPct = bubbleTransparencyPct,
+                            buttonTransparencyPct = buttonTransparencyPct,
                         )
                     }
 
@@ -643,7 +643,7 @@ class FloatingWidgetService :
                             onDragMove = ::moveWindowDrag,
                             onPadPlaced = { pad -> transitionWindow { it.padDrawnAt(OverlayPosition(pad.x, pad.y)) } },
                             scalePct = classicCompactScalePct,
-                            bubbleTransparencyPct = bubbleTransparencyPct,
+                            buttonTransparencyPct = buttonTransparencyPct,
                             debugStats = if (debugStatsEnabled) debugStats else null,
                             reconnectStatus = reconnectStatus,
                             reconnectEnabled = reconnectEnabled,

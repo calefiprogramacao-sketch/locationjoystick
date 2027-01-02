@@ -128,11 +128,11 @@ interface PreferencesDataSource :
     /** Sets the Classic Compact overlay size scale percentage, clamped to the supported range. */
     suspend fun setClassicCompactScalePct(pct: Int)
 
-    /** Gets how see-through the round widget button is, in percent. Zero is solid. */
-    fun getBubbleTransparencyPct(): Flow<Int>
+    /** Gets how see-through the overlay buttons are, in percent. Zero is solid. */
+    fun getButtonTransparencyPct(): Flow<Int>
 
-    /** Sets how see-through the round widget button is, clamped to the supported range. */
-    suspend fun setBubbleTransparencyPct(pct: Int)
+    /** Sets how see-through the overlay buttons are, clamped to the supported range. */
+    suspend fun setButtonTransparencyPct(pct: Int)
 
     /** Gets the Classic Compact Lock button placement (BOTTOM_BAR / JOYSTICK_CORNER / JOYSTICK_CENTER). */
     fun getClassicCompactLockPosition(): Flow<String>
@@ -644,10 +644,10 @@ class AppPreferencesDataSource
         override suspend fun setClassicCompactScalePct(pct: Int) =
             setPref(Keys.CLASSIC_COMPACT_SCALE_PCT, pct.coerceClassicCompactScalePct())
 
-        override fun getBubbleTransparencyPct(): Flow<Int> =
-            pref(Keys.BUBBLE_TRANSPARENCY_PCT, AppConstants.JoystickConstants.BUBBLE_TRANSPARENCY_PCT_DEFAULT)
+        override fun getButtonTransparencyPct(): Flow<Int> =
+            pref(Keys.BUTTON_TRANSPARENCY_PCT, AppConstants.JoystickConstants.BUTTON_TRANSPARENCY_PCT_DEFAULT)
 
-        override suspend fun setBubbleTransparencyPct(pct: Int) = setPref(Keys.BUBBLE_TRANSPARENCY_PCT, pct.coerceBubbleTransparencyPct())
+        override suspend fun setButtonTransparencyPct(pct: Int) = setPref(Keys.BUTTON_TRANSPARENCY_PCT, pct.coerceButtonTransparencyPct())
 
         override fun getClassicCompactLockPosition(): Flow<String> =
             pref(

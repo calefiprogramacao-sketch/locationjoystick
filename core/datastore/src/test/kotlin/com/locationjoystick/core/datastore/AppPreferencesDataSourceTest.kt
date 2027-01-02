@@ -2,6 +2,7 @@ package com.locationjoystick.core.datastore
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.locationjoystick.core.common.constants.AppConstants
@@ -339,17 +340,31 @@ class AppPreferencesDataSourceTest {
         }
 
     @Test
-    fun `bubbleTransparencyPct defaults to solid, round-trips, and never becomes invisible`() =
+    fun `buttonTransparencyPct defaults to solid, round-trips, and never becomes invisible`() =
         runTest {
-            assertEquals(0, dataSource.getBubbleTransparencyPct().first())
-            dataSource.setBubbleTransparencyPct(40)
-            assertEquals(40, dataSource.getBubbleTransparencyPct().first())
+            assertEquals(0, dataSource.getButtonTransparencyPct().first())
+            dataSource.setButtonTransparencyPct(40)
+            assertEquals(40, dataSource.getButtonTransparencyPct().first())
             val snapshot = dataSource.getSettingsSnapshot().first()
-            assertEquals(40, snapshot.settings.bubbleTransparencyPct)
-            dataSource.setBubbleTransparencyPct(100)
-            assertEquals(80, dataSource.getBubbleTransparencyPct().first())
-            dataSource.setBubbleTransparencyPct(-5)
-            assertEquals(0, dataSource.getBubbleTransparencyPct().first())
+            assertEquals(40, snapshot.settings.buttonTransparencyPct)
+            dataSource.setButtonTransparencyPct(100)
+            assertEquals(80, dataSource.getButtonTransparencyPct().first())
+            dataSource.setButtonTransparencyPct(-5)
+            assertEquals(0, dataSource.getButtonTransparencyPct().first())
+        }
+
+    @Test
+    fun `buttonTransparencyPct still reads values stored under the old bubble_transparency_pct key`() =
+        runTest {
+            fakeDataStore.edit { prefs -> prefs[intPreferencesKey("bubble_transparency_pct")] = 55 }
+            assertEquals(55, dataSource.getButtonTransparencyPct().first())
+            assertEquals(
+                55,
+                dataSource
+                    .getSettingsSnapshot()
+                    .first()
+                    .settings.buttonTransparencyPct,
+            )
         }
 
     @Test
