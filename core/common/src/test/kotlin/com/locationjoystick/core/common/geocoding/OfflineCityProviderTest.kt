@@ -99,6 +99,6 @@ class OfflineCityProviderTest {
             val largecity = "Paris\t48.853\t2.349\tFR\t2138551"
             val result = provider(largecity).search("paris")
             assertEquals(1, result.size)
-            assertEquals("Paris, France", result[0].displayName)
+            assertEquals("Paris, ${java.util.Locale("", "FR").displayCountry}", result[0].displayName)
         }
 }

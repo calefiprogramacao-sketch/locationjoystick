@@ -48,7 +48,8 @@ tail-log-on-phone:
 	adb logcat --pid=$(adb shell pidof com.locationjoystick.app)
 
 test:
-	./gradlew testRelease
+	# Only :app and the JVM modules have testRelease, so the library modules need their own task name.
+	./gradlew testRelease testReleaseUnitTest
 	python3 scripts/test_wiki_style.py
 	python3 scripts/test_wiki_nav.py
 	python3 scripts/test_wiki_seo.py
