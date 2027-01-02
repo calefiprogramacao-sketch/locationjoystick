@@ -43,7 +43,7 @@ Elevation stays flat. Hairlines (Linear) separate outlined surfaces.
 
 Pick by intent. The component inventory is in code.
 
-- Card vs list row: use the list-item card for saved items (routes, favorites, profiles). Use the plain card for grouped content. Settings toggles are never list-item cards.
+- Card vs list row: use the list-item card for saved items (routes, favorites, profiles). Favorites rows take the tighter vertical padding, because users keep far more places than routes and scan for one. Use the plain card for grouped content. Settings toggles are never list-item cards.
 - Dialog vs sheet: a dialog only for a short confirmation or a choice. Forms and long content go in a sheet.
 - Delete: always the shared delete-confirm dialog. Non-destructive confirms use the generic dialog.
 - One primary action per screen or group. A second filled button beside it is a mistake; make it outlined or text.

@@ -41,7 +41,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.locationjoystick.core.common.util.copyCoordinatesToClipboard
 import com.locationjoystick.core.common.util.formatCapturedPoint
@@ -53,7 +52,6 @@ import com.locationjoystick.core.common.util.toLocaleDoubleOrNull
 import com.locationjoystick.core.data.CooldownState
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
-import com.locationjoystick.core.designsystem.component.CooldownAdvisoryBadge
 import com.locationjoystick.core.designsystem.component.DeleteItemType
 import com.locationjoystick.core.designsystem.component.EmptyState
 import com.locationjoystick.core.designsystem.component.FavoriteTargetDetail
@@ -75,6 +73,7 @@ import com.locationjoystick.core.designsystem.component.LjSnackbarHost
 import com.locationjoystick.core.designsystem.component.LjTextButton
 import com.locationjoystick.core.designsystem.component.MoveToGroupMenuItem
 import com.locationjoystick.core.designsystem.component.SavedItemSortMenu
+import com.locationjoystick.core.designsystem.component.SavedPlaceSummary
 import com.locationjoystick.core.designsystem.component.WideContentClamp
 import com.locationjoystick.core.designsystem.component.cooldownBadgeText
 import com.locationjoystick.core.designsystem.component.formatLatLng
@@ -285,7 +284,7 @@ internal fun FavoritesScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                     when {
                         uiState.isLoading -> {
-                            LjListItemCardSkeletonList()
+                            LjListItemCardSkeletonList(verticalPadding = LjSpacing.sm)
                         }
 
                         uiState.favorites.isEmpty() -> {
@@ -612,6 +611,7 @@ private fun HistoryRow(
 ) {
     LjListItemCard(
         onClick = onClick,
+        verticalPadding = LjSpacing.sm,
         leading = { LjListItemLeadingIcon(LjIcons.History) },
         trailing = {
             IconButton(onClick = onSave) {
@@ -642,25 +642,20 @@ private fun LastKnownPositionCard(
     LjListItemCard(
         modifier = modifier,
         onClick = onClick,
+        verticalPadding = LjSpacing.sm,
         leading = { LjListItemLeadingIcon(LjIcons.MyLocation) },
         trailing = {},
     ) {
-        Text(favorite.name, style = MaterialTheme.typography.titleMedium)
-        Text(formatCapturedPoint(favorite.position), style = MaterialTheme.typography.bodySmall.tabular())
-        Text(
-            DateUtils
-                .getRelativeTimeSpanString(takenAtMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
-                .toString(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(6.dp))
-        CooldownAdvisoryBadge(
-            cooldownBadgeText(
-                (cooldownState as? CooldownState.Cooling)?.let { it.remainingSeconds to it.distanceMeters },
-                currentPosition?.let { haversineDistance(it, favorite.position) },
-                rememberCooldownStringLookup(),
-            ),
+        SavedPlaceSummary(
+            name = favorite.name,
+            details =
+                listOf(
+                    formatCapturedPoint(favorite.position),
+                    DateUtils
+                        .getRelativeTimeSpanString(takenAtMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+                        .toString(),
+                ),
+            cooldownHint = favoriteCooldownHint(favorite, cooldownState, currentPosition),
         )
     }
 }
@@ -686,6 +681,7 @@ private fun FavoriteCard(
     LjListItemCard(
         modifier = modifier,
         onClick = { onRowClick(favorite) },
+        verticalPadding = LjSpacing.sm,
         leading = {
             if (selected != null) {
                 Checkbox(checked = selected, onCheckedChange = null, enabled = !favorite.isHot())
@@ -766,21 +762,25 @@ private fun FavoriteCard(
             }
         },
     ) {
-        Text(favorite.name, style = MaterialTheme.typography.titleMedium)
-        Text(
-            formatLatLng(favorite.position.latitude, favorite.position.longitude),
-            style = MaterialTheme.typography.bodySmall.tabular(),
-        )
-        Spacer(Modifier.height(6.dp))
-        CooldownAdvisoryBadge(
-            cooldownBadgeText(
-                (cooldownState as? CooldownState.Cooling)?.let { it.remainingSeconds to it.distanceMeters },
-                currentPosition?.let { haversineDistance(it, favorite.position) },
-                rememberCooldownStringLookup(),
-            ),
+        SavedPlaceSummary(
+            name = favorite.name,
+            details = listOf(formatLatLng(favorite.position.latitude, favorite.position.longitude)),
+            cooldownHint = favoriteCooldownHint(favorite, cooldownState, currentPosition),
         )
     }
 }
+
+@Composable
+private fun favoriteCooldownHint(
+    favorite: com.locationjoystick.core.model.FavoriteLocation,
+    cooldownState: CooldownState,
+    currentPosition: LatLng?,
+): String =
+    cooldownBadgeText(
+        (cooldownState as? CooldownState.Cooling)?.let { it.remainingSeconds to it.distanceMeters },
+        currentPosition?.let { haversineDistance(it, favorite.position) },
+        rememberCooldownStringLookup(),
+    )
 
 @Composable
 private fun AddFavoriteSheet(

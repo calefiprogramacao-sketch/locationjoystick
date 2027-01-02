@@ -26,7 +26,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.locationjoystick.core.designsystem.LjSpacing
 
 /**
  * Animated placeholder brush for skeleton rows — a translating gradient built only from
@@ -70,9 +72,11 @@ private fun LjShimmerBlock(
 private fun LjListItemCardSkeleton(
     modifier: Modifier = Modifier,
     trailingIconCount: Int = 1,
+    verticalPadding: Dp = LjSpacing.md,
 ) {
     LjListItemCard(
         modifier = modifier,
+        verticalPadding = verticalPadding,
         leading = { LjShimmerBlock(modifier = Modifier.size(24.dp), shape = CircleShape) },
         trailing = {
             repeat(trailingIconCount) {
@@ -96,6 +100,7 @@ fun LjListItemCardSkeletonList(
     modifier: Modifier = Modifier,
     trailingIconCount: Int = 1,
     count: Int = 4,
+    verticalPadding: Dp = LjSpacing.md,
 ) {
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
@@ -105,6 +110,7 @@ fun LjListItemCardSkeletonList(
             LjListItemCardSkeleton(
                 modifier = Modifier.fillMaxWidth(),
                 trailingIconCount = trailingIconCount,
+                verticalPadding = verticalPadding,
             )
         }
     }

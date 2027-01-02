@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -139,6 +139,7 @@ fun FavoritesList(
                     LjListItemCard(
                         onClick = { onSelect(favorite) },
                         containerColor = rowBackground,
+                        verticalPadding = LjSpacing.sm,
                         leading = { LjListItemLeadingIcon(if (favorite.id == homeFavoriteId) LjIcons.Home else LjIcons.Favorite) },
                         trailing = {
                             if (onToggleHome != null) {
@@ -148,16 +149,12 @@ fun FavoritesList(
                             }
                         },
                     ) {
-                        Text(favorite.name, style = MaterialTheme.typography.titleMedium, color = textColor)
-                        Text(
-                            formatLatLng(favorite.position.latitude, favorite.position.longitude),
-                            style = MaterialTheme.typography.bodySmall.tabular(),
-                            color = textColor,
+                        SavedPlaceSummary(
+                            name = favorite.name,
+                            details = listOf(formatLatLng(favorite.position.latitude, favorite.position.longitude)),
+                            cooldownHint = cooldownBadgeText?.invoke(favorite),
+                            textColor = textColor,
                         )
-                        if (cooldownBadgeText != null) {
-                            Spacer(Modifier.height(LjSpacing.xs))
-                            CooldownAdvisoryBadge(cooldownBadgeText(favorite))
-                        }
                     }
                 }
             }
@@ -189,6 +186,26 @@ fun formatLatLng(
 ): String =
     "${String.format(Locale.US, "%.4f", latitude)}, " +
         String.format(Locale.US, "%.4f", longitude)
+
+/**
+ * Name of a saved place and one secondary line. [details] and [cooldownHint] share that line and wrap only
+ * when they do not fit, so a long list stays short.
+ */
+@Composable
+fun SavedPlaceSummary(
+    name: String,
+    details: List<String>,
+    cooldownHint: String? = null,
+    textColor: Color = Color.Unspecified,
+) {
+    val shownHint = cooldownHint.takeUnless { LocalHideCooldownHints.current }
+    Text(name, style = MaterialTheme.typography.titleMedium, color = textColor)
+    Text(
+        text = (details + listOfNotNull(shownHint)).joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall.tabular(),
+        color = textColor.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
+    )
+}
 
 @Composable
 fun CooldownAdvisoryBadge(

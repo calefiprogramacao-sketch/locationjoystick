@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.locationjoystick.core.designsystem.LjSpacing
 
@@ -26,13 +27,15 @@ import com.locationjoystick.core.designsystem.LjSpacing
  * Shared row layout for a list-of-cards screen (Routes, Favorites): an optional
  * leading slot, a weighted content column plus a trailing action area — built on [LjCard]
  * (flat borderless card) instead of each screen hand-rolling its own
- * `background(surfaceVariant, shapes.small)` row.
+ * `background(surfaceVariant, shapes.small)` row. Lists the user scans for one of many entries pass a
+ * smaller [verticalPadding].
  */
 @Composable
 fun LjListItemCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    verticalPadding: Dp = LjSpacing.md,
     leading: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
@@ -49,7 +52,7 @@ fun LjListItemCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = LjSpacing.md, top = LjSpacing.md, end = LjSpacing.xs, bottom = LjSpacing.md),
+                    .padding(start = LjSpacing.md, top = verticalPadding, end = LjSpacing.xs, bottom = verticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (leading != null) {
