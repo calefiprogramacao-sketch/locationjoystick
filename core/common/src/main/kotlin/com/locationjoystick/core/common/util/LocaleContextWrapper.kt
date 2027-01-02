@@ -59,4 +59,19 @@ object LocaleContextWrapper {
                 .getSharedPreferences(LocaleConstants.PREFS_NAME, Context.MODE_PRIVATE)
                 .getString(LocaleConstants.KEY_LANGUAGE_TAG, null)
         }
+
+    /**
+     * Effective display locale: the per-app choice when set (even on an unwrapped application
+     * context on API 28-32), otherwise the context or system default locale.
+     */
+    fun effectiveLocale(context: Context): Locale {
+        val tag = getLanguage(context)
+        if (!tag.isNullOrBlank()) return Locale.forLanguageTag(tag)
+        val locales = context.resources?.configuration?.locales
+        if (locales != null && !locales.isEmpty) return locales[0]
+        return Locale.getDefault()
+    }
+
+    /** True when the app's effective language is Portuguese. */
+    fun isPortuguese(context: Context): Boolean = effectiveLocale(context).language.equals("pt", ignoreCase = true)
 }

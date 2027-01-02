@@ -25,4 +25,7 @@
     <string name="app_update_up_to_date">"최신 버전입니다."</string>
     <string name="app_update_failed">"업데이트할 수 없습니다: %1$s"</string>
     <string name="app_update_system_installer">"시스템 설치 프로그램으로 설치"</string>
+    <string name="app_updated_channel_name">"앱 업데이트"</string>
+    <string name="app_updated_notification_title">"앱 업데이트 완료 (%1$s)"</string>
+    <string name="app_updated_notification_text">"탭하여 열기."</string>
 </resources>

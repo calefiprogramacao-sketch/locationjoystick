@@ -10,22 +10,25 @@ Key files: the what's-new popup and view model in the app module, and the what's
 - Opening it acknowledges the version and reads that version's changelog. The entries are grouped by category and scope, the same way as the wiki.
 - Missing or invalid packaged content shows an inline error. The full changelog link stays available, but it needs a browser and a network connection.
 - Dismissing the badge without opening it reads no changelog content.
+- All fork builds share one version constant, so a fork build compares its full installed version name instead and reads its own notes file. The badge shows only when that file has an entry for the build. The dialog also lists the earlier builds, because a user may skip some, and never a later one. Its changelog link opens the fork's releases.
 
 ## Single source of truth
 
-`docs/wiki/changelog/<version>.json` is the only authored source for release notes. The same JSON feeds the wiki's changelog page and the in-app popup. Nothing is written twice. The JSON schema is defined by the parser in code.
+`docs/wiki/changelog/<version>.json` is the only authored source for upstream release notes. The same JSON feeds the wiki's changelog page and the in-app popup. Nothing is written twice. The JSON schema is defined by the parser in code.
+
+The fork's notes live in `docs/wiki/changelog/mod/builds.json`, one entry list per build. They stay out of the version files because those belong to the upstream release flow and the wiki page, and carry no translations. The fork's file has English and Brazilian Portuguese. The wiki generator does not read the subfolder.
 
 The data is packaged into the app as an asset, so the popup needs no network fetch and no second list to maintain.
 
-The GitHub APK's App update screen also lists the notes of every newer release. Those versions are not in the installed APK, so the screen reads the same JSON from the website. The GitHub release list supplies the version numbers, because the website has no index of versions. Offline, the screen shows no notes.
+The GitHub APK's App update screen also lists the notes of every newer release. Those versions are not in the installed APK, so the screen reads the same JSON from the website, and the fork's file from GitHub ([update-check.md](update-check.md)). The GitHub release list supplies the version numbers, because the website has no index of versions. Offline, the screen shows no notes.
 
 ## Storage
 
-The acknowledgement is per device. It is not exported as app data.
+The acknowledgement is per device. It is not exported as app data. Fork builds reuse the same storage key with the full installed version name.
 
 ## Maintaining the changelog
 
-Write the entry in the same commit as the user-visible change, not at release time. Waiting until release loses entries: the release PR opens on its own and can merge before anyone writes the notes.
+Write the entry in the same commit as the user-visible change, not at release time. Waiting until release loses entries: the release PR opens on its own and can merge before anyone writes the notes. For fork builds, also add the entry for the next build to `docs/wiki/changelog/mod/builds.json` (in both English and Brazilian Portuguese) in the same commit. A fork build with no entry there shows no badge.
 
 1. Pick the next release version, not the version constant in the app. Release tooling bumps that constant when it merges the release change, so until then it still names the version already shipped. The bump follows the commit types since the last tag: a breaking change bumps major, a `feat` bumps minor, a `fix` bumps patch. A `feat` after a patch-only file means renaming that file to the minor version.
 2. Write one entry per user-visible change, in plain user language.

@@ -61,6 +61,25 @@ class CloneRewriterTest {
     }
 
     @Test
+    fun `keeps the app-updated receiver and its MY_PACKAGE_REPLACED filter in a clone`() {
+        val manifest = AndroidManifestBlock.empty()
+        val receiver = manifest.getOrCreateApplicationElement().newElement("receiver")
+        receiver.newAttribute().apply {
+            name = "name"
+            setValueAsString("com.locationjoystick.app.privacy.AppUpdatedReceiver")
+        }
+        val filter = receiver.newElement("intent-filter")
+        val action = filter.newElement("action")
+        action.newAttribute().apply {
+            name = "name"
+            setValueAsString("android.intent.action.MY_PACKAGE_REPLACED")
+        }
+        dropOriginalLinkFilters(manifest)
+        val kept = manifest.applicationElement.getElement("receiver") as ResXmlElement
+        assertEquals(1, kept.listElements("intent-filter").count())
+    }
+
+    @Test
     fun `hue shift rotates orange to blue and keeps alpha and grey`() {
         assertEquals(0xFF007FFF.toInt(), shiftHue(0xFFFF8000.toInt(), 180))
         assertEquals(0x80404040.toInt(), shiftHue(0x80404040.toInt(), 90))

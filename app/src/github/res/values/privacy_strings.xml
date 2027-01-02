@@ -25,4 +25,7 @@
     <string name="app_update_up_to_date">You have the latest version.</string>
     <string name="app_update_failed">Could not update: %1$s</string>
     <string name="app_update_system_installer">Install with the system installer</string>
+    <string name="app_updated_channel_name">App updates</string>
+    <string name="app_updated_notification_title">App updated (%1$s)</string>
+    <string name="app_updated_notification_text">Tap to open.</string>
 </resources>

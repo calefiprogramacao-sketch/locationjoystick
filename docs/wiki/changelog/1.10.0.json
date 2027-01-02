@@ -20,6 +20,7 @@
     { "category": "feat", "scope": "Group Sync", "summary": "You can now add a Group Sync button to the map, the widget and Classic compact. Turn it on under App features in Settings, Menus." },
     { "category": "feat", "scope": "Settings", "summary": "Teleport from other apps moved from Settings, General to Settings, Capture, so you set up map links and Pokemod teleports in one place." },
     { "category": "feat", "scope": "Settings", "summary": "The app can now update itself, without a cable or a computer. When a new version is out, a badge shows on the Home screen. Tap it, then tap Update now. You can also check at any time in Settings, App update. It works in a Privacy Mode copy too." },
+    { "category": "feat", "scope": "Settings", "summary": "A notification now tells you when an app update finishes installing. Tap it to open the app." },
     { "category": "feat", "scope": "Language", "summary": "Added Brazilian Portuguese (Português (Brasil)) across the app." },
     { "category": "fix", "scope": "Home", "summary": "The Home screen now shows the version you really have installed." },
     { "category": "fix", "scope": "Home", "summary": "The What's new and update badges on the Home screen no longer sit under the phone's navigation keys." },

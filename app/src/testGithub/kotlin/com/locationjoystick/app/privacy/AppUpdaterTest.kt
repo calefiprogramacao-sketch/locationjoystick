@@ -1,5 +1,6 @@
 package com.locationjoystick.app.privacy
 
+import com.locationjoystick.core.common.constants.AppConstants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -71,5 +72,40 @@ class AppUpdaterTest {
     @Test
     fun `unsigned file is rejected`() {
         assertFalse(isSignedBy(tmp.newFile().apply { writeText("not an apk") }, setOf("ab")))
+    }
+
+    private val releasesUrl = AppConstants.UpdateCheckConstants.GITHUB_RELEASES_URL
+    private val buildsUrl = AppConstants.WhatsNewConstants.modBuildsUrl("1.9.0-mod-ddf-v17")
+    private val builds =
+        listOf(18, 17, 16, 14).joinToString(",", """{"builds":[""", "]}") {
+            """{"build":$it,"entries":[{"category":"feat","scope":"Home","scope_pt":"Início","summary":"b$it","summary_pt":"pt$it"}]}"""
+        }
+
+    private fun notes(
+        installed: String,
+        portuguese: Boolean = false,
+        vararg pages: Pair<String, String>,
+    ) = newerNotes(installed, portuguese, mapOf(*pages)::get).map { it.version to it.entries.single().summary }
+
+    @Test
+    fun `lists each fork build after the installed one, up to the newest release`() {
+        val pages = arrayOf(releasesUrl to """[{"tag_name":"v1.9.0-mod-ddf-v16"},{"tag_name":"v1.9.0-mod-ddf-v17"}]""", buildsUrl to builds)
+        assertEquals(listOf("17" to "b17", "16" to "b16"), notes("1.9.0_MOD_by_DDF_v14", pages = pages))
+        assertEquals(listOf("17" to "pt17"), notes("1.9.0_MOD_by_DDF_v16", portuguese = true, pages = pages))
+        assertEquals(listOf("17", "16", "14"), notes("1.9.0", pages = pages).map { it.first })
+        assertEquals(emptyList<Any>(), notes("1.9.0_MOD_by_DDF_v17", pages = pages))
+    }
+
+    @Test
+    fun `missing or broken fork notes leave the website notes in place`() {
+        val releases = releasesUrl to """[{"tag_name":"v1.10.0-mod-ddf-v18"}]"""
+        val website =
+            AppConstants.WhatsNewConstants.websiteUrl("1.10.0") to
+                """{"entries":[{"category":"feat","scope":"Map","summary":"website"}]}"""
+        val broken = AppConstants.WhatsNewConstants.modBuildsUrl("1.10.0-mod-ddf-v18") to "not json"
+        val expected = listOf("1.10.0-mod-ddf-v18" to "website")
+        assertEquals(expected, notes("1.9.0_MOD_by_DDF_v17", pages = arrayOf(releases, website)))
+        assertEquals(expected, notes("1.9.0_MOD_by_DDF_v17", pages = arrayOf(releases, website, broken)))
+        assertEquals(emptyList<Any>(), notes("1.9.0_MOD_by_DDF_v17"))
     }
 }

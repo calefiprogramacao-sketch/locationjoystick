@@ -7,9 +7,12 @@ import com.android.apksig.apk.ApkFormatException
 import com.locationjoystick.app.BuildConfig
 import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.common.di.IoDispatcher
+import com.locationjoystick.core.common.util.LocaleContextWrapper
 import com.locationjoystick.core.common.util.installedVersionName
 import com.locationjoystick.core.common.util.isNewerVersion
+import com.locationjoystick.core.common.util.modBuildNumber
 import com.locationjoystick.core.data.WhatsNewEntry
+import com.locationjoystick.core.data.parseModBuildNotes
 import com.locationjoystick.core.data.parseWhatsNewEntries
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -83,6 +86,45 @@ data class VersionNotes(
     val entries: List<WhatsNewEntry>,
 )
 
+/** Notes of every release newer than [installed]. [fetch] returns null for a page it cannot read, which skips only that page. */
+internal fun newerNotes(
+    installed: String,
+    portuguese: Boolean,
+    fetch: (url: String) -> String?,
+): List<VersionNotes> {
+    val releases = fetch(AppConstants.UpdateCheckConstants.GITHUB_RELEASES_URL) ?: return emptyList()
+    val newer = parseNewerVersions(releases, installed)
+    // shortcut: one fetch per version, capped; publish a single index JSON if users skip many releases.
+    val websiteNotes =
+        newer
+            // Fork builds of the installed version have no notes of their own on the website.
+            .filterNot { it.substringBefore("-") == AppConstants.AppInfo.VERSION_NAME }
+            .distinctBy(AppConstants.WhatsNewConstants::websiteUrl)
+            .take(MAX_NOTES_VERSIONS)
+            .mapNotNull { version ->
+                fetch(AppConstants.WhatsNewConstants.websiteUrl(version))
+                    ?.let(::parseWhatsNewEntries)
+                    ?.let { VersionNotes(version, it) }
+            }
+    return newerBuildNotes(newer.firstOrNull(), installed, portuguese, fetch) + websiteNotes
+}
+
+/** The fork's notes up to [newest]. Its file lists every build, so the copy at the newest release covers them all. */
+private fun newerBuildNotes(
+    newest: String?,
+    installed: String,
+    portuguese: Boolean,
+    fetch: (url: String) -> String?,
+): List<VersionNotes> {
+    val newestBuild = newest?.let(::modBuildNumber) ?: return emptyList()
+    val installedBuild = modBuildNumber(installed) ?: 0
+    return fetch(AppConstants.WhatsNewConstants.modBuildsUrl(newest))
+        ?.let { parseModBuildNotes(it, portuguese) }
+        .orEmpty()
+        .filter { it.build in installedBuild + 1..newestBuild }
+        .map { VersionNotes(it.build.toString(), it.entries) }
+}
+
 /** True only when every signer of [apk] is in [expected], so a tampered or foreign APK never installs. */
 fun isSignedBy(
     apk: File,
@@ -142,28 +184,15 @@ class AppUpdater
                 }
             }
 
-        /** Website release notes for each newer release. Empty when offline: the notes are optional. */
+        /** Release notes of the newer releases. Empty when offline: the notes are optional. */
         suspend fun newerNotes(): List<VersionNotes> =
             withContext(dispatcher) {
-                try {
-                    val body = open(AppConstants.UpdateCheckConstants.GITHUB_RELEASES_URL).inputStream.use { it.readBytes() }
-                    // shortcut: one fetch per version, capped; publish a single index JSON if users skip many releases.
-                    parseNewerVersions(body.decodeToString(), installedVersionName(context))
-                        // Fork builds of the installed version have no notes of their own on the website.
-                        .filterNot { it.substringBefore("-") == AppConstants.AppInfo.VERSION_NAME }
-                        .distinctBy(AppConstants.WhatsNewConstants::websiteUrl)
-                        .take(MAX_NOTES_VERSIONS)
-                        .mapNotNull { version ->
-                            val notes =
-                                try {
-                                    open(AppConstants.WhatsNewConstants.websiteUrl(version)).inputStream.use { it.readBytes() }
-                                } catch (e: IOException) {
-                                    return@mapNotNull null
-                                }
-                            parseWhatsNewEntries(notes.decodeToString())?.let { VersionNotes(version, it) }
-                        }
-                } catch (e: IOException) {
-                    emptyList()
+                newerNotes(installedVersionName(context), LocaleContextWrapper.isPortuguese(context)) { url ->
+                    try {
+                        open(url).inputStream.use { it.readBytes() }.decodeToString()
+                    } catch (e: IOException) {
+                        null
+                    }
                 }
             }
 

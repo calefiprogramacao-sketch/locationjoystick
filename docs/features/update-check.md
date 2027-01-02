@@ -20,7 +20,9 @@ The GitHub build also has Settings, App update. It downloads and installs the re
 
 Only releases of this fork are read. A copy accepts only the fork's release certificate (`RELEASE_SIGNER_SHA256`). The stored origin of a copy does not work here: a copy made by the upstream app carries the upstream certificate, and would refuse every release of the fork. A new signing key for the releases needs a build that trusts it first.
 
-App update lists no notes for a fork build of the installed version, because the website has notes per version only.
+For newer fork builds, App update reads the fork's notes file once, from the newest release's tag, because that copy lists every build before it. A failed fetch shows no fork notes and no error, and the website notes still show.
+
+Installing an update kills the app, so the user would see nothing when it ends. Android tells the new version that it replaced the old one, and `AppUpdatedReceiver` posts a notification that opens the app. It never asks for the notification permission: without it, the update works the same and stays silent. A phone that restricts autostart may hold the broadcast back, and then no notice shows.
 
 ## Not yet
 

@@ -335,10 +335,12 @@ object AppConstants {
         const val ID_RECONNECT_NOT_FOUND = 1004
         const val ID_RECONNECT_GATE_CLOSED = 1005
         const val ID_EXTERNAL_TELEPORT = 1006
+        const val ID_APP_UPDATED = 1007
         const val CHANNEL_ID_ACTIVE = "location_spoof_channel"
         const val CHANNEL_ID_PERMISSION_ERROR = "location_perm_error_channel"
         const val CHANNEL_ID_ACTIVE_MINIMIZED = "location_spoof_channel_minimized"
         const val CHANNEL_ID_RECONNECT_FAILED = "reconnect_failed_channel"
+        const val CHANNEL_ID_APP_UPDATED = "app_updated_channel"
 
         // User-visible channel/notification text lives in :core:location's strings.xml
         // (MockLocationNotification.kt), not here — only technical IDs stay in AppConstants.
@@ -545,6 +547,7 @@ object AppConstants {
     object AppInfo {
         const val VERSION_NAME = "1.9.0" // x-release-please-version
         const val GITHUB_REPO_SLUG = "calefiprogramacao-sketch/locationjoystick"
+        const val GITHUB_RELEASES_URL = "https://github.com/$GITHUB_REPO_SLUG/releases"
         const val GITHUB_ISSUES_URL = "https://github.com/$GITHUB_REPO_SLUG/issues/new?template=bug_report.yml"
         const val DOCS_URL = "https://locationjoystick.shrtcts.fr/"
         const val TROUBLESHOOTING_URL = "https://locationjoystick.shrtcts.fr/troubleshooting.html"
@@ -614,6 +617,11 @@ object AppConstants {
 
         // The APK packs only the versions it shipped with, so App update reads newer ones from the website.
         fun websiteUrl(version: String) = "${AppInfo.DOCS_URL}changelog/${assetFileName(version)}"
+
+        const val MOD_BUILDS_ASSET = "mod/builds.json"
+
+        fun modBuildsUrl(version: String) =
+            "https://raw.githubusercontent.com/${AppInfo.GITHUB_REPO_SLUG}/v$version/docs/wiki/changelog/$MOD_BUILDS_ASSET"
     }
 
     object AnimationConstants {

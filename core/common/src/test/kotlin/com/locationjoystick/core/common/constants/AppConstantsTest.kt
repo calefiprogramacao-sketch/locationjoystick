@@ -107,4 +107,14 @@ class AppConstantsTest {
         assertEquals("0.20.16.json", AppConstants.WhatsNewConstants.assetFileName("0.20.16"))
         assertEquals("0.20.16.json", AppConstants.WhatsNewConstants.assetFileName("0.20.16-alpha1"))
     }
+
+    @Test
+    fun `mod builds url and releases url derive from GITHUB_REPO_SLUG over https`() {
+        val slug = AppConstants.AppInfo.GITHUB_REPO_SLUG
+        assertEquals("https://github.com/$slug/releases", AppConstants.AppInfo.GITHUB_RELEASES_URL)
+        assertEquals(
+            "https://raw.githubusercontent.com/$slug/v1.9.0-mod-ddf-v17/docs/wiki/changelog/mod/builds.json",
+            AppConstants.WhatsNewConstants.modBuildsUrl("1.9.0-mod-ddf-v17"),
+        )
+    }
 }

@@ -1,0 +1,96 @@
+{
+  "builds": [
+    {
+      "build": 17,
+      "entries": [
+        {
+          "category": "feat",
+          "scope": "Home",
+          "scope_pt": "Início",
+          "summary": "What's new on the Home screen now shows the news of this MOD.",
+          "summary_pt": "O botão Novidades na tela Início agora mostra as novidades deste MOD."
+        },
+        {
+          "category": "feat",
+          "scope": "Settings",
+          "scope_pt": "Configurações",
+          "summary": "A notification now tells you when an update finishes installing. Tap it to open the app.",
+          "summary_pt": "Uma notificação agora avisa quando uma atualização termina de instalar. Toque nela para abrir o app."
+        },
+        {
+          "category": "fix",
+          "scope": "Home",
+          "scope_pt": "Início",
+          "summary": "The What's new and update badges on the Home screen no longer sit under the phone's navigation keys.",
+          "summary_pt": "Os avisos de novidades e de atualização na tela Início não ficam mais embaixo das teclas de navegação do celular."
+        }
+      ]
+    },
+    {
+      "build": 16,
+      "entries": [
+        {
+          "category": "feat",
+          "scope": "Overlays",
+          "scope_pt": "Sobreposições",
+          "summary": "You can now make the round button see-through from Settings, Menus.",
+          "summary_pt": "Agora você pode deixar o botão redondo transparente em Configurações, Menus."
+        },
+        {
+          "category": "feat",
+          "scope": "Overlays",
+          "scope_pt": "Sobreposições",
+          "summary": "The minimize button in Classic compact now shows two arrows pointing inward.",
+          "summary_pt": "O botão de minimizar no Clássico compacto agora mostra duas setas voltadas para dentro."
+        },
+        {
+          "category": "feat",
+          "scope": "Favorites",
+          "scope_pt": "Favoritos",
+          "summary": "Favorites lists are shorter, so more places fit on the screen.",
+          "summary_pt": "As listas de Favoritos ficaram mais curtas, e cabem mais locais na tela."
+        },
+        {
+          "category": "feat",
+          "scope": "Home",
+          "scope_pt": "Início",
+          "summary": "The Home screen now looks for updates each time it opens, at most every 15 minutes.",
+          "summary_pt": "A tela Início agora busca atualizações toda vez que abre, no máximo a cada 15 minutos."
+        },
+        {
+          "category": "fix",
+          "scope": "Overlays",
+          "scope_pt": "Sobreposições",
+          "summary": "The joystick stays in place when Classic compact is minimized, restored or shrunk.",
+          "summary_pt": "O joystick agora fica no mesmo lugar ao minimizar, restaurar ou recolher o Clássico compacto."
+        }
+      ]
+    },
+    {
+      "build": 14,
+      "entries": [
+        {
+          "category": "feat",
+          "scope": "Settings",
+          "scope_pt": "Configurações",
+          "summary": "The app updates itself from Settings, App update. It works in a Privacy Mode copy too.",
+          "summary_pt": "O app se atualiza sozinho em Configurações, Atualização do app. Também funciona em uma cópia do Modo Privacidade."
+        },
+        {
+          "category": "feat",
+          "scope": "Overlays",
+          "scope_pt": "Sobreposições",
+          "summary": "Classic compact can now shrink to a bubble. Tap the bubble to bring the joystick back.",
+          "summary_pt": "O Clássico compacto agora pode ser recolhido para uma bolinha. Toque na bolinha para trazer o joystick de volta."
+        },
+        {
+          "category": "feat",
+          "scope": "Overlays",
+          "scope_pt": "Sobreposições",
+          "summary": "The overlay remembers its place on the screen. Classic compact also remembers its size.",
+          "summary_pt": "O app lembra onde você deixou os botões na tela. O Clássico compacto também lembra o tamanho."
+        }
+      ]
+    }
+  ]
+}

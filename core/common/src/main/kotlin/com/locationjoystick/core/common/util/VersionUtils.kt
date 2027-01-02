@@ -20,13 +20,14 @@ fun isNewerVersion(
         val c = currentParts.getOrElse(i) { 0 }
         if (l != c) return l > c
     }
-    return (modNumber(latest) ?: 0) > (modNumber(current) ?: 0)
+    return (modBuildNumber(latest) ?: 0) > (modBuildNumber(current) ?: 0)
 }
 
 /** Short form for a small label: "v14" for a fork build, "v1.9.0" for any other. */
-fun shortVersionLabel(version: String): String = "v${modNumber(version) ?: version}"
+fun shortVersionLabel(version: String): String = "v${modBuildNumber(version) ?: version}"
 
-private fun modNumber(version: String): Int? =
+/** Extracts the fork build number (e.g. 17 from "1.9.0_MOD_by_DDF_v17" or "1.9.0-mod-ddf-v17"), or null if none. */
+fun modBuildNumber(version: String): Int? =
     MOD_NUMBER
         .find(version)
         ?.groupValues

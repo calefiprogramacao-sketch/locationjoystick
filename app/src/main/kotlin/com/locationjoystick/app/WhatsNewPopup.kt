@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.locationjoystick.app.R
-import com.locationjoystick.core.common.constants.AppConstants
 import com.locationjoystick.core.designsystem.LjIcons
 import com.locationjoystick.core.designsystem.LjSpacing
 import com.locationjoystick.core.designsystem.component.LjAlertDialog
@@ -69,11 +69,12 @@ fun WhatsNewPopup(modifier: Modifier = Modifier) {
         val loadState by viewModel.loadState.collectAsState()
         LaunchedEffect(Unit) { viewModel.loadEntries() }
         WhatsNewDialog(
+            version = viewModel.dialogVersion,
             loadState = loadState,
             onDismiss = { showModal = false },
             onViewFullChangelog = {
                 showModal = false
-                context.startActivity(Intent(Intent.ACTION_VIEW, AppConstants.AppInfo.CHANGELOG_URL.toUri()))
+                context.startActivity(Intent(Intent.ACTION_VIEW, viewModel.changelogUrl.toUri()))
             },
         )
     }
@@ -96,6 +97,7 @@ private fun WhatsNewBadge(
 
 @Composable
 private fun WhatsNewDialog(
+    version: String,
     loadState: WhatsNewLoadState,
     onDismiss: () -> Unit,
     onViewFullChangelog: () -> Unit,
@@ -106,7 +108,7 @@ private fun WhatsNewDialog(
             Text(
                 stringResource(
                     R.string.whats_new_what_s_new_in_version,
-                    AppConstants.AppInfo.VERSION_NAME,
+                    version,
                 ),
             )
         },
@@ -122,7 +124,21 @@ private fun WhatsNewDialog(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 is WhatsNewLoadState.Loaded ->
-                    WhatsNewGroups(loadState.groups, Modifier.verticalScroll(rememberScrollState()))
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(LjSpacing.md),
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    ) {
+                        WhatsNewGroups(loadState.groups)
+                        loadState.olderBuilds.forEach { older ->
+                            HorizontalDivider()
+                            Text(
+                                text = "v${older.build}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            WhatsNewGroups(older.groups)
+                        }
+                    }
             }
         },
         confirmButton = {

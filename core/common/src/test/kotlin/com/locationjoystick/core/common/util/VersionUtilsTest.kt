@@ -54,6 +54,15 @@ class VersionUtilsTest {
     }
 
     @Test
+    fun `modBuildNumber extracts the build number or returns null`() {
+        assertEquals(17, modBuildNumber("1.9.0_MOD_by_DDF_v17"))
+        assertEquals(17, modBuildNumber("1.9.0-mod-ddf-v17"))
+        assertEquals(7, modBuildNumber("v1.9.0-mod-ddf-v07"))
+        assertEquals(null, modBuildNumber("1.9.0"))
+        assertEquals(null, modBuildNumber("1.9.0-alpha1"))
+    }
+
+    @Test
     fun `malformed input is never newer`() {
         assertFalse(isNewerVersion("abc", "1.0.0"))
         assertFalse(isNewerVersion("1.0.0", "abc"))

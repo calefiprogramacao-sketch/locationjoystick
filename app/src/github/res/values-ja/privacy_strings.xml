@@ -25,4 +25,7 @@
     <string name="app_update_up_to_date">"最新バージョンです。"</string>
     <string name="app_update_failed">"更新できませんでした: %1$s"</string>
     <string name="app_update_system_installer">"システムのインストーラーでインストール"</string>
+    <string name="app_updated_channel_name">"アプリのアップデート"</string>
+    <string name="app_updated_notification_title">"アプリを更新しました (%1$s)"</string>
+    <string name="app_updated_notification_text">"タップして開きます。"</string>
 </resources>

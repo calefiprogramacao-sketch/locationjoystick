@@ -33,4 +33,29 @@ class WhatsNewRepositoryTest {
             every { context.assets.open(any()) } returns "not json".byteInputStream()
             assertNull(repository.fetchEntries("1.0.0"))
         }
+
+    @Test
+    fun `reads packaged mod builds in English and Portuguese`() =
+        runTest {
+            val body =
+                """{"builds":[{"build":17,"entries":[
+                    {"category":"feat","scope":"Home","scope_pt":"Início","summary":"English","summary_pt":"Português"}
+                ]}]}"""
+            every { context.assets.open("mod/builds.json") } answers { body.byteInputStream() }
+            assertEquals(
+                listOf(ModBuildNotes(17, listOf(WhatsNewEntry("feat", "Home", "English")))),
+                repository.fetchModBuilds(portuguese = false),
+            )
+            assertEquals(
+                listOf(ModBuildNotes(17, listOf(WhatsNewEntry("feat", "Início", "Português")))),
+                repository.fetchModBuilds(portuguese = true),
+            )
+        }
+
+    @Test
+    fun `missing mod builds asset returns null`() =
+        runTest {
+            every { context.assets.open("mod/builds.json") } throws java.io.FileNotFoundException()
+            assertNull(repository.fetchModBuilds(portuguese = false))
+        }
 }
